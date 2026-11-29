@@ -24,7 +24,8 @@ CloudKit, Handoff) sont laissés de côté : Requête est une app iPhone.
 ## Suivi
 
 - 29 novembre, 10 h 41 (Elisa : « Corrige le 3 et la bannière du site ») : **point 3 fait** en v3161 (achat.js,
-  `REQUETE_ACHAT.abonnement` ; index.html, `abonnementResume`), publié en essai ; **bannière App Store du point 10 faite** sur les
+  `REQUETE_ACHAT.abonnement` ; index.html, `abonnementResume`), publié en essai, puis pour tous à 11 h 12 (Elisa : « Pour tout le
+  monde ok ? ») ; **bannière App Store du point 10 faite** sur les
   pages du site, en français et en anglais (la page presse reste à faire). Tests : `tests/retours-1041-abonnement-compte.test.mjs`.
 
 ## Ce qui est déjà au niveau
