@@ -253,7 +253,8 @@ test('« Gérer mon abonnement » dans Mon compte : la feuille d’Apple par le 
   assert.ok(!m.includes('call.reject('), 'jamais rejeté : ok vaut faux, et la page ouvre les abonnements de l’App Store');
   assert.equal(m.split('}').length, m.split('{').length, 'la méthode se ferme (13 novembre : « noter » la suit dans la classe, voir retours-0102)');
   /* La ligne de Mon compte, sous « Confidentialité des parties » (la ligne « Compte connecté » est partie le 12 novembre, 23 h 04) */
-  assert.ok(app.includes("${typeof abonnementIci==='function'&&abonnementIci()?`<button class=\"account-setting-row\" type=\"button\" onclick=\"abonnementGerer()\"><span class=\"plus-row-icon is-stk\">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small>Changer d’offre ou annuler</small></span>"));
+  /* 29 novembre (retours-1041-abonnement-compte) : dessous, l’offre et sa prochaine date quand RevenueCat les donne ; sinon, comme avant */
+  assert.ok(app.includes("${typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class=\"account-setting-row\" type=\"button\" onclick=\"abonnementGerer()\"><span class=\"plus-row-icon is-stk\">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span>"));
   const src = cut('function abonnementIci(){', '\n/* « Mon compte », en haut à gauche');
   const essai = async ({pret = true, natif = true, feuille = true} = {}) => {
     const appels = [];

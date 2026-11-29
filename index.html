@@ -58,7 +58,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=78031d13" data-defis></script>
+<script src="langues.js?v=f24e4491" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -47577,6 +47577,9 @@ function obGardeDemarrer(lancee){
        achat.js le retrouve maintenant tout seul ; s’il revient pendant que le paywall de l’onboarding est ouvert, on entre, comme
        après « Restaurer ». */
     try{if(typeof a.suivre==='function'&&typeof appAndroid==='function'&&appAndroid())a.suivre(e=>{if(e==='oui')obPaywallAbonneEntrer();});}catch(e){}
+    /* 29 novembre (point 3 de l’audit) : l’offre et sa date, sous « Gérer mon abonnement », suivent RevenueCat (une résiliation
+       faite dans les réglages d’Apple se voit au retour dans Mon compte) */
+    try{if(typeof a.suivreAbonnement==='function')a.suivreAbonnement(()=>{try{if(activeTab==='compte'&&typeof renderCompte==='function')renderCompte();}catch(e){}});}catch(e){}
     try{if(typeof a.verifier==='function')Promise.resolve(a.verifier()).then(voir,()=>{});}catch(e){}
   }
   voir();
@@ -47595,6 +47598,29 @@ async function abonnementGerer(){
   if(!ok){try{await C.nativePromise('RequeteWidget','ouvrir',{url:'https://apps.apple.com/account/subscriptions'});}catch(e){}return;}
   try{const a=window.REQUETE_ACHAT;if(a&&typeof a.verifier==='function')await a.verifier();}catch(e){}
   try{obGardeVoir();}catch(e){}
+}
+/* 29 novembre, 10 h 41 (Elisa, d’après l’audit « Best-in-Class iOS App », point 3 : « Corrige le 3 ») : sous « Gérer mon
+   abonnement », l’offre en cours et sa prochaine date, comme les autres lignes des réglages disent leur valeur (le livre : montrer
+   l’état de l’abonnement, sa date de renouvellement et l’offre). RevenueCat la donne (REQUETE_ACHAT.abonnement, achat.js). Sans
+   réponse, la ligne garde « Changer d’offre ou annuler ». L’offre de bienvenue est un annuel ; un produit inconnu s’appelle Premium,
+   le nom de l’abonnement dans les conditions. L’année ne s’écrit que si ce n’est pas celle d’aujourd’hui. La date ne se coupe
+   jamais en fin de ligne (« jusqu’au 2 / décembre » sur un iPhone SE) : ses espaces sont insécables. */
+function abonnementDate(ms){
+  const d=new Date(ms);if(isNaN(d.getTime()))return '';
+  const o={day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';
+  const insec=s=>String(s).replace(/ /g,'\u00a0');
+  if(obLangue())try{return insec(d.toLocaleDateString(obLoc(),o));}catch(e){}
+  return insec(d.toLocaleDateString('fr-FR',o).replace(/^1 /,'1er '));
+}
+function abonnementResume(){
+  let a=null;try{const A=window.REQUETE_ACHAT;a=A&&typeof A.abonnement==='function'?A.abonnement():null;}catch(e){}
+  if(!a)return '';
+  const offre=a.offre==='semaine'?obPh('Hebdomadaire'):a.offre?obPh('Annuel'):'Premium';
+  const date=a.fin?abonnementDate(a.fin):'';
+  if(a.probleme)return obPh('{offre} · paiement à mettre à jour',{offre});
+  if(!date)return offre;
+  if(a.essai)return a.renouvele?obPh('{offre} · essai gratuit jusqu’au {date}',{offre,date}):obPh('Essai gratuit · prend fin le {date}',{date});
+  return a.renouvele?obPh('{offre} · renouvellement le {date}',{offre,date}):obPh('{offre} · prend fin le {date}',{offre,date});
 }
 /* « Mon compte », en haut à gauche du paywall de la garde (Elisa, 12 novembre, 21 h 31 : « oui ») : sans abonnement, plus moyen
    d’atteindre Mon compte dans l’appli ; or se déconnecter et supprimer son compte doivent rester possibles (règle 5.1.1(v) d’Apple :
@@ -53925,7 +53951,7 @@ function renderCompte(){
             <button class="account-setting-row" type="button" onclick="acctConfidParties()"><span class="plus-row-icon privacy is-stk">${lqStkSvg('user')}</span><span><b>Confidentialité des parties</b><small>Ce que les autres joueurs voient de toi</small></span><span class="account-setting-end">${CHEV}</span></button>
           </div>
           <div class="account-settings-list acct-compte-actions">
-            ${typeof abonnementIci==='function'&&abonnementIci()?`<button class="account-setting-row" type="button" onclick="abonnementGerer()"><span class="plus-row-icon is-stk">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small>Changer d’offre ou annuler</small></span></button>`:''}
+            ${typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class="account-setting-row" type="button" onclick="abonnementGerer()"><span class="plus-row-icon is-stk">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span></button>`;})():''}
             ${/* 14 novembre, 13 h 48 (Elisa, sa capture de Mon compte sans compte : « on a ces mêmes informations… Est-ce qu’il faut cacher
                  des boutons ? » ; « Allez, let’s go ») : connecté, « Se déconnecter » et « Supprimer mon compte » ; sans compte, « Se
                  connecter » (plus de « Se déconnecter » qui ne déconnecte rien) et « Supprimer mes données » (le pseudo, les scores et la
@@ -55095,7 +55121,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-28-module-v3160';
+  const SW_CACHE='requete-2026-11-29-module-v3161';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
@@ -55139,7 +55165,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </script>
 <script src="onboarding-focus.js"></script>
 <script src="multiplayer-security.js?v=12"></script>
-<script src="achat.js?v=12"></script>
+<script src="achat.js?v=13"></script>
 <script src="compte-moteurs.js?v=3"></script>
 <script src="connexion.js?v=5"></script>
 </body>

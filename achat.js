@@ -96,6 +96,21 @@
    - essaiConnu(offre) → bool : Apple a répondu (1, 2 ou 3). Sans
      réponse, le paywall ne dit ni « 0 € aujourd'hui » ni « 44,99 €
      aujourd'hui », seulement le prix et le renouvellement.
+
+   29 novembre, 10 h 41 (Elisa, d'après l'audit « Best-in-Class iOS
+   App », point 3 : « Corrige le 3 ») : Mon compte dit l'offre en cours
+   et sa prochaine date. Le livre : montrer l'état de l'abonnement, sa
+   date de renouvellement et l'offre (« Show Timely Information »).
+   - abonnement() → {offre, essai, fin, renouvele, probleme} ou null,
+     tout de suite : l'abonnement actif tel que RevenueCat le donne.
+     offre : 'an' | 'semaine' | 'bienvenue' | '' (produit inconnu) ;
+     essai : la période gratuite est en cours ; fin : la date de fin de
+     la période (essai ou année), en millisecondes, ou null ;
+     renouvele : il repartira à cette date (faux après une résiliation) ;
+     probleme : Apple ou Google n'a pas pu débiter (délai de grâce).
+   - suivreAbonnement(fn) : fn(abonnement()) à chaque changement (une
+     résiliation ne change pas etat() : l'abonnement reste actif
+     jusqu'à sa fin).
    ===================================================================== */
 (function(){
   'use strict';
@@ -137,10 +152,33 @@
     dit = e;
     plusTard(function(){ suiveurs.slice().forEach(function(fn){ try { fn(e); } catch (x) {} }); });
   }
+  /* L'abonnement actif, pour Mon compte (29 novembre, voir l'en-tête). Sur Google Play, l'identifiant porte aussi le forfait de
+     base (« fr.requete.app.annuel:annuel ») : seul l'abonnement compte. */
+  var abo = null, aboCle = 'null', suiveursAbo = [];
+  function lireAbo(ent){
+    var id = String(ent.productIdentifier || '').split(':')[0];
+    var offre = id === PRODUITS.bienvenue ? 'bienvenue' : id === PRODUITS.an ? 'an' : id === PRODUITS.semaine ? 'semaine' : '';
+    var fin = ent.expirationDateMillis != null ? Number(ent.expirationDateMillis) : Date.parse(String(ent.expirationDate || ''));
+    return {
+      offre: offre,
+      essai: String(ent.periodType || '').toUpperCase() === 'TRIAL',
+      fin: isFinite(fin) && fin > 0 ? fin : null,
+      renouvele: ent.willRenew === true,
+      probleme: !!ent.billingIssueDetectedAt
+    };
+  }
+  function noterAbo(ent){
+    var n = ent ? lireAbo(ent) : null, cle = JSON.stringify(n);
+    if (cle === aboCle) return;
+    abo = n; aboCle = cle;
+    plusTard(function(){ suiveursAbo.slice().forEach(function(fn){ try { fn(abo ? JSON.parse(aboCle) : null); } catch (x) {} }); });
+  }
   function noterClient(info){
     var ci = info && (info.customerInfo || info);
     if (!ci || !ci.entitlements) return actifConnu;      /* rien de lisible : on garde ce qu'on sait */
-    var a = !!(ci.entitlements.active && ci.entitlements.active[DROIT]);
+    var ent = ci.entitlements.active && ci.entitlements.active[DROIT];
+    var a = !!ent;
+    if (ent) noterAbo(ent);
     var date = String(ci.requestDate || ''), t = Date.parse(date), tVu = Date.parse(vu);
     if (!a && su === true) {
       /* « Non » alors qu'on la savait abonnée : seulement si le serveur a répondu depuis (voir l'en-tête). */
@@ -151,6 +189,7 @@
       }
     }
     su = a; actifConnu = a;
+    if (!a) noterAbo(null);
     if (date) vu = date;
     try { localStorage.setItem(GARDE, a ? '1' : '0'); if (date) localStorage.setItem(GARDE_VU, date); } catch (e) {}
     prevenir();
@@ -343,6 +382,8 @@
     etat: etat,
     verifier: function(){ return pret.then(function(){ return P.getCustomerInfo(); }).then(noterClient).catch(function(){}).then(relierSiBesoin); },
     suivre: function(fn){ if (typeof fn === 'function') suiveurs.push(fn); },
+    abonnement: function(){ return abo ? JSON.parse(aboCle) : null; },
+    suivreAbonnement: function(fn){ if (typeof fn === 'function') suiveursAbo.push(fn); },
     essaiDispo: function(offre){ return essais[offre] !== false; },
     essai: function(offre){ return essaiDe(offre); },
     essaiConnu: function(offre){ var s = statuts[offre]; return s === 1 || s === 2 || s === 3; },

@@ -62,9 +62,9 @@ test('connexion : Google seul sur Android, avec le client web ; achats : la clé
   assert.ok(c.includes("o.google = android ? {webClientId: GOOGLE_WEB, mode: 'online', skipAuthOnlyAuthorizationAfterSignIn: true} : {iOSClientId: GOOGLE_IOS, iOSServerClientId: GOOGLE_WEB, mode: 'online'};"));
   const a = lire('achat.js');
   assert.ok(a.includes("var ANDROID = !!(C && typeof C.getPlatform === 'function' && C.getPlatform() === 'android');") && a.includes('var CLE = ANDROID ? RC_CLE_ANDROID : RC_CLE_IOS;') && a.includes('P.configure({apiKey: CLE})'));
-  assert.ok(app.includes('<script src="connexion.js?v=5"></script>') && app.includes('<script src="achat.js?v=12"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=5"></script>') && app.includes('<script src="achat.js?v=13"></script>'));
   const sw = lire('sw.js');
-  assert.ok(sw.includes("'./connexion.js?v=5',") && sw.includes("'./achat.js?v=12',"));
+  assert.ok(sw.includes("'./connexion.js?v=5',") && sw.includes("'./achat.js?v=13',"));
 });
 
 test('les marges du haut et du bas suivent Android (variables de Capacitor), et l’iPhone garde env()', () => {
