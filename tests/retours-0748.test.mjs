@@ -19,5 +19,5 @@ test('la fiche : un petit espace entre le recto et l’ampoule', () => {
 
 test('la nouvelle version arrive sur les iPhone', () => {
   assert.ok(app.includes('<link rel="stylesheet" href="ludique.css?v=396">'));
-  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3161';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3161';"));
+  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3162';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3162';"));
 });

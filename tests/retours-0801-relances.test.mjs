@@ -32,7 +32,8 @@ test('une par jour, le 1er message le lendemain du paywall, jamais deux fois la 
   for (let i = 0; i < jours.length; i++) for (let j = i + 1; j < Math.min(jours.length, i + 7); j++) assert.notEqual(jours[i], jours[j], `jours ${i} et ${j}`);
 });
 test('qui les reçoit : le rappel accepté ; passé par le paywall sans abonnement, ou abonné absent', () => {
-  assert.ok(app.includes("return {relance:on&&pwVu&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui'};"));
+  /* 29 novembre : l’ancien abonné a ses propres messages (retours-2109-anciens-abonnes) : plus les relances de l’inscription */
+  assert.ok(app.includes("return {relance:on&&pwVu&&!anc&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui',ancien:on&&(anc?!anc.paiement:!!fin),fin,depuis:anc?anc.fin:fin};"));
   assert.ok(app.includes("try{const p=await LN.checkPermissions();if(!p||p.display!=='granted')return;}catch(e){return;}"), 'jamais de demande d’autorisation ici');
   assert.ok(app.includes("relanceJours(demain,28,h,m)") && app.includes("relanceJours(new Date(Date.now()+3*864e5),3,h,m)"), '28 jours ; 3, 4 et 5 jours après la dernière ouverture');
   assert.ok(app.includes("if(slide==='paywall'&&!obLegalMode&&typeof relancePwVu==='function')relancePwVu();"));

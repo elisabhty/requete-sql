@@ -58,7 +58,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=f24e4491" data-defis></script>
+<script src="langues.js?v=3ffc248b" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -47580,6 +47580,8 @@ function obGardeDemarrer(lancee){
     /* 29 novembre (point 3 de l’audit) : l’offre et sa date, sous « Gérer mon abonnement », suivent RevenueCat (une résiliation
        faite dans les réglages d’Apple se voit au retour dans Mon compte) */
     try{if(typeof a.suivreAbonnement==='function')a.suivreAbonnement(()=>{try{if(activeTab==='compte'&&typeof renderCompte==='function')renderCompte();}catch(e){}});}catch(e){}
+    /* 29 novembre, 21 h 09 : une résiliation (la date de fin) ou un abonnement fini que RevenueCat retrouve : les notifications suivent */
+    try{if(typeof a.suivreAbonnement==='function')a.suivreAbonnement(()=>{try{rappelAuto(0);}catch(e){}});if(typeof a.suivreAncien==='function')a.suivreAncien(()=>{try{rappelAuto(0);}catch(e){}});}catch(e){}
     try{if(typeof a.verifier==='function')Promise.resolve(a.verifier()).then(voir,()=>{});}catch(e){}
   }
   voir();
@@ -53222,7 +53224,7 @@ function rappelSeances(depuis,max,heure){
   return out;
 }
 /* Ce qui est programmé, en une ligne : quand elle change (le planning, une séance faite, l’heure, un nouveau jour), on reprogramme. */
-function rappelSignature(){return [natifLangue(),rappelOn()?1:0,rappelHeure(),rappelListeSig(),...rappelJoursPrevus(new Date(),56),typeof flammeDirectPrevus==='function'?flammeDirectPrevus().join(','):''].join('|');}
+function rappelSignature(){return [natifLangue(),rappelOn()?1:0,rappelHeure(),rappelListeSig(),...rappelJoursPrevus(new Date(),56),typeof aboFinPrevue==='function'?aboFinPrevue()||'':'',typeof flammeDirectPrevus==='function'?flammeDirectPrevus().join(','):''].join('|');}
 let rappelSig='',rappelFile=null,rappelAutoT=0;
 /* demander : l’autorisation d’iOS est demandée (l’onboarding, « Enregistrer mes préférences ») ; sinon elle est seulement lue, pour
    qu’une reprogrammation automatique ne fasse jamais surgir la demande en pleine leçon. Les reprogrammations passent l’une après
@@ -53236,7 +53238,10 @@ function rappelNativeSync(demander){
     if(!rappelOn()||!rappelAbonne())return;
     try{const p=await(demander||typeof LN.checkPermissions!=='function'?LN.requestPermissions():LN.checkPermissions());if(p&&p.display&&p.display!=='granted')return;}catch(e){return;}
     const boutons=typeof LN.registerActionTypes==='function'?await rappelBoutonsPoser(LN):false;
-    const notifications=rappelSeances(new Date(),56).filter(d=>!(typeof flammeDirectCouvre==='function'&&flammeDirectCouvre(d))).map((d,i)=>{const [title,body]=rappelMessage(d);return Object.assign({id:100+i,title,body,schedule:{at:d,allowWhileIdle:true}},boutons?{actionTypeId:RAPPEL_BOUTONS}:{});});
+    /* 29 novembre, 21 h 09 : un abonnement résilié qui court encore (payé jusqu’à une date) : pas de rappel après sa fin, même si
+       l’appli n’est plus rouverte d’ici là */
+    const finAbo=typeof aboFinPrevue==='function'?aboFinPrevue():null;
+    const notifications=rappelSeances(new Date(),56).filter(d=>!(typeof flammeDirectCouvre==='function'&&flammeDirectCouvre(d))&&!(finAbo&&+d>=finAbo)).map((d,i)=>{const [title,body]=rappelMessage(d);return Object.assign({id:100+i,title,body,schedule:{at:d,allowWhileIdle:true}},boutons?{actionTypeId:RAPPEL_BOUTONS}:{});});
     try{if(notifications.length)await LN.schedule({notifications:typeof lnSansExact==='function'?lnSansExact(notifications):notifications});}catch(e){}
   };
   rappelFile=(rappelFile||Promise.resolve()).then(go,go);
@@ -53297,13 +53302,44 @@ function rappelAbonne(){try{return !(typeof obGardeEtat==='function'&&obGardeEta
 const RELANCE_IDS=Array.from({length:28},(_,i)=>300+i),ABSENCE_IDS=[400,401,402];
 const RELANCE_MSG=[["👀 SELECT * FROM excuses","On a cherché pourquoi tu n’as pas terminé ton inscription. 0 résultat."],["💔 C’est un LEFT JOIN ?","Parce qu’on a l’impression que tu nous as laissés tout seuls…"],["🐱 Requête a tout vu","Tu étais à deux clics de devenir une légende du SQL…"],["😏 C’est le prix qui t’a fait peur ?","Promis, les requêtes SQL sont plus effrayantes."],["💜 On ne juge pas…","Mais ton inscription inachevée, elle, te juge un peu."],["🫢 C’est un date ou pas ?","Parce que ton inscription attend toujours une réponse."],["🐾 Le chat perd patience","Il a eu le temps d’apprendre trois jointures pendant que tu hésitais."],["🍿 Le suspense est insoutenable","Vas-tu terminer ton inscription ? Réponse au prochain épisode."],["🏃 Record de vitesse !","Tu as quitté la page d’inscription plus vite qu’une requête optimisée."],["😏 Tu joues avec nos sentiments ?","Tu ouvres l’inscription, tu repars… C’est quoi cette relation ?"],["🚨 Suspicion de procrastination","Ton inscription attend toujours. Les preuves sont accablantes."],["🍿 Saison 2 : le retour ?","Dans le dernier épisode, tu abandonnais ton inscription. Et maintenant ?"],["😭 Tu nous fais une sous-requête ?","Parce qu’on attend toujours le résultat de ton inscription."],["🤨 On doit s’inquiéter ?","Tu étais à un clic de t’abonner. Depuis, silence radio."],["💍 Peur de l’engagement ?","C’est juste une inscription, pas une demande en mariage."]];   // 8 h 08 : le 15e
 const ABSENCE_MSG=[["🚩 Red flag détecté","Commencer un abonnement et disparaître ? C’est suspect."],["🤨 Tu comptes revenir ?","C’est pour savoir si on garde la lumière allumée."],["👻 Tu nous as ghostés","On avait déjà imaginé notre avenir ensemble… en SQL."]];
+/* 29 novembre, 21 h 09 (Elisa : « T’as pris en compte les gens qui ont arrêté leur abonnement et qui ont annulé leur abonnement dans
+   les notifications ? », « Comment transformer ces notifications du coup en notifications pour quelqu’un qui s’est déjà abonné ? »,
+   puis « Allez, let’s go, on met ça », « Ok » et « tous les 4 jours »). Avant, l’ancien abonné (essai annulé, abonnement arrêté)
+   recevait les relances de l’inscription inachevée (« Tu étais à un clic de t’abonner » : faux pour lui).
+   - L’ancien abonné (REQUETE_ACHAT.ancien : RevenueCat connaît un abonnement fini sur ce compte), le rappel accepté : ses 15
+     messages (les relances, revues pour quelqu’un qui est parti), dans l’ordre, un tous les 4 jours, le 1er le lendemain de la fin de
+     l’abonnement, pendant 60 jours à partir de la dernière ouverture (les 15, une fois chacun). Rouvrir l’appli continue la suite.
+   - Un abonnement résilié qui court encore (REQUETE_ACHAT.finPrevue) : les rappels de séance et l’absence s’arrêtent à sa fin, et
+     les messages de l’ancien abonné sont posés d’avance, pour qui ne rouvre plus l’appli.
+   - Un abonnement arrêté sur un paiement refusé, sans résiliation : rien (Apple et Google le préviennent déjà). */
+const ANCIEN_IDS=Array.from({length:15},(_,i)=>500+i),ANCIEN_PAS=4,ANCIEN_JOURS=60;
+const ANCIEN_MSG=[["👀 SELECT * FROM excuses","On a cherché pourquoi tu es parti·e. 0 résultat."],["💔 C’est un LEFT JOIN ?","Parce qu’on a l’impression que tu nous as laissés tout seuls…"],["🐱 Requête a tout vu","Tu étais en si bon chemin pour devenir une légende du SQL…"],["😏 On t’a fait peur ?","Promis, les sous-requêtes sont plus effrayantes que nos retrouvailles."],["💜 On ne juge pas…","Mais ta progression en pause, elle, te juge un peu."],["🫢 C’était juste un date ?","Nous, on croyait que c’était du sérieux."],["🐾 Le chat perd patience","Il a appris trois jointures depuis ton départ."],["🍿 Le suspense est insoutenable","Vas-tu revenir finir ton parcours ? Réponse au prochain épisode."],["🏃 Record de vitesse !","Tu es parti·e plus vite qu’une requête optimisée."],["😏 Tu joues avec nos sentiments ?","Tu t’abonnes, tu repars… C’est quoi cette relation ?"],["🚨 Suspicion de procrastination","Ton parcours est en pause depuis trop longtemps. Les preuves sont accablantes."],["🍿 Saison 2 : le retour ?","Dans le dernier épisode, tu quittais Requête. Et maintenant ?"],["😭 Tu nous as fait un DELETE ?","On espère qu’il y avait un ROLLBACK quelque part."],["🤨 On doit s’inquiéter ?","Tu avais si bien commencé. Depuis, silence radio."],["💍 Peur de l’engagement ?","On ne te demande pas en mariage, juste de revenir réviser."]];
+function aboFinPrevue(){try{const a=window.REQUETE_ACHAT,f=a&&typeof a.finPrevue==='function'?a.finPrevue():null;return obGardeEtat()==='oui'&&f>0?f:null;}catch(e){return null;}}
+function aboAncien(){try{const a=window.REQUETE_ACHAT,x=a&&typeof a.ancien==='function'?a.ancien():null;return obGardeEtat()==='non'&&x&&x.fin>0?x:null;}catch(e){return null;}}
+/* Les messages de l’ancien abonné à poser : [{at, m}] (m : 1 à 15), comptés depuis le lendemain de la fin (fin, en ms) */
+function ancienSeances(fin,maintenant,h,m){
+  const d0=new Date(fin);d0.setHours(0,0,0,0);d0.setDate(d0.getDate()+1);
+  const demain=new Date(maintenant);demain.setHours(0,0,0,0);demain.setDate(demain.getDate()+1);
+  const debut=d0>demain?d0:demain,limite=new Date(debut);limite.setDate(limite.getDate()+ANCIEN_JOURS);
+  const out=[];
+  for(let k=0;k<5000&&out.length<ANCIEN_IDS.length;k++){
+    const j=new Date(d0);j.setDate(j.getDate()+k*ANCIEN_PAS);
+    if(j>=limite)break;
+    if(j<demain)continue;
+    const at=new Date(j);at.setHours(h,m,0,0);
+    out.push({at,m:k%ANCIEN_MSG.length+1});
+  }
+  return out;
+}
 let relanceSig='',relanceFile=null;
 function relancePwVu(){try{if(!/^\d{4}-\d\d-\d\d$/.test(localStorage.getItem('rq-pw-vu')||''))localStorage.setItem('rq-pw-vu',dstr(auj()));}catch(e){}}   // le jour du premier passage : le 1er message part le lendemain
 function relanceQui(){
   let etat='inconnu';try{etat=typeof obGardeEtat==='function'?obGardeEtat():'inconnu';}catch(e){}
   let pwVu=false;try{pwVu=!!localStorage.getItem('rq-pw-vu');}catch(e){}
   const onb=!!(typeof state!=='undefined'&&state&&state.onboarded),on=typeof rappelOn==='function'&&rappelOn();
-  return {relance:on&&pwVu&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui'};
+  /* 29 novembre : l’ancien abonné a ses propres messages (ancien) ; résilié, ils partent après la fin (depuis) */
+  const anc=etat==='non'?aboAncien():null,fin=etat==='oui'?aboFinPrevue():null;
+  return {relance:on&&pwVu&&!anc&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui',ancien:on&&(anc?!anc.paiement:!!fin),fin,depuis:anc?anc.fin:fin};
 }
 function relanceJours(deb,n,h,m){
   const out=[];
@@ -53328,6 +53364,7 @@ function notifQuoi(n){
   if(x&&/^[a-z]{3,10}$/.test(String(x.rq||'')))return {k:String(x.rq),m:Number.isInteger(+x.m)&&+x.m>0?+x.m:undefined};
   if(id>=300&&id<300+RELANCE_IDS.length)return {k:'relance',m:cherche(RELANCE_MSG)};
   if(id>=400&&id<400+ABSENCE_IDS.length)return {k:'absence',m:id-399};
+  if(id>=500&&id<500+ANCIEN_IDS.length)return {k:'ancien',m:cherche(ANCIEN_MSG)};
   if(id>=100&&id<300){let L=null;try{L=typeof natifLangue==='function'&&natifLangue()!=='fr'?rappelListeLangue():rappelListe();}catch(e){}return {k:'seance',m:cherche(L)};}
   return {k:'n'+id};
 }
@@ -53338,17 +53375,19 @@ function relanceAuto(){
      de date de départ pour les relances : elle est posée à sa prochaine ouverture de l’appli (1re relance le lendemain). */
   try{if(rappelOn()&&!(typeof state!=='undefined'&&state&&state.onboarded))relancePwVu();}catch(e){}
   const q=relanceQui(),H=rappelHeure(),L=(window.REQUETE_LANGUE&&window.REQUETE_LANGUE.code)||'fr',auj0=dstr(auj());
-  const sig=[q.relance?'r':'',q.absence?'a':'',auj0,H,L].join('|');
+  const sig=[q.relance?'r':'',q.absence?'a':'',q.ancien?'x':'',q.fin||'',q.depuis||'',auj0,H,L].join('|');
   if(sig===relanceSig)return;
   relanceSig=sig;
   const go=async()=>{
-    try{await LN.cancel({notifications:RELANCE_IDS.concat(ABSENCE_IDS).map(id=>({id}))});}catch(e){}
-    if(!q.relance&&!q.absence)return;
+    try{await LN.cancel({notifications:RELANCE_IDS.concat(ABSENCE_IDS,ANCIEN_IDS).map(id=>({id}))});}catch(e){}
+    if(!q.relance&&!q.absence&&!q.ancien)return;
     try{const p=await LN.checkPermissions();if(!p||p.display!=='granted')return;}catch(e){return;}
     const T=typeof natifT==='function'?natifT:(x=>x),[h,m]=H.split(':').map(Number),demain=new Date();demain.setDate(demain.getDate()+1);
-    const n=q.relance
+    const A=x=>typeof accordTexte==='function'?accordTexte(T(x)):T(x);   // « parti·e » s’accorde au genre choisi
+    let n=q.relance
       ?relanceJours(demain,28,h,m).map((at,i)=>{const k=relanceNumeroDu(at),[t,b]=RELANCE_MSG[k-1];return {id:RELANCE_IDS[i],title:T(t),body:T(b),schedule:{at,allowWhileIdle:true},extra:{rq:'relance',m:k}};})
-      :relanceJours(new Date(Date.now()+3*864e5),3,h,m).map((at,i)=>({id:ABSENCE_IDS[i],title:T(ABSENCE_MSG[i][0]),body:T(ABSENCE_MSG[i][1]),schedule:{at,allowWhileIdle:true},extra:{rq:'absence',m:i+1}}));
+      :q.absence?relanceJours(new Date(Date.now()+3*864e5),3,h,m).map((at,i)=>({id:ABSENCE_IDS[i],title:T(ABSENCE_MSG[i][0]),body:T(ABSENCE_MSG[i][1]),schedule:{at,allowWhileIdle:true},extra:{rq:'absence',m:i+1}})).filter(x=>!(q.fin&&+x.schedule.at>=q.fin)):[];
+    if(q.ancien&&q.depuis)n=n.concat(ancienSeances(q.depuis,new Date(),h,m).map((x,i)=>({id:ANCIEN_IDS[i],title:A(ANCIEN_MSG[x.m-1][0]),body:A(ANCIEN_MSG[x.m-1][1]),schedule:{at:x.at,allowWhileIdle:true},extra:{rq:'ancien',m:x.m}})));
     try{if(n.length)await LN.schedule({notifications:typeof lnSansExact==='function'?lnSansExact(n):n});}catch(e){}
   };
   relanceFile=(relanceFile||Promise.resolve()).then(go,go);
@@ -55121,7 +55160,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3161';
+  const SW_CACHE='requete-2026-11-29-module-v3162';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
@@ -55165,7 +55204,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </script>
 <script src="onboarding-focus.js"></script>
 <script src="multiplayer-security.js?v=12"></script>
-<script src="achat.js?v=13"></script>
+<script src="achat.js?v=14"></script>
 <script src="compte-moteurs.js?v=3"></script>
 <script src="connexion.js?v=5"></script>
 </body>

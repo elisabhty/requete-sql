@@ -111,6 +111,21 @@
    - suivreAbonnement(fn) : fn(abonnement()) à chaque changement (une
      résiliation ne change pas etat() : l'abonnement reste actif
      jusqu'à sa fin).
+
+   29 novembre, 21 h 09 (Elisa : « Comment transformer ces notifications
+   du coup en notifications pour quelqu'un qui s'est déjà abonné ? »,
+   puis « Allez, let's go, on met ça ») : les notifications distinguent
+   l'ancien abonné de celui qui ne s'est jamais abonné, et s'arrêtent à
+   la fin d'un abonnement résilié.
+   - finPrevue() → millisecondes ou null : abonné (etat() 'oui') dont
+     l'abonnement ne repartira pas (résilié) : sa date de fin. Gardée
+     sur l'appareil, pour la savoir aussi hors ligne.
+   - ancien() → {fin, paiement} ou null : pas abonné (etat() 'non'),
+     mais RevenueCat connaît un abonnement fini sur ce compte
+     (entitlements.all) : fin, la date où il a pris fin (ms) ;
+     paiement, vrai quand il s'est arrêté sur un paiement refusé sans
+     résiliation. Gardé sur l'appareil.
+   - suivreAncien(fn) : fn(ancien()) à chaque changement.
    ===================================================================== */
 (function(){
   'use strict';
@@ -123,6 +138,8 @@
   var DROIT = 'premium';
   var GARDE = 'requete-premium';
   var GARDE_VU = 'requete-premium-vu';
+  var GARDE_FIN = 'requete-premium-fin';          /* 29 novembre : la fin d'un abonnement résilié qui court encore */
+  var GARDE_ANCIEN = 'requete-premium-ancien';    /* 29 novembre : l'abonnement fini, {fin, paiement} */
   var PRODUITS = {an:'fr.requete.app.annuel', semaine:'fr.requete.app.hebdo', bienvenue:'fr.requete.app.annuel.bienvenue'};
 
   var C = window.Capacitor;
@@ -137,6 +154,12 @@
   var su = null, vu = '';
   try { var g = localStorage.getItem(GARDE); su = g === '1' ? true : g === '0' ? false : null; vu = localStorage.getItem(GARDE_VU) || ''; } catch (e) {}
   var actifConnu = su === true;
+  var finGardee = null, ancien = null, ancienCle = 'null', suiveursAncien = [];
+  try {
+    var fg = Number(localStorage.getItem(GARDE_FIN)); if (isFinite(fg) && fg > 0) finGardee = fg;
+    var ag = JSON.parse(localStorage.getItem(GARDE_ANCIEN) || 'null');
+    if (ag && isFinite(Number(ag.fin))) { ancien = {fin: Number(ag.fin), paiement: ag.paiement === true}; ancienCle = JSON.stringify(ancien); }
+  } catch (e) {}
   var suiveurs = [], dit = null;
   var paquets = {};      /* 'an' | 'semaine' → le paquet RevenueCat (à repasser tel quel à purchasePackage) */
   var essais = {};       /* 'an' | 'semaine' → false si Apple dit « déjà eu l'essai » */
@@ -169,9 +192,28 @@
   }
   function noterAbo(ent){
     var n = ent ? lireAbo(ent) : null, cle = JSON.stringify(n);
+    /* La fin d'un abonnement résilié, gardée pour la savoir hors ligne (les rappels s'arrêtent à cette date). */
+    finGardee = n && !n.renouvele && n.fin ? n.fin : null;
+    try { if (finGardee) localStorage.setItem(GARDE_FIN, String(finGardee)); else localStorage.removeItem(GARDE_FIN); } catch (e) {}
     if (cle === aboCle) return;
     abo = n; aboCle = cle;
     plusTard(function(){ suiveursAbo.slice().forEach(function(fn){ try { fn(abo ? JSON.parse(aboCle) : null); } catch (x) {} }); });
+  }
+  /* L'abonnement fini que RevenueCat connaît encore (entitlements.all) : sa date de fin, et s'il s'est arrêté sur un paiement refusé
+     (un problème de paiement, sans résiliation). Sans date lisible : la date de la réponse. */
+  function noterAncien(ent, date){
+    var n = null;
+    if (ent) {
+      var fin = ent.expirationDateMillis != null ? Number(ent.expirationDateMillis) : Date.parse(String(ent.expirationDate || ''));
+      if (!(isFinite(fin) && fin > 0)) fin = Date.parse(String(date || ''));
+      if (!(isFinite(fin) && fin > 0)) fin = Date.now();
+      n = {fin: fin, paiement: !!ent.billingIssueDetectedAt && !ent.unsubscribeDetectedAt};
+    }
+    var cle = JSON.stringify(n);
+    if (cle === ancienCle) return;
+    ancien = n; ancienCle = cle;
+    try { if (n) localStorage.setItem(GARDE_ANCIEN, cle); else localStorage.removeItem(GARDE_ANCIEN); } catch (e) {}
+    plusTard(function(){ suiveursAncien.slice().forEach(function(fn){ try { fn(n ? JSON.parse(ancienCle) : null); } catch (x) {} }); });
   }
   function noterClient(info){
     var ci = info && (info.customerInfo || info);
@@ -190,6 +232,7 @@
     }
     su = a; actifConnu = a;
     if (!a) noterAbo(null);
+    noterAncien(a ? null : (ci.entitlements.all && ci.entitlements.all[DROIT]) || null, date);
     if (date) vu = date;
     try { localStorage.setItem(GARDE, a ? '1' : '0'); if (date) localStorage.setItem(GARDE_VU, date); } catch (e) {}
     prevenir();
@@ -384,6 +427,9 @@
     suivre: function(fn){ if (typeof fn === 'function') suiveurs.push(fn); },
     abonnement: function(){ return abo ? JSON.parse(aboCle) : null; },
     suivreAbonnement: function(fn){ if (typeof fn === 'function') suiveursAbo.push(fn); },
+    finPrevue: function(){ return su === true && finGardee ? finGardee : null; },
+    ancien: function(){ return su === false && ancien ? JSON.parse(ancienCle) : null; },
+    suivreAncien: function(fn){ if (typeof fn === 'function') suiveursAncien.push(fn); },
     essaiDispo: function(offre){ return essais[offre] !== false; },
     essai: function(offre){ return essaiDe(offre); },
     essaiConnu: function(offre){ var s = statuts[offre]; return s === 1 || s === 2 || s === 3; },
