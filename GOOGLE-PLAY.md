@@ -269,7 +269,9 @@ l'instant ; la progression reste possible sans compte), les widgets et l'île dy
 
 - Icône 512 × 512 : google-play/icone-512.png (la même que sur iPhone).
 - Image de présentation 1024 × 500 : google-play/banniere-fr.png et banniere-en.png (accueil de l'appli dans un téléphone sans
-  marque, la mascotte Requête, les vrais chiffres).
+  marque, la mascotte Requête, les vrais chiffres). Le 29 novembre, tout le bloc de gauche (logo, titre, chiffres) a été décalé
+  de 32 px vers la droite par tools/google-play/decaler-banniere.py : la page développeur de Google Play recadre la bannière
+  en 16:9, soit environ 68 px coupés de chaque côté, et le titre touchait le bord gauche. Fond et étoiles d'origine conservés.
 - Captures de téléphone : google-play/captures/ (8 par langue, 1206 × 2400, faites le 27 novembre par
   tools/google-play/captures-android.py à partir des captures App Store, trop hautes pour Google et montrant un iPhone).
 
