@@ -138,7 +138,7 @@ test('un seul format pour tous les montants, quel que soit le texte de la boutiq
 });
 
 test('proposée une seule fois d’elle-même, à la feuille d’Apple refermée', () => {
-  assert.match(html, /if\(ok\)\{if\(typeof stat==='function'\)stat\(essai\?'essai':'achat',null,\{o\}\);obPaywallEntrer\(\);return;\}\s*\/\*[^*]*\*\/\s*if\(obSortieProposer\(\)\)return;\}/);
+  assert.match(html, /if\(ok\)\{statAchatTente\(o,'ok',null,essai\);if\(typeof stat==='function'\)stat\(essai\?'essai':'achat',null,\{o\}\);obPaywallEntrer\(\);return;\}\s*statAchatTente\(o,'annule',null,essai\);\s*\/\*[^*]*\*\/\s*if\(obSortieProposer\(\)\)return;\}/);   // 1er décembre : chaque toucher et son issue notés (retours-2054)
   const p = page();
   assert.equal(p.obSortieProposer(), true);
   assert.equal(p.store['requete-offre-bienvenue'], '1');

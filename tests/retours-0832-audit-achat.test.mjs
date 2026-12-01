@@ -77,7 +77,7 @@ test('un achat passé sans abonnement visible : une relecture, puis une erreur �
 test('le paywall dit la bonne chose, en français et en anglais', () => {
   assert.ok(html.includes("if(r==='attente')return 'Ton paiement attend une validation. Requête se débloque dès qu’il est accepté.';"));
   assert.ok(html.includes("if(r==='non_confirme')return 'Ton achat est passé, mais sa confirmation tarde. Dans un instant, touche « Restaurer » en haut de l’écran.';"));
-  assert.equal((html.match(/catch\(e\)\{obPwBusy=false;if\(live\)pwMessage\(pwEchecTexte\(e\)\);\}/g) || []).length, 2, 'les deux achats (offres et bienvenue)');
+  assert.equal((html.match(/catch\(e\)\{obPwBusy=false;statAchatTente\([^;]*\);if\(live\)pwMessage\(pwEchecTexte\(e\)\);\}/g) || []).length, 2, 'les deux achats (offres et bienvenue) ; 1er décembre : l’issue notée avant (retours-2054)');
   assert.ok(en.includes('"Ton paiement attend une validation. Requête se débloque dès qu’il est accepté.": "Your payment is awaiting approval. Requête unlocks as soon as it’s accepted."'));
   assert.ok(en.includes('"Ton achat est passé, mais sa confirmation tarde. Dans un instant, touche « Restaurer » en haut de l’écran.": "Your purchase went through, but its confirmation is taking a while. In a moment, tap “Restore” at the top of the screen."'));
 });

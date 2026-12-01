@@ -47958,16 +47958,36 @@ async function obPaywallAcheter(){
   if(!obAchatPret()){if(!obPaywallOuvert())return;if(typeof stat==='function'&&!obEssaiAndroid())stat('paywall_passe',null,{o:draft.offre==='semaine'?'semaine':'an',par:'bouton'});obPaywallEntrer();return;}
   if(obPwBusy)return;
   const live=document.getElementById('pw-live');obPwBusy=true;obPaywallPied();if(live)live.textContent='';
-  try{const o=draft.offre==='semaine'?'semaine':'an',essai=obEssai(o);const ok=await window.REQUETE_ACHAT.acheter(o);obPwBusy=false;
-    if(ok){if(typeof stat==='function')stat(essai?'essai':'achat',null,{o});obPaywallEntrer();return;}
+  const o=draft.offre==='semaine'?'semaine':'an';let essai=false;
+  try{essai=!!obEssai(o);const ok=await window.REQUETE_ACHAT.acheter(o);obPwBusy=false;
+    if(ok){statAchatTente(o,'ok',null,essai);if(typeof stat==='function')stat(essai?'essai':'achat',null,{o});obPaywallEntrer();return;}
+    statAchatTente(o,'annule',null,essai);
     /* La feuille d’Apple refermée sans payer : une fois, l’offre de bienvenue (si la boutique la donne à ce compte). */
     if(obSortieProposer())return;}
-  catch(e){obPwBusy=false;if(live)pwMessage(pwEchecTexte(e));}
+  catch(e){obPwBusy=false;statAchatTente(o,achatIssue(e),e,essai);if(live)pwMessage(pwEchecTexte(e));}
   obPaywallPied();
 }
 /* 28 novembre (audit des abonnements) : le message quand l’achat ne s’est pas terminé normalement. Un paiement en attente
    (« Demander l’autorisation d’achat », validation de la banque) n’est pas un échec ; un achat passé que RevenueCat ne montre pas
    encore comme abonnement non plus : « Restaurer » le retrouve. Sinon, le message d’avant. (achat.js, raison) */
+/* 1er décembre, 20 h 54 (Elisa : « Go », pour « ce qui se passe au moment de payer » : sur 96 choix d’offre, 10 essais, sans savoir
+   pourquoi) : chaque toucher de « S’abonner » (et de l’offre de bienvenue) devient un événement anonyme « achat_tente », avec son
+   issue (r) : ok (essai ou achat), annule (la feuille d’Apple ou de Google refermée), attente (paiement à valider), non_confirme
+   (passé, pas encore confirmé), erreur (refusé ou autre ; c : le code de RevenueCat). o : l’offre (an, semaine, bienvenue) ; e : un
+   essai gratuit était proposé ; p : la plateforme. Comme toutes les statistiques : seulement si elles sont acceptées. */
+function statAchatTente(o,r,err,essai){
+  try{
+    if(typeof stat!=='function')return;
+    const d={o,r,p:typeof appAndroid==='function'&&appAndroid()?'android':'ios'};
+    if(essai)d.e=1;
+    if(r==='erreur'){const c=err&&(err.code!=null?err.code:(err.data&&err.data.code));d.c=String(c!=null&&c!==''?c:(/indisponible/.test(String(err&&err.message))?'indispo':'?')).slice(0,16);}
+    stat('achat_tente',null,d);
+  }catch(x){}
+}
+function achatIssue(e){
+  let r='';try{r=window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.raison==='function'?window.REQUETE_ACHAT.raison(e):'';}catch(x){}
+  return r==='attente'||r==='non_confirme'?r:'erreur';
+}
 function pwEchecTexte(e){
   const r=window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.raison==='function'?window.REQUETE_ACHAT.raison(e):'';
   if(r==='attente')return 'Ton paiement attend une validation. Requête se débloque dès qu’il est accepté.';
@@ -48060,8 +48080,9 @@ async function obSortieAcheter(){
   if(obPwBusy||!obAchatPret())return;
   const live=document.getElementById('pw-live');obPwBusy=true;obSortiePied();if(live)live.textContent='';
   try{const ok=await window.REQUETE_ACHAT.acheter('bienvenue');obPwBusy=false;
-    if(ok){if(typeof stat==='function')stat('achat',null,{o:'bienvenue'});obPaywallEntrer();return;}}
-  catch(e){obPwBusy=false;if(live)pwMessage(pwEchecTexte(e));}
+    if(ok){statAchatTente('bienvenue','ok');if(typeof stat==='function')stat('achat',null,{o:'bienvenue'});obPaywallEntrer();return;}
+    statAchatTente('bienvenue','annule');}
+  catch(e){obPwBusy=false;statAchatTente('bienvenue',achatIssue(e),e);if(live)pwMessage(pwEchecTexte(e));}
   if(obPwSortie)obSortiePied();
 }
 /* 26 novembre, 12 h 35 (Elisa, sur son Samsung, ses captures de « Le paiement n’a pas abouti » et de « Aucun abonnement à restaurer
@@ -55167,7 +55188,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3164';
+  const SW_CACHE='requete-2026-11-29-module-v3165';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
