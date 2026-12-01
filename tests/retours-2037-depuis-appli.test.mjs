@@ -27,7 +27,7 @@ test('chaque page du site se marque avant d’être dessinée ; la marque tient 
     const h = lire(`decouvrir/${f}.html`);
     const i = h.indexOf("sessionStorage.setItem('rq-depuis-appli','1')"), j = h.indexOf('<link rel="stylesheet" href="vitrine.css?v=');
     assert.ok(i > 0 && i < j, `${f} : le script avant la feuille de style`);
-    assert.ok(h.includes('Bientôt sur Google Play'), `${f} : le site garde le badge`);
+    assert.ok(h.includes('aria-label="Disponible sur Google Play"'), `${f} : le site garde le bouton Google Play (1er décembre : un vrai lien)`);
   }
   const marque = lire('decouvrir/conditions.html').match(/<script>\/\* 14 novembre \(l’audit App Review, décision 10\)[\s\S]*?\*\/\n(try\{[\s\S]*?\})<\/script>/)[1];
   const page = (search, stock = {}) => {
@@ -44,6 +44,7 @@ test('chaque page du site se marque avant d’être dessinée ; la marque tient 
 });
 
 test('la feuille du site cache le badge Google Play et le choix de langue, seulement depuis l’appli', () => {
-  assert.ok(css.includes('html.depuis-appli .store.soon,html.depuis-appli .lang,html.depuis-appli .lang-row{display:none!important}'));
-  assert.ok(css.includes('.store.soon{background:#F3F0FF;'), 'ailleurs, le badge reste');
+  /* 1er décembre : le badge est devenu un bouton (store gp) ; la mention d'Android dans la FAQ (hors-appli) est cachée aussi */
+  assert.ok(css.includes('html.depuis-appli .store.gp,html.depuis-appli .hors-appli,html.depuis-appli .lang,html.depuis-appli .lang-row{display:none!important}'));
+  assert.ok(!/(^|[},])\s*\.store\.gp\s*\{[^}]*display:none/.test(css), 'ailleurs, le bouton reste');
 });

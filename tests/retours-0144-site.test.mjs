@@ -95,12 +95,12 @@ test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone, avec
   /* La FAQ : la même réponse dans les données structurées et à l’écran */
   const faq = JSON.parse([...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]).find(j => j.includes('"FAQPage"')));
   const reponse = q => faq.mainEntity.find(x => x.name === q).acceptedAnswer.text;
-  const ecran = Object.fromEntries([...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => [texte(m[1]).trim(), texte(m[2]).trim()]));
+  const ecran = Object.fromEntries([...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => [texte(m[1]).trim(), texte(m[2]).trim().replace(/\s+([,.])/g, '$1')]));   // 1er décembre : une balise en ligne (span) n’ajoute pas d’espace
   const attendu = {
     'Une installation est-elle nécessaire ?': 'Oui. Requête est une application pour iPhone, à télécharger dans l’App Store. Elle exécute SQL sur une vraie base SQLite, directement sur ton iPhone. Les cours se suivent aussi hors ligne ; la sauvegarde de ta progression et les défis entre amis demandent une connexion internet.',
     'Un compte est-il nécessaire pour utiliser Requête ?': 'Non, c’est facultatif. Tu peux te connecter en un geste avec Apple ou Google, sans mot de passe à créer : ta progression est alors sauvegardée dans ton compte, et tu la retrouves sur un autre iPhone.',   // 16 novembre : le compte est facultatif dans l’appli depuis le 14 (règle 5.1.1(v) d’Apple)
     'Où sont enregistrées ma progression et mes notes ?': 'Sur ton iPhone, et dans ton compte si tu te connectes : tes leçons validées, tes défis réussis, ton planning et tes notes y sont sauvegardés, pour les retrouver sur un autre iPhone ou après une réinstallation. Les fichiers que tu importes, eux, restent sur ton iPhone.',
-    'Puis-je utiliser Requête sur mon téléphone ?': 'Oui, sur iPhone : Requête est une application à part entière, à télécharger dans l’App Store. La version Android arrive bientôt, sur Google Play.',   // 2 h 41 : « bientôt pour Google Play »
+    'Puis-je utiliser Requête sur mon téléphone ?': 'Oui : Requête est une application à part entière, à télécharger dans l’App Store sur iPhone, et sur Google Play sur Android.',   // 1er décembre : l’appli Android en ligne (avant, 2 h 41 : « bientôt pour Google Play »)
   };
   for (const [q, r] of Object.entries(attendu)) { assert.equal(reponse(q), r, q); assert.equal(ecran[q], r, q + ' (à l’écran)'); }
   for (const q of faq.mainEntity) assert.equal(ecran[q.name], q.acceptedAnswer.text, q.name);
