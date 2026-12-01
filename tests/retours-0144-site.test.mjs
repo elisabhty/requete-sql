@@ -42,6 +42,8 @@ test('l’appli : dans un navigateur, son adresse mène au site ; elle ne s’y 
 /* 13 novembre, 9 h 56 (Elisa : « quand on clique sur Commencer on tombe sur la vidéo et on a un bouton pour aller sur la partie
    appli ») : « Commencer » et « Voir la vidéo » mènent à la vidéo du héros (#video, retours-0956-video-heros.test.mjs) ; la section
    iPhone garde les objectifs, « Requête sur iPhone » et « Commencer le parcours ». */
+/* 1er décembre, 15 h 20 (Elisa : « Requête sur android ») : « Requête sur iPhone et Android » ; depuis l’appli, seulement sa plateforme */
+const PLAT = '<span class="plat-ios">iPhone</span><span class="hors-appli"> et </span><span class="plat-android">Android</span>';
 test('le site : « Commencer » mène à la vidéo du héros, la section iPhone reste à un bouton ; plus aucun lien vers l’appli ni vers la connexion', () => {
   for (const f of PAGES) {
     const h = site[f], ici = f === 'index.html' ? '#mobile' : './#mobile', video = f === 'index.html' ? '#video' : './#video';
@@ -52,14 +54,14 @@ test('le site : « Commencer » mène à la vidéo du héros, la section iPhone 
     assert.ok(menu.includes(`<a class="btn btn-s btn-lg" href="${video}">Voir la vidéo</a>`), `${f} : la vidéo, derrière son bouton`);
     assert.ok(!/href="video\.html"/.test(h), `${f} : plus de lien vers la page de la vidéo, elle est dans le héros`);
     const pied = h.slice(h.indexOf('<footer>'), h.indexOf('</footer>'));
-    assert.ok(pied.includes(`<a href="${video}">Commencer</a>`) && pied.includes(`<a href="${video}">Le métier en 2 minutes</a>`) && pied.includes(`<a href="${ici}">Requête sur iPhone</a>`) && !pied.includes('Requête sur mobile'), `${f} : le pied`);
+    assert.ok(pied.includes(`<a href="${video}">Commencer</a>`) && pied.includes(`<a href="${video}">Le métier en 2 minutes</a>`) && pied.includes(`<a href="${ici}"><span>Requête sur ${PLAT}</span></a>`) && !pied.includes('Requête sur mobile'), `${f} : le pied`);
     assert.ok(pied.includes('aria-label="Télécharger dans l’App Store"'), `${f} : le badge de l’App Store`);
   }
   const h = site['index.html'];
   assert.ok(h.includes('id="mobile"') && h.includes('<h2 id="mobile-h">Requête, <em>dans ta poche</em>.</h2>'), 'la section où tout descend');
   assert.equal((h.match(/<a class="g(?: wide)?" href="#mobile" data-goal="\w+">/g) || []).length, 5, 'les cinq objectifs');
   assert.ok(h.includes('<a class="poster more" href="#video">') && h.includes('<a class="btn btn-p btn-lg" href="#video">Commencer<svg'), 'l’affiche « +55 autres cours » et le dernier bouton');
-  assert.ok(h.includes('<a class="btn btn-s btn-lg" href="#mobile">Requête sur iPhone</a>\n        </div>'), 'à côté du dernier « Commencer » : le chemin direct vers l’appli (pas deux boutons pour la même vidéo)');
+  assert.ok(h.includes(`<a class="btn btn-s btn-lg" href="#mobile"><span>Requête sur ${PLAT}</span></a>\n        </div>`), 'à côté du dernier « Commencer » : le chemin direct vers l’appli (pas deux boutons pour la même vidéo)');
   assert.ok(!/href="video\.html"[^>]*data-goal/.test(h) && !h.includes('rq-vitrine-objectif\',') && !h.includes("localStorage.setItem('rq-vitrine-objectif'"), 'un objectif ne mène plus à la vidéo, et n’est plus gardé');
   assert.ok(site['module.html'].includes('<a class="btn btn-p btn-lg" href="./#mobile">Commencer le parcours') && site['module.html'].includes('<a class="alt" href="./#video">Voir la vidéo'));
 });
@@ -88,18 +90,18 @@ test('le site ne garde plus l’ancienne appli hors ligne : caches vidés, servi
   }
 });
 
-test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone, avec un compte', () => {
+test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone et Android (1er décembre), avec un compte', () => {
   const h = site['index.html'];
-  assert.ok(h.includes('<meta name="description" content="71 cours courts en vidéo interactive, un labo SQL et tes propres données pour apprendre le SQL à ton rythme, du débutant à l’avancé. L’appli pour iPhone, à télécharger dans l’App Store.">'));
-  assert.ok(h.includes('<h3>Un labo SQL dans ta poche</h3>') && h.includes('</svg><span><span>Appli</span> <span>iPhone</span></span></li>'));
+  assert.ok(h.includes('<meta name="description" content="71 cours courts en vidéo interactive, un labo SQL et tes propres données pour apprendre le SQL à ton rythme, du débutant à l’avancé. L’appli pour iPhone et Android, sur l’App Store et Google Play.">'));
+  assert.ok(h.includes('<h3>Un labo SQL dans ta poche</h3>') && h.includes(`</svg><span><span>Appli</span> <span>${PLAT}</span></span></li>`));
   /* La FAQ : la même réponse dans les données structurées et à l’écran */
   const faq = JSON.parse([...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]).find(j => j.includes('"FAQPage"')));
   const reponse = q => faq.mainEntity.find(x => x.name === q).acceptedAnswer.text;
   const ecran = Object.fromEntries([...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => [texte(m[1]).trim(), texte(m[2]).trim().replace(/\s+([,.])/g, '$1')]));   // 1er décembre : une balise en ligne (span) n’ajoute pas d’espace
   const attendu = {
-    'Une installation est-elle nécessaire ?': 'Oui. Requête est une application pour iPhone, à télécharger dans l’App Store. Elle exécute SQL sur une vraie base SQLite, directement sur ton iPhone. Les cours se suivent aussi hors ligne ; la sauvegarde de ta progression et les défis entre amis demandent une connexion internet.',
-    'Un compte est-il nécessaire pour utiliser Requête ?': 'Non, c’est facultatif. Tu peux te connecter en un geste avec Apple ou Google, sans mot de passe à créer : ta progression est alors sauvegardée dans ton compte, et tu la retrouves sur un autre iPhone.',   // 16 novembre : le compte est facultatif dans l’appli depuis le 14 (règle 5.1.1(v) d’Apple)
-    'Où sont enregistrées ma progression et mes notes ?': 'Sur ton iPhone, et dans ton compte si tu te connectes : tes leçons validées, tes défis réussis, ton planning et tes notes y sont sauvegardés, pour les retrouver sur un autre iPhone ou après une réinstallation. Les fichiers que tu importes, eux, restent sur ton iPhone.',
+    'Une installation est-elle nécessaire ?': 'Oui. Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play. Elle exécute SQL sur une vraie base SQLite, directement sur ton téléphone. Les cours se suivent aussi hors ligne ; la sauvegarde de ta progression et les défis entre amis demandent une connexion internet.',
+    'Un compte est-il nécessaire pour utiliser Requête ?': 'Non, c’est facultatif. Tu peux te connecter en un geste avec Apple ou Google, sans mot de passe à créer : ta progression est alors sauvegardée dans ton compte, et tu la retrouves sur un autre téléphone.',   // 16 novembre : le compte est facultatif dans l’appli depuis le 14 (règle 5.1.1(v) d’Apple)
+    'Où sont enregistrées ma progression et mes notes ?': 'Sur ton téléphone, et dans ton compte si tu te connectes : tes leçons validées, tes défis réussis, ton planning et tes notes y sont sauvegardés, pour les retrouver sur un autre téléphone ou après une réinstallation. Les fichiers que tu importes, eux, restent sur ton téléphone.',
     'Puis-je utiliser Requête sur mon téléphone ?': 'Oui : Requête est une application à part entière, à télécharger dans l’App Store sur iPhone, et sur Google Play sur Android.',   // 1er décembre : l’appli Android en ligne (avant, 2 h 41 : « bientôt pour Google Play »)
   };
   for (const [q, r] of Object.entries(attendu)) { assert.equal(reponse(q), r, q); assert.equal(ecran[q], r, q + ' (à l’écran)'); }
@@ -110,8 +112,8 @@ test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone, avec
   const ctx = vm.createContext({ window: {} });
   vm.runInContext(lire('decouvrir/modules.js'), ctx);
   const details = Object.fromEntries(ctx.window.MODULES.find(m => m.id === 'sql').details);
-  assert.equal(details.appareil, 'Sur iPhone');
-  assert.ok(site['module.html'].includes('<span>sur ton iPhone, même hors ligne</span>') && !texte(site['module.html']).includes('navigateur'));
+  assert.equal(details.appareil, 'Sur ton téléphone');
+  assert.ok(site['module.html'].includes('<span>sur ton téléphone, même hors ligne</span>') && !texte(site['module.html']).includes('navigateur'));
 });
 
 test('une invitation à un défi (?partie=CODE) : la section iPhone redit le code, et reste muette sans code', () => {

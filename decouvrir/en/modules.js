@@ -29,7 +29,7 @@ window.MODULES=[
     ['jeu','Gamified and interactive'],
     ['carte','Flashcards to unlock as you go'],
     ['langue','In English'],
-    ['appareil','On iPhone'],
+    ['appareil','On your phone'],
     ['horsligne','Even offline, at your own pace'],
     ['maj','Updated November 3, 2026']
   ],

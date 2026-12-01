@@ -209,7 +209,7 @@ test('« Voir la vidéo » dans le menu (13 novembre : plus de « Se connecter �
   }
   const home = lire('index.html');
   const menu = home.slice(home.indexOf('<nav class="menu" id="menu"'), home.indexOf('</nav>', home.indexOf('<nav class="menu" id="menu"')));
-  assert.ok(menu.includes('>Pourquoi apprendre SQL</a>') && menu.includes('>Requête sur iPhone</a>') && menu.includes('>Contacte-nous</a>'));
+  assert.ok(menu.includes('>Pourquoi apprendre SQL</a>') && menu.includes('><span>Requête sur <span class="plat-ios">iPhone</span><span class="hors-appli"> et </span><span class="plat-android">Android</span></span></a>') && menu.includes('>Contacte-nous</a>'));
   /* .avis coupait tout ce qui dépassait, y compris l’ombre de sa dernière carte : on ne coupe plus que sur les côtés */
   assert.match(css, /@supports \(overflow:clip\)\{\.avis\{overflow:visible;overflow-x:clip\}\}/);
 });
@@ -531,8 +531,8 @@ test('sous « Ton objectif ? » : le lien et les trois promesses sont centrés, 
   assert.match(css, /\.pick-alt span\{display:inline-flex;align-items:center;gap:6px;white-space:nowrap\}/);
   /* Les promesses : centrées sous la carte (même largeur qu’elle), coupées toutes au même endroit sur téléphone */
   const tr = h.slice(h.indexOf('<ul class="trust'), h.indexOf('</ul>', h.indexOf('<ul class="trust')));
-  assert.deepEqual([...tr.matchAll(/<\/svg><span><span>([^<]+)<\/span> <span>([^<]+)<\/span><\/span><\/li>/g)].map(m => [m[1], m[2]]),
-    [['10&nbsp;min', 'par jour'], ['Appli', 'iPhone'], ['Disponible', 'hors ligne']]);   // 13 novembre : « Appli iPhone » à la place de « Aucune installation »
+  assert.deepEqual([...tr.matchAll(/<\/svg><span><span>([^<]+)<\/span> <span>((?:[^<]|<span class="[^"]+">[^<]*<\/span>)+)<\/span><\/span><\/li>/g)].map(m => [m[1], m[2]]),
+    [['10&nbsp;min', 'par jour'], ['Appli', '<span class="plat-ios">iPhone</span><span class="hors-appli"> et </span><span class="plat-android">Android</span>'], ['Disponible', 'hors ligne']]);   // 1er décembre : iPhone et Android   // 13 novembre : « Appli iPhone » à la place de « Aucune installation »
   assert.match(css, /\.trust\{margin:20px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;max-width:470px;/);
   assert.ok(css.includes('.pick{position:relative;margin-top:28px;max-width:470px;'), 'la carte fait 470 px au plus, comme la ligne');
   const etroit = css.slice(css.indexOf('@media (max-width:489.98px),(min-width:700px) and (max-width:959.98px){'));

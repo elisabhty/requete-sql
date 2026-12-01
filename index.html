@@ -51743,7 +51743,10 @@ function siteUrl(chemin){
   try{const L=window.REQUETE_LANGUE;if(L&&L.code==='en'&&/^decouvrir\/(?!en\/)/.test(chemin))chemin='decouvrir/en/'+chemin.slice(10);}catch(e){}
   if(typeof appliNative==='function'&&appliNative()){
     const i=chemin.indexOf('#'),page=i<0?chemin:chemin.slice(0,i),ancre=i<0?'':chemin.slice(i);
-    return SITE_URL+page+(page.includes('?')?'&':'?')+'depuis=appli'+ancre;
+    /* 1er décembre, 15 h 20 (Elisa : « Requête sur android ») : l’appli Android le dit aussi (os=android) : le site ne lui parle
+       alors que d’Android, et l’appli iPhone que d’iPhone (decouvrir/vitrine.css, html.depuis-android) */
+    const os=typeof appAndroid==='function'&&appAndroid()?'&os=android':'';
+    return SITE_URL+page+(page.includes('?')?'&':'?')+'depuis=appli'+os+ancre;
   }
   try{return new URL(chemin,location.href).href;}catch(e){return chemin;}
 }
@@ -55160,7 +55163,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3162';
+  const SW_CACHE='requete-2026-11-29-module-v3163';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{

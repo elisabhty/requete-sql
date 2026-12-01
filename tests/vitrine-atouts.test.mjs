@@ -226,7 +226,7 @@ test('vitrine : objectifs, sous-titre des avis, plus de « Sans compte » ; le n
   const module = fs.readFileSync(path.join(root, 'decouvrir/module.html'), 'utf8');
   for (const [nom, h] of [['index.html', vitrine], ['module.html', module]]) assert.doesNotMatch(h, /[Ss]ans compte/, `${nom} : plus de « Sans compte »`);
   assert.ok(vitrine.includes('</svg><span><span>Dès 10&nbsp;min</span> <span>par jour</span></span></li>') && /const RYTHMES=\[\s*\{k:'calme',i:'10'/.test(app), 'à la place : dès 10 minutes, le rythme le plus court de l’appli');
-  assert.ok(module.includes("<p class=\"price\"><b>Dès 10&nbsp;min par jour</b><span>sur ton iPhone, même hors ligne</span></p>"));
+  assert.ok(module.includes("<p class=\"price\"><b>Dès 10&nbsp;min par jour</b><span>sur ton téléphone, même hors ligne</span></p>"));   // 1er décembre : iPhone et Android
   const conf = fs.readFileSync(path.join(root, 'decouvrir/confidentialite.html'), 'utf8');
   assert.ok(conf.includes('l’appli s’appuie sur RevenueCat (RevenueCat, Inc., États-Unis), un prestataire de gestion des achats intégrés.') && conf.includes('Il reçoit un identifiant d’achat anonyme créé sur ton iPhone') && !conf.includes('sans compte Requête'), 'confidentialité : l’abonnement, tel qu’il est branché (13 novembre)');
   /* La fiche du parcours annonçait une carte mémo par cours (65) : l’appli en a une par leçon qui en a une */

@@ -18,29 +18,29 @@ test('le site : le badge de l’App Store mène à sa fiche ; « Disponible sur 
   for (const f of PAGES) {
     const p = lire('decouvrir/' + f);
     assert.doesNotMatch(p, /Bientôt sur l’App Store|Bientôt sur Google Play|bientôt dans ta poche|bientôt en application|class="store soon"/, f);
-    const badges = p.match(/<a class="store" href="[^"]+" target="_blank" rel="noopener" aria-label="Télécharger dans l’App Store"><svg[\s\S]*?<\/svg><span><small>Télécharger dans<\/small><b>l’App Store<\/b><\/span><\/a>/g) || [];
+    const badges = p.match(/<a class="store plat-ios" href="[^"]+" target="_blank" rel="noopener" aria-label="Télécharger dans l’App Store"><svg[\s\S]*?<\/svg><span><small>Télécharger dans<\/small><b>l’App Store<\/b><\/span><\/a>/g) || [];
     assert.equal(badges.length, f === 'index.html' ? 2 : 1, f + ' : le badge, en lien');
     for (const b of badges) assert.ok(b.includes(`href="${FICHE}"`), f + ' : la fiche de Requête');
-    const play = p.match(/<\/a><a class="store gp" href="([^"]+)" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*aria-hidden="true"><rect [^>]*\/><path [^>]*\/><\/svg><span><small>Disponible sur<\/small><b>Google Play<\/b><\/span><\/a><\/div>/g) || [];
+    const play = p.match(/<\/a><a class="store gp plat-android" href="([^"]+)" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*aria-hidden="true"><rect [^>]*\/><path [^>]*\/><\/svg><span><small>Disponible sur<\/small><b>Google Play<\/b><\/span><\/a><\/div>/g) || [];
     assert.equal(play.length, badges.length, f + ' : après chaque badge de l’App Store, dans la même rangée');
     for (const b of play) assert.ok(b.includes(`href="${PLAY}"`), f + ' : la fiche Google Play de Requête');
-    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 2 : f === 'mentions-legales.html' ? 1 : 0), f + ' : nulle part ailleurs (sauf la FAQ de l’accueil, et les marques citées dans les mentions légales)');
+    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 5 : f === 'mentions-legales.html' ? 1 : 0), f + ' : nulle part ailleurs (sauf la description et la FAQ de l’accueil, et les marques citées dans les mentions légales)');
     assert.doesNotMatch(p, /#00D7FE|#00F076/, f + ' : pas le logo de Google');
   }
   const css = lire('decouvrir/vitrine.css');
   assert.ok(!css.includes('.store.soon'), 'plus de badge en pointillé');
   const h = lire('decouvrir/index.html');
   assert.ok(h.includes('"text":"Oui : Requête est une application à part entière, à télécharger dans l’App Store sur iPhone, et sur Google Play sur Android."'), 'la FAQ, données structurées');
-  assert.ok(h.includes('<p>Oui&nbsp;: Requête est une application à part entière, à télécharger dans l’App Store sur iPhone<span class="hors-appli">, et sur Google Play sur Android</span>.</p>'), 'la FAQ à l’écran ; Android caché depuis l’appli');
+  assert.ok(h.includes('<p>Oui&nbsp;: Requête est une application à part entière, à télécharger <span class="plat-ios">dans l’App Store sur iPhone</span><span class="hors-appli">, et </span><span class="plat-android">sur Google Play sur Android</span>.</p>'), 'la FAQ à l’écran ; depuis l’appli, sa plateforme seulement');
   assert.ok(!h.includes('arrive bientôt'));
   const en = lire('decouvrir/en/index.html');
   assert.ok(en.includes('aria-label="Get it on Google Play"') && en.includes('<small>Get it on</small><b>Google Play</b>') && en.includes(`href="${PLAY}"`), 'en anglais aussi');
   assert.ok(lire('index.html').includes(`function appStoreFiche(){return appAndroid()?playFiche():'${FICHE}';}`), 'la même fiche que dans l’app');
 });
 
-test('la section « mobile » : « Requête, dans ta poche », l’iPhone seulement (13 novembre : plus de navigateur pour les autres téléphones)', () => {
+test('la section « mobile » : « Requête, dans ta poche », sur iPhone et Android (13 novembre : l’iPhone seulement ; 1er décembre : l’appli Android en ligne)', () => {
   const h = lire('decouvrir/index.html');
-  assert.ok(h.includes('<span class="sticker lav">iPhone<svg'), 'plus d’Android');
+  assert.ok(h.includes('<span class="sticker lav"><span><span class="plat-ios">iPhone</span><span class="hors-appli"> et </span><span class="plat-android">Android</span></span><svg'), 'iPhone et Android ; depuis l’appli, sa plateforme seulement');
   assert.ok(h.includes('<h2 id="mobile-h">Requête, <em>dans ta poche</em>.</h2>'));
   /* 13 novembre, 1 h 44 : l’appli ne s’ouvre plus dans un navigateur (retours-0144-site) */
   assert.ok(!h.includes('Pas d’iPhone') && !h.includes('connexion.html') && !h.includes('ajoute-la à ton écran d’accueil'));
