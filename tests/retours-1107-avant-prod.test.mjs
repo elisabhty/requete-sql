@@ -104,7 +104,7 @@ test('aucune répétition de plus de 255 dans la dernière version d’une fonct
 });
 
 test('les migrations du dépôt portent le numéro de version de la base, dans l’ordre', () => {
-  assert.equal(fichiers.at(-1), '20261124160500_ile_fermer.sql', 'la dernière : l’île de la leçon ou de l’onboarding fermée 5 minutes après avoir quitté l’app (24 novembre, 16 h 48)');
+  assert.equal(fichiers.at(-1), '20261201185405_stat_restaurer.sql', 'la dernière : chaque toucher de « Restaurer » noté dans les statistiques (1er décembre, 19 h 51 ; avant : 20261124160500_ile_fermer.sql)');
   for (const f of fichiers) assert.match(f, /^\d{14}_[a-z0-9_]+\.sql$/, f);
   assert.equal(new Set(fichiers.map(f => f.slice(0, 14))).size, fichiers.length, 'un numéro par migration');
 });

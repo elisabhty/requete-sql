@@ -48099,8 +48099,12 @@ async function obPaywallRestaurer(){
   /* 11 novembre, 19 h 02 : la réponse de « Restaurer » restait sous les offres jusqu’à la fin, comme si elle faisait partie de la
      page ; elle s’efface au bout de 6 secondes. */
   const dire=t=>{if(live)pwMessage(t,6000);};
-  try{const ok=await window.REQUETE_ACHAT.restaurer();if(ok){if(typeof stat==='function')stat('restaure');obPaywallEntrer();return;}dire(natifTexte('Aucun abonnement à restaurer sur ce compte Apple.'));}
-  catch(e){dire('La restauration n’a pas abouti, réessaie.');}
+  /* 1er décembre, 19 h 51 (Elisa : « mettre un indicateur dans la base pour savoir qui a cliqué sur restaurer ») : chaque toucher
+     devient un événement anonyme « restaurer », avec son issue (r : ok, rien, erreur) et la plateforme (p) ; « restaure » (la
+     restauration réussie) reste comme avant. Comme toutes les statistiques : seulement si elles sont acceptées. */
+  const noter=r=>{try{if(typeof stat==='function')stat('restaurer',null,{r,p:typeof appAndroid==='function'&&appAndroid()?'android':'ios'});}catch(x){}};
+  try{const ok=await window.REQUETE_ACHAT.restaurer();if(ok){noter('ok');if(typeof stat==='function')stat('restaure');obPaywallEntrer();return;}noter('rien');dire(natifTexte('Aucun abonnement à restaurer sur ce compte Apple.'));}
+  catch(e){noter('erreur');dire('La restauration n’a pas abouti, réessaie.');}
 }
 function obFinSuivante(slide){const f=obFinFlux(),i=f.indexOf(slide);return i>=0&&i<f.length-1?f[i+1]:'ready';}
 function obFinPrecedente(slide){const f=obFinFlux();if(slide==='ready')return f[f.length-1];const i=f.indexOf(slide);return i>0?f[i-1]:'practice';}
@@ -55163,7 +55167,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3163';
+  const SW_CACHE='requete-2026-11-29-module-v3164';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
