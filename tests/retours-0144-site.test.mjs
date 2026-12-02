@@ -150,7 +150,7 @@ test('confidentialité : l’appli sur iPhone, le compte, l’abonnement par l�
   const p = site['confidentialite.html'], t = corps('confidentialite.html');
   /* 14 novembre : le compte est facultatif (11 h 32) */
   assert.ok(p.includes('<p class="lead">Requête est une appli pour iPhone&nbsp;: tu peux t’y connecter avec Apple ou Google (c’est facultatif), et ton compte sauvegarde alors ta progression. Ce site, lui, la présente. Voici précisément ce qui circule, et pourquoi.</p>'));
-  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 27 novembre 2026</p>'));
+  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 2 décembre 2026</p>'));
   assert.ok(p.includes('sont enregistrés dans l’appli, sur ton iPhone. Une partie est aussi sauvegardée avec ton compte (voir «&nbsp;Ton compte&nbsp;»)&nbsp;; ce qui sort de ton iPhone est détaillé plus bas.</p>'));
   assert.ok(p.includes('sont lus et transformés en tables directement sur ton iPhone&nbsp;: ils ne quittent pas ton appareil.'));
   assert.ok(p.includes('<li><a href="#compte">Ton compte</a></li>') && p.includes('<li><a href="#abonnement">Abonnement Requête Premium</a></li>'), 'le sommaire suit les titres');
@@ -168,7 +168,7 @@ test('confidentialité : l’appli sur iPhone, le compte, l’abonnement par l�
   assert.ok(achat.includes('var demarre = P.configure({apiKey: CLE});') && !/logIn\(|setEmail\(|setAttributes\(|appUserID/.test(achat), 'un achat sans identifiant de compte');
   assert.ok(!/\b(sera|passera|recevrons|seront)\b/.test(texte(abo)), 'au présent : l’abonnement existe');
   /* Les cookies, les droits */
-  assert.ok(p.includes('ni outil de mesure d’audience d’un tiers, ni pixel de suivi. La seule mesure est celle que Requête fait elle-même, et seulement si tu l’acceptes&nbsp;: les écrans de l’accueil et les statistiques d’usage anonymes (voir plus haut), demandées une fois, au premier lancement. Ce site ne dépose aucun cookie. Dans l’appli, le stockage utilisé'));
+  assert.ok(p.includes('ni outil de mesure d’audience d’un tiers, ni pixel de suivi. Dans l’appli, la seule mesure est celle que Requête fait elle-même, et seulement si tu l’acceptes&nbsp;: les écrans de l’accueil et les statistiques d’usage anonymes (voir plus haut), demandées une fois, au premier lancement. Ce site ne dépose aucun cookie et ne garde rien sur ton appareil. Il compte lui-même ses visites, de façon anonyme&nbsp;: la page affichée, sa langue, le nom du site d’où tu arrives et le type d’appareil (téléphone ou ordinateur), sans adresse IP ni identifiant. Dans l’appli, le stockage utilisé'));   // 2 décembre : les visites du site (retours-1658)
   assert.ok(p.includes('Ce qui ne quitte jamais ton iPhone (tes bases et fichiers importés, tes réglages), nous ne pouvons ni le consulter ni le supprimer à ta place&nbsp;: c’est toi qui le gardes.'));
   assert.ok(p.includes('<b>Rappel quotidien.</b> Il ne s’active que si tu autorises les notifications sur ton iPhone'));
   for (const vieux of ['Sans compte', 'sans compte', 'stockage local de ton navigateur', 'dans ton navigateur', 'ou sur le site', 'appli iOS', '(appli iPhone)', 'hors ligne']) assert.ok(!t.includes(vieux), vieux);

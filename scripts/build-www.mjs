@@ -24,5 +24,5 @@ for (const dir of ['assets', 'vendor']) cpSync(join(root, dir), join(out, dir), 
 // La vidéo « Le métier de data analyst » de la vitrine, montrée aussi avant l’accueil de l’onboarding (Elisa, 4 novembre, 3 h 37) :
 // la page, sa mascotte, sa voix et sa musique (le reste de decouvrir/, le site, n’est pas dans l’app). 14 h 08 : les avis audio du
 // héros de la vitrine (photos et voix, decouvrir/avis), repris dans l’étape « Ils apprécient Requête » de l’onboarding.
-for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis']) cpSync(join(root, f), join(out, f), {recursive: true});
+for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis', 'decouvrir/mesure.js']) cpSync(join(root, f), join(out, f), {recursive: true});
 console.log('www/ prêt pour Capacitor');

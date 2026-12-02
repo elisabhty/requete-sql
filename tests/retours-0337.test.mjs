@@ -65,11 +65,12 @@ test('decouvrir/video.html?onboarding : ni « Retour » ni « Se connecter » ; 
 test('l’app iPhone embarque la vidéo : la page, sa mascotte, sa voix et sa musique', () => {
   const b = read('scripts/build-www.mjs');
   /* 14 h 08 : avec les avis audio de la vitrine (decouvrir/avis), pour l’étape « Ils apprécient Requête » */
-  assert.ok(b.includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis']) cpSync(join(root, f), join(out, f), {recursive: true});"));
+  /* 2 décembre : avec le compteur de visites du site (mesure.js, qui ne fait rien hors de requeteapp.com : retours-1658) */
+  assert.ok(b.includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis', 'decouvrir/mesure.js']) cpSync(join(root, f), join(out, f), {recursive: true});"));
   const voix = JSON.parse(read('decouvrir/voix/voix.json'));
   for (const c of voix.scenes) assert.ok(fs.statSync(path.join(ROOT, 'decouvrir/voix', c.id + '.mp3')).size > 2000, c.id);
   assert.ok(fs.existsSync(path.join(ROOT, 'decouvrir/voix/musique.mp3')) && fs.existsSync(path.join(ROOT, 'decouvrir/mascotte.webp')));
   /* La page n’utilise que ce qui est embarqué : ../assets (copié en entier), sa mascotte et voix/ */
   const refs = [...page.replace(/<link rel="alternate" hreflang=[^>]*>/g, '').matchAll(/(?:src|href)="(?!https?:|data:|#|\.\.\/assets\/)([^"]+)"/g)].map(m => m[1]);   // 15 novembre : sans les liens hreflang du site anglais
-  assert.deepEqual([...new Set(refs)].sort(), ['./', './#mobile', 'mascotte.webp'], 'Retour, et la section iPhone du site (13 novembre : plus de « Se connecter »)');
+  assert.deepEqual([...new Set(refs)].sort().map(r => r.replace(/^mesure\.js\?v=[0-9a-f]{8}$/, 'mesure.js')), ['./', './#mobile', 'mascotte.webp', 'mesure.js'], 'Retour, et la section iPhone du site (13 novembre : plus de « Se connecter »)');
 });

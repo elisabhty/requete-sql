@@ -150,7 +150,7 @@ test('les avis : ceux du site, mot pour mot, avec leurs photos et leurs voix ; l
   /* 12 novembre (réf. 1, « ne mets que cette personne, pas les autres ») : Sofia B. seule ; les trois restent recopiés du site */
   for (const g of ['career', 'interview', 'work', 'advanced', 'curious', undefined]) assert.deepEqual(ordre(g), ['Sofia B.'], String(g));
   /* Embarqués dans l’app iPhone (www/) ; sur le web, le service worker les range au passage (decouvrir/, réseau d’abord) */
-  assert.ok(read('scripts/build-www.mjs').includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis'])"));
+  assert.ok(read('scripts/build-www.mjs').includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis', 'decouvrir/mesure.js'])"));
   assert.ok(sw.includes("if (url.pathname.includes('/decouvrir/')) {"));
 });
 

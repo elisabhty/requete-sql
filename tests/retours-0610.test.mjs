@@ -78,5 +78,5 @@ test('le site dans l’app iPhone : à son adresse en ligne (le site n’est pas
   const web = vm.createContext({ appliNative: () => false, location: { href: 'http://127.0.0.1:8765/index.html' }, URL });
   vm.runInContext("const LEGAL_PAGES={};" + code, web);
   assert.equal(web.siteUrl('decouvrir/#faq'), 'http://127.0.0.1:8765/decouvrir/#faq', 'sur le web : le site à côté de l’appli');
-  assert.ok(lire('scripts/build-www.mjs').includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis'])"), 'le reste du site n’est pas dans l’app');
+  assert.ok(lire('scripts/build-www.mjs').includes("for (const f of ['decouvrir/video.html', 'decouvrir/mascotte.webp', 'decouvrir/voix', 'decouvrir/avis', 'decouvrir/mesure.js'])"), 'le reste du site n’est pas dans l’app');
 });
