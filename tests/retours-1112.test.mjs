@@ -19,12 +19,12 @@ test('le site : le badge de l’App Store mène à sa fiche ; « Disponible sur 
     const p = lire('decouvrir/' + f);
     assert.doesNotMatch(p, /Bientôt sur l’App Store|Bientôt sur Google Play|bientôt dans ta poche|bientôt en application|class="store soon"/, f);
     const badges = p.match(/<a class="store plat-ios" href="[^"]+" target="_blank" rel="noopener" aria-label="Télécharger dans l’App Store"><svg[\s\S]*?<\/svg><span><small>Télécharger dans<\/small><b>l’App Store<\/b><\/span><\/a>/g) || [];
-    assert.equal(badges.length, f === 'index.html' ? 2 : 1, f + ' : le badge, en lien');
+    assert.equal(badges.length, f === 'index.html' || f === 'module.html' ? 2 : 1, f + ' : le badge, en lien (2 décembre : la fiche du parcours, écrite dans la page, a aussi les siens)');
     for (const b of badges) assert.ok(b.includes(`href="${FICHE}"`), f + ' : la fiche de Requête');
-    const play = p.match(/<\/a><a class="store gp plat-android" href="([^"]+)" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*aria-hidden="true"><rect [^>]*\/><path [^>]*\/><\/svg><span><small>Disponible sur<\/small><b>Google Play<\/b><\/span><\/a><\/div>/g) || [];
+    const play = p.match(/<\/a><a class="store gp plat-android" href="([^"]+)" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*aria-hidden="true"><rect [^>]*\/?>(?:<\/rect>)?<path [^>]*\/?>(?:<\/path>)?<\/svg><span><small>Disponible sur<\/small><b>Google Play<\/b><\/span><\/a><\/div>/g) || [];
     assert.equal(play.length, badges.length, f + ' : après chaque badge de l’App Store, dans la même rangée');
     for (const b of play) assert.ok(b.includes(`href="${PLAY}"`), f + ' : la fiche Google Play de Requête');
-    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 5 : f === 'mentions-legales.html' ? 1 : 0), f + ' : nulle part ailleurs (sauf la description et la FAQ de l’accueil, et les marques citées dans les mentions légales)');
+    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 4 : f === 'mentions-legales.html' ? 1 : 0), f + ' : nulle part ailleurs (sauf la FAQ de l’accueil et les marques citées dans les mentions légales ; 2 décembre : la description, raccourcie, ne le cite plus)');
     assert.doesNotMatch(p, /#00D7FE|#00F076/, f + ' : pas le logo de Google');
   }
   const css = lire('decouvrir/vitrine.css');

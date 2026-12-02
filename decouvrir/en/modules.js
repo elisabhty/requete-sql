@@ -13,6 +13,10 @@ window.MODULES=[
   titre:'SQL, from zero to advanced',
   nom:'SQL',
   accroche:'Learn to query, combine and analyze data, from your first queries to advanced techniques. Progress at your own pace by practicing right on a real database.',
+  /* 2 décembre (Elisa : « Améliorer le seo de l’application (site internet) ») : le titre et la description de la fiche pour les
+     moteurs de recherche (module.html les écrit dans la page, voir tools/vitrine/prerendre.mjs) */
+  seoTitre:'SQL course from zero to advanced: 71 interactive videos — Requête',
+  seoDescription:'Learn SQL step by step: 15 modules, 71 interactive video lessons, from your first SELECT to joins and window functions, on a real database.',
   apropos:[
     'Learn SQL step by step, from your first queries to the most advanced concepts: joins, window functions, transactions and much more. No prior knowledge needed.',
     'Here, you don’t just watch: you practice. Each lesson is an immersive, interactive video. At every step, you write your own queries, run them and see the results right away.',

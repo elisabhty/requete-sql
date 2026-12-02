@@ -92,7 +92,7 @@ test('le site ne garde plus l’ancienne appli hors ligne : caches vidés, servi
 
 test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone et Android (1er décembre), avec un compte', () => {
   const h = site['index.html'];
-  assert.ok(h.includes('<meta name="description" content="71 cours courts en vidéo interactive, un labo SQL et tes propres données pour apprendre le SQL à ton rythme, du débutant à l’avancé. L’appli pour iPhone et Android, sur l’App Store et Google Play.">'));
+  assert.ok(h.includes('<meta name="description" content="71 cours courts en vidéo interactive, un labo SQL et tes propres données pour apprendre le SQL à ton rythme, du débutant à l’avancé, sur iPhone et Android.">'));   // 2 décembre (le référencement) : 155 caractères, ce que Google affiche
   assert.ok(h.includes('<h3>Un labo SQL dans ta poche</h3>') && h.includes(`</svg><span><span>Appli</span> <span>${PLAT}</span></span></li>`));
   /* La FAQ : la même réponse dans les données structurées et à l’écran */
   const faq = JSON.parse([...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]).find(j => j.includes('"FAQPage"')));

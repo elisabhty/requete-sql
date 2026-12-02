@@ -15,9 +15,10 @@ test('robots.txt et sitemap.xml : le site, en français et en anglais ; pas les 
   const r = lire('robots.txt');
   assert.ok(r.includes('User-agent: *') && r.includes('Disallow: /maj/') && r.includes('Sitemap: https://requeteapp.com/sitemap.xml'));
   const s = lire('sitemap.xml');
-  for (const p of ['', 'conditions.html', 'confidentialite.html', 'mentions-legales.html'])
+  /* 2 décembre (le référencement) : la fiche du parcours et la vidéo en plus (retours-1542-seo) */
+  for (const p of ['', 'module.html', 'video.html', 'conditions.html', 'confidentialite.html', 'mentions-legales.html'])
     for (const l of ['', 'en/']) assert.ok(s.includes(`<loc>${SITE}${l}${p}</loc>`), l + p);
-  assert.equal((s.match(/<url>/g) || []).length, 8);
+  assert.equal((s.match(/<url>/g) || []).length, 12);
   assert.ok(s.includes(`<xhtml:link rel="alternate" hreflang="en" href="${SITE}en/"/>`));
 });
 
