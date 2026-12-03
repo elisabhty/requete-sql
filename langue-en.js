@@ -71,6 +71,7 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "Notes": "Notes",
     "Ton parcours": "Your path",
     "Ton parcours t’attend 🚀": "Your path awaits 🚀",
+    "Commence par {1} jours d’essai 🎁": "Start with a {1}-day trial 🎁",
     "{prenom}, tu es prête à atteindre <1>ton objectif</1> !": "{prenom}, you’re ready to reach <1>your goal</1>!",
     "{prenom}, tu es prêt à atteindre <1>ton objectif</1> !": "{prenom}, you’re ready to reach <1>your goal</1>!",
     "{prenom}, tu es prêt·e à atteindre <1>ton objectif</1> !": "{prenom}, you’re ready to reach <1>your goal</1>!",
