@@ -47283,9 +47283,12 @@ function statVersion(){const v=String(window.APP_VERSION||''),m=v.match(/v\d+$/)
 /* L'ouverture du jour (les actifs, la rétention), la première (les installations), et la série cassée depuis la dernière visite */
 function statOuverture(){
   if(!statActif())return;
-  const natif=typeof appliNative==='function'&&appliNative();
-  statUneFois('installation','installation',null,{p:natif?'ios':'web'});
-  statUneFois('ouverture','ouverture:'+statJour(),null,{p:natif?'ios':'web',v:statVersion()});
+  /* 4 décembre, 0 h 44 (Elisa : l’appli Android est publiée, mais les statistiques n’en montraient aucune) : toute appli installée
+     était notée « ios », Android compris. La plateforme est maintenant celle des réponses de l’accueil (statReponsesDetails) :
+     « android », « ios » ou « web ». Les ouvertures Android d’avant restent comptées dans « ios ». */
+  const natif=typeof appliNative==='function'&&appliNative(),p=typeof appAndroid==='function'&&appAndroid()?'android':(natif?'ios':'web');
+  statUneFois('installation','installation',null,{p});
+  statUneFois('ouverture','ouverture:'+statJour(),null,{p,v:statVersion()});
   try{
     const n=typeof streakJours==='function'?streakJours():0;
     const avant=+(localStorage.getItem(STAT_SERIE)||0);
@@ -55228,7 +55231,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3167';
+  const SW_CACHE='requete-2026-11-29-module-v3168';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
