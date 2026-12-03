@@ -47292,6 +47292,37 @@ function statOuverture(){
     if(avant>=2&&n===0)stat('serie_cassee',avant);
     localStorage.setItem(STAT_SERIE,String(n));
   }catch(e){}
+  try{statReponsesRattraper();}catch(e){}
+}
+/* 3 décembre, 21 h 51 (Elisa : « il faut que tu enregistres les réponses et même l'onboarding […] même si on ne sait pas c'est
+   qui ») : les réponses aux questions de l'accueil partent une fois, avec les statistiques anonymes (seulement après « oui ») :
+   l'objectif (o), la tranche d'âge (a), le genre (g), le métier (m), « Comment as-tu connu Requête ? » (s), le niveau (n), le temps
+   par séance (r), les jours par semaine (f), le pays (c, ca s'il a été deviné) et la plateforme (p). Des codes seulement : jamais
+   le prénom ni le texte libre (« qui te l'a conseillé »). Elles partent dès la question « Comment as-tu connu Requête ? » passée
+   (obGoto) : beaucoup s'arrêtent ensuite au paywall et ne finissent jamais l'accueil. Un accueil laissé en cours après cette
+   question, ou une inscription d'avant cette version : à l'ouverture suivante (statReponsesRattraper), avec le jour d'inscription
+   (i). Une réponse changée ensuite (Mon compte) ne repart pas. Le compte : stat_reponses(jours), réservé au propriétaire. */
+function statReponsesDetails(R,plan){
+  const d={},code=(k,v,re)=>{if(typeof v==='string'&&re.test(v))d[k]=v;};
+  code('o',R.goal,/^[a-z-]{2,16}$/);code('a',R.ageRange,/^[a-z0-9+-]{2,8}$/);code('g',R.genre,/^[fhn]$/);code('m',R.job,/^[a-z-]{2,16}$/);
+  code('s',R.source,/^[a-z]{2,16}$/);code('n',R.niveau||plan.niveau,/^[a-z]{2,16}$/);code('r',R.rythme||plan.rythme,/^[a-z]{2,16}$/);
+  const f=+(R.freq||plan.freq);if(Number.isInteger(f)&&f>=1&&f<=7)d.f=f;
+  if(typeof R.pays==='string'&&/^[A-Z]{2}$/.test(R.pays)&&PAYS_CODES.includes(R.pays)){d.c=R.pays;if(R.paysAuto===true)d.ca=1;}
+  d.p=typeof appAndroid==='function'&&appAndroid()?'android':(typeof appliNative==='function'&&appliNative()?'ios':'web');
+  return d;
+}
+function statReponses(R,plan,inscrit){
+  if(!statActif()||(typeof obApercu!=='undefined'&&obApercu)||!R||typeof R!=='object')return false;
+  const d=statReponsesDetails(R,plan&&typeof plan==='object'?plan:{});
+  if(!d.o&&!d.a&&!d.m&&!d.s)return false;   // rien de répondu : rien ne part, on réessaiera
+  if(typeof inscrit==='string'&&/^\d{4}-\d{2}-\d{2}/.test(inscrit))d.i=inscrit.slice(0,10);
+  return statUneFois('reponses','reponses',null,d);
+}
+function statReponsesRattraper(){
+  if(state.onboarded)return statReponses(state.profile,state.plan,state.inscritLe);
+  const r=typeof obRepriseLire==='function'?obRepriseLire():null;
+  if(r&&OB_SLIDES.indexOf(r.slide)>OB_SLIDES.indexOf('source'))return statReponses(r.draft,{});
+  return false;
 }
 /* Les erreurs de l'app : le message seulement (100 caractères), cinq au plus par session.
    27 novembre, 23 h 33 (Elisa : « ok », pour savoir d'où viennent les « Load failed ») : aussi l'endroit (o, 60 caractères), rien
@@ -47389,6 +47420,7 @@ function obGoto(target){
   if(OB_SLIDES[n]==='ready'&&obPseudoAvant())return;
   const cible=Math.max(0,Math.min(n,OB_STEPS-1));
   if(cible===obStep){paintOb();return;}
+  if(cible>obStep&&OB_SLIDES[obStep]==='source')try{statReponses(draft,{});}catch(e){}   // les réponses de l’accueil (statReponses, 3 décembre)
   obLock=true;
   const body=document.getElementById('ob-body'),root=document.getElementById('onboarding');
   if(root)root.dataset.obDir=cible>obStep?'fwd':'back';
@@ -55190,7 +55222,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3165';
+  const SW_CACHE='requete-2026-11-29-module-v3166';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
