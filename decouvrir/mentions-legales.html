@@ -22,7 +22,9 @@
   }
   if(voulu===ici)return;
   var p=location.pathname,cible=ici==='fr'?p.replace(/\/([^\/]*)$/,'/en/$1'):p.replace(/\/en\/([^\/]*)$/,'/$1');
-  if(cible!==p)location.replace(cible+location.search.replace(/([?&])lang=(fr|en)&?/,'$1').replace(/[?&]$/,'')+location.hash);
+  /* 3 décembre : le compteur de visites (mesure.js) retrouve sur la page d’arrivée le site d’où l’on venait (après ce renvoi, le
+     site d’origine devient requeteapp.com) ; la page d’arrivée l’efface aussitôt. */
+  if(cible!==p){try{sessionStorage.setItem('rq-mesure-ref',document.referrer?new URL(document.referrer).hostname.replace(/^www\./,''):'-');}catch(x){}location.replace(cible+location.search.replace(/([?&])lang=(fr|en)&?/,'$1').replace(/[?&]$/,'')+location.hash);}
 }catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6A4DF4">
@@ -240,6 +242,6 @@ document.documentElement.classList.add('js');
 })();
 </script>
 <!-- 2 décembre (Elisa : « On peut intégrer le nombre de visiteurs dans supa ? ») : le compteur de visites, anonyme et sans cookie (mesure.js) -->
-<script src="mesure.js?v=00228006" defer></script>
+<script src="mesure.js?v=00c7b83f" defer></script>
 </body>
 </html>
