@@ -35,7 +35,7 @@ test('quatre rubriques fermées au départ, chacune avec son résumé ; ouvertes
   const t = feuille();
   const h = t.ev("accDonneesHTML('<i>actions</i>')");
   const titres = [...h.matchAll(/<span class="dc-tt"><b>([^<]+)<\/b><small>([^<]+)<\/small><\/span>/g)].map(m => [m[1], m[2]]);
-  assert.deepEqual(titres, [['Sur ton appareil', 'Tes cours, ta progression et tes bases importées.'], ['En ligne', 'Ce qu’il faut pour jouer à plusieurs et te répondre, et des statistiques si tu les acceptes.'],
+  assert.deepEqual(titres, [['Sur ton appareil', 'Tes cours, ta progression et tes bases importées.'], ['En ligne', 'Ta sauvegarde si tu te connectes, ce qu’il faut pour jouer à plusieurs et te répondre, et des statistiques si tu les acceptes.'],
     ['Ta confidentialité', 'Personne ne voit tes requêtes.'], ['Gérer mes données', 'Télécharger une copie de tes données ou effacer tes informations.']]);
   assert.equal((h.match(/ hidden>/g) || []).length, 4, 'les quatre fermées');
   assert.deepEqual([...h.matchAll(/data-k="([a-z]+)"/g)].map(m => m[1]), ['tel', 'nuage', 'shield', 'export'], 'un autocollant par rubrique');
@@ -72,9 +72,9 @@ test('des phrases courtes, et les trois affirmations vérifiées dans le fonctio
   /* 2. Les salles effacées au bout de 24 heures : les deux ménages, toutes les heures */
   assert.ok(migr.includes("delete from public.jeu_salle where maj < now() - interval '24 hours';") && migr.includes("delete from requete_private.salle where cree<clock_timestamp()-interval '24 hours';"));
   assert.ok(txt.includes(`effacés au bout de 24${N}heures`));
-  /* 3. Les requêtes restent sur l’appareil, sauf en salle ; de celles-là, seule l’empreinte est gardée */
+  /* 3. Les requêtes s’exécutent sur l’appareil ; gardées, elles suivent le compte (3 décembre) ; en salle, seule l’empreinte est gardée */
   assert.ok(migr.includes("encode(extensions.digest(p_sql,'sha256'),'hex')"), 'jeu_essai_v2 garde l’empreinte, pas la requête');
-  assert.ok(txt.includes('tes requêtes ne quittent pas ton appareil, sauf celles des parties en salle, vérifiées en ligne') && txt.includes('Seule son empreinte, un code qui ne permet pas de la relire'));
+  assert.ok(txt.includes('tes requêtes s’exécutent sur ton appareil, sauf celles des parties en salle, vérifiées en ligne') && txt.includes('Seule son empreinte, un code qui ne permet pas de la relire'));
   /* Les messages de « Contacte-nous » : 3 ans */
   assert.ok(migr.includes("delete from public.contact_message where cree < now() - interval '3 years';") && txt.includes(`Le message est effacé au bout de 3${N}ans.`));
   /* « Effacer la progression » retire les scores (jeu_oublier) ; le pseudo reste */

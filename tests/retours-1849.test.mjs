@@ -161,7 +161,7 @@ test('Tes données, tes choix (6 novembre, 10 h 16) : quatre rubriques fermées 
     assert.ok(h.includes(`<div class="dc-c" id="dc-${k}" role="region" aria-labelledby="dc-t-${k}" hidden>`), `${k} : fermée au départ`);
   }
   assert.ok(h.includes('<div class="dc-actions"><i>actions</i></div>'), 'les actions dans « Gérer mes données »');
-  for (const part of ['tes requêtes ne quittent pas ton appareil, sauf celles des parties en salle, vérifiées en ligne', '<p class="dc-note">Tout est hébergé chez Supabase, à Paris.</p>',
+  for (const part of ['tes requêtes s’exécutent sur ton appareil, sauf celles des parties en salle, vérifiées en ligne', '<b>Ton compte</b>, si tu te connectes', '<p class="dc-note">Tout est hébergé chez Supabase, à Paris.</p>',
     '<b>Ton pseudo</b>', '<b>Le classement</b>', '<b>Les salles</b>', 'effacés au bout de 24\u00a0heures', 'Le message est effacé au bout de 3\u00a0ans.', 'Seule son empreinte'])
     assert.ok(h.includes(part), part);
   const p = t.el('dc-ligne'); p.hidden = true;

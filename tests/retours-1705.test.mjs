@@ -55,7 +55,7 @@ test('la page de confidentialité dit ce qui part désormais', () => {
   assert.ok(p.includes('<li><b>Avis sur les leçons</b> (facultatif). Si tu notes une leçon à la fin, ta note (de 1 à 5 étoiles), ton commentaire si tu en laisses un,'));
   /* 14 novembre, 18 h : avec l’accord des statistiques seulement */
   assert.ok(p.includes('<li><b>Écrans de l’accueil</b> (facultatif, avec ton accord). Si tu acceptes les statistiques d’usage anonymes (voir juste après), les écrans de l’accueil de l’appli que tu as vus'));
-  assert.ok(p.includes('ni ton nom, ni ton e-mail, ni tes réponses. Nous n’en tirons qu’un décompte (combien d’appareils ont vu chaque écran)'));
+  assert.ok(p.includes('ni ton nom, ni ton e-mail, sans tes réponses (elles font partie des statistiques, juste après). Nous n’en tirons qu’un décompte (combien d’appareils ont vu chaque écran)'));
   assert.ok(p.includes('ni outil de mesure d’audience d’un tiers, ni pixel de suivi. Dans l’appli, la seule mesure est celle que Requête fait elle-même, et seulement si tu l’acceptes&nbsp;: les écrans de l’accueil et les statistiques d’usage anonymes (voir plus haut), demandées une fois, au premier lancement.'));   // 2 décembre : « Dans l’appli », le site compte ses visites (retours-1658)
   assert.ok(!p.includes('ni outil de mesure d’audience, ni pixel de suivi'), 'plus « aucune mesure » : les écrans de l’accueil sont comptés');
   /* Dans l’ordre : les avis, les écrans de l’accueil, puis les messages de contact (le vote, retiré le 16 novembre, n’y est plus) */
