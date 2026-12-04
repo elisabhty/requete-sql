@@ -24,7 +24,7 @@ test('le site : le badge de l’App Store mène à sa fiche ; « Disponible sur 
     const play = p.match(/<\/a><a class="store gp plat-android" href="([^"]+)" target="_blank" rel="noopener" aria-label="Disponible sur Google Play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*aria-hidden="true"><rect [^>]*\/?>(?:<\/rect>)?<path [^>]*\/?>(?:<\/path>)?<\/svg><span><small>Disponible sur<\/small><b>Google Play<\/b><\/span><\/a><\/div>/g) || [];
     assert.equal(play.length, badges.length, f + ' : après chaque badge de l’App Store, dans la même rangée');
     for (const b of play) assert.ok(b.includes(`href="${PLAY}"`), f + ' : la fiche Google Play de Requête');
-    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 4 : f === 'mentions-legales.html' ? 1 : f === 'confidentialite.html' ? 2 : 0), f + ' : nulle part ailleurs (sauf la FAQ de l’accueil et les marques citées dans les mentions légales ; 2 décembre : la description, raccourcie, ne le cite plus)');
+    assert.equal((p.match(/Google Play/g) || []).length, play.length * 2 + (f === 'index.html' ? 4 : f === 'mentions-legales.html' ? 1 : f === 'confidentialite.html' ? 2 : f === 'conditions.html' ? 4 : 0), f + ' : nulle part ailleurs (sauf la FAQ de l’accueil et les marques citées dans les mentions légales ; 2 décembre : la description, raccourcie, ne le cite plus)');
     assert.doesNotMatch(p, /#00D7FE|#00F076/, f + ' : pas le logo de Google');
   }
   const css = lire('decouvrir/vitrine.css');
@@ -47,7 +47,7 @@ test('la section « mobile » : « Requête, dans ta poche », sur iPhone et And
   assert.ok(h.includes('<span>Connexion en un geste avec Apple ou Google&nbsp;: ta progression te suit.</span>'));
   assert.ok(!h.includes('En attendant, Requête'), 'plus d’« en attendant »');
   assert.ok(lire('decouvrir/module.html').includes(`+'<p class="label">L’appli mobile</p>'+document.querySelector('footer .stores').outerHTML`), 'la fiche d’un parcours');
-  assert.ok(lire('decouvrir/conditions.html').includes('Requête est une application pour iPhone, à télécharger dans l’App Store&nbsp;; ce site la présente.'));
+  assert.ok(lire('decouvrir/conditions.html').includes('Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play&nbsp;; ce site la présente.'))   // 4 décembre : les conditions aussi;
   const css = lire('decouvrir/vitrine.css');
   assert.ok(css.includes('a.store{cursor:pointer;color:#fff;text-decoration:none;') && css.includes('a.store:focus-visible{outline:3px solid var(--accent);outline-offset:3px}'), 'un lien qui se touche');
 });

@@ -174,15 +174,15 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
   for (const vieux of ['Sans compte', 'sans compte', 'stockage local de ton navigateur', 'dans ton navigateur', 'ou sur le site', 'appli iOS', '(appli iPhone)', 'hors ligne']) assert.ok(!t.includes(vieux), vieux);
 });
 
-test('conditions : une appli pour iPhone, un compte, l’abonnement Requête Premium ; aucun prix sur le site', () => {
+test('conditions : une appli pour iPhone et Android (4 décembre), un compte, l’abonnement Requête Premium ; aucun prix sur le site', () => {
   const p = site['conditions.html'], t = corps('conditions.html');
-  assert.ok(p.includes('<p class="lead">Les règles pour utiliser Requête, et celles de l’abonnement Requête Premium.</p>') && p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 14 novembre 2026</p>'));
-  assert.ok(p.includes('<p>Requête est une application pour iPhone, à télécharger dans l’App Store&nbsp;; ce site la présente. Pour l’utiliser, tu choisis un abonnement Requête Premium (voir plus bas)&nbsp;; te connecter avec Apple ou avec Google est facultatif et sauvegarde ta progression avec ton compte. Il faut une connexion internet pour t’abonner et pour te connecter&nbsp;; ensuite, les cours se suivent aussi hors ligne.</p>'));
-  assert.ok(p.includes('<p>Ta progression est enregistrée sur ton iPhone et, si tu te connectes (c’est facultatif), sauvegardée avec ton compte. Les fichiers que tu importes restent sur ton iPhone, et restent à toi.'));
+  assert.ok(p.includes('<p class="lead">Les règles pour utiliser Requête, et celles de l’abonnement Requête Premium.</p>') && p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 4 décembre 2026</p>'));
+  assert.ok(p.includes('<p>Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play&nbsp;; ce site la présente. Pour l’utiliser, tu choisis un abonnement Requête Premium (voir plus bas)&nbsp;; te connecter avec Apple ou avec Google est facultatif et sauvegarde ta progression avec ton compte. Il faut une connexion internet pour t’abonner et pour te connecter&nbsp;; ensuite, les cours se suivent aussi hors ligne.</p>'));
+  assert.ok(p.includes('<p>Ta progression est enregistrée sur ton téléphone et, si tu te connectes (c’est facultatif), sauvegardée avec ton compte, avec tes projets de la Console et leurs bases. Les fichiers que tu importes restent à toi.'));
   assert.ok(p.includes('Tu peux aussi supprimer ton compte depuis l’appli (Mon compte, «&nbsp;Supprimer mon compte&nbsp;»).'));
   const abo = /<section id="premium">[\s\S]*?<\/section>/.exec(p)[0];
-  assert.ok(abo.includes('<h2>Abonnement Requête Premium</h2><p>L’accès aux cours et à la pratique demande un abonnement Requête Premium, vendu dans l’appli par l’intermédiaire de l’App Store. Avant tout achat, l’appli affiche le prix, la durée de l’abonnement et ses conditions de renouvellement.</p>'));
-  assert.ok(abo.includes('depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;» ou les réglages de ton identifiant Apple.</li>') && abo.includes('<li>Supprimer ton compte Requête ne résilie pas l’abonnement.</li>'));
+  assert.ok(abo.includes('<h2>Abonnement Requête Premium</h2><p>L’accès aux cours et à la pratique demande un abonnement Requête Premium, vendu dans l’appli par l’intermédiaire de l’App Store sur iPhone, ou de Google Play sur Android. Avant tout achat, l’appli affiche le prix, la durée de l’abonnement et ses conditions de renouvellement.</p>'));
+  assert.ok(abo.includes('depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;», les réglages de ton identifiant Apple sur iPhone, ou Google Play › Abonnements sur Android.</li>') && abo.includes('<li>Supprimer ton compte Requête ne résilie pas l’abonnement.</li>'));
   assert.ok(app.includes('abonnementGerer()') && app.includes("startOnboarding('paywall');"), 'ce que fait l’app : « Gérer mon abonnement », et le paywall sans abonnement');
   for (const vieux of ['dans un navigateur', 'Un compte n’est pas nécessaire', 'pourra être réservée', 'quand il arrivera', 'appli iOS', 'Effacer les données de ton navigateur']) assert.ok(!t.includes(vieux), vieux);
   /* Aucun prix, ni « bientôt », dans ce que le site dit de l’appli et de l’abonnement */

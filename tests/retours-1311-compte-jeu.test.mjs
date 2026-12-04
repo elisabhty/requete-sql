@@ -169,7 +169,7 @@ test('Supabase : les deux tables privées, effacées avec le compte ; les foncti
 
 test('les textes : l’accueil ne promet plus sans compte ; la confidentialité dit ce que le compte garde du jeu', () => {
   assert.ok(app.includes("'Avec un compte, ta progression te suit sur tous tes appareils.'") && !app.includes('Ta progression sera sauvegardée sur tous tes appareils.'));
-  assert.ok(app.includes('Avec un compte&nbsp;: leçons, défis, notes, planning, ton pseudo, tes points et tes parties sont sauvegardés et te suivent sur tes autres appareils.'));
+  assert.ok(app.includes('Avec un compte&nbsp;: leçons, défis, notes, planning, ton pseudo, tes points et tes parties sont sauvegardés et te suivent sur tes autres appareils, avec tes projets de la Console et leurs bases (jusqu’à 2&nbsp;Mo).'))   // 4 décembre : les bases suivent le compte;
   const conf = readFileSync(new URL('../decouvrir/confidentialite.html', import.meta.url), 'utf8');
   assert.ok(conf.includes('l’identifiant de joueur tiré au hasard par ton appareil (celui qui porte ton pseudo et tes points au classement)') && conf.includes('Dernière mise à jour&nbsp;: 3 décembre 2026'));
 });
