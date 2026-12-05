@@ -50881,6 +50881,7 @@ function csPret(){
     const o={accountId:u.id,auth,url:JEU_SB,apikey:JEU_SB_KEY,store:CS_STORE,enabled:true};
     CS.user=u.id;CS.prog=M.createProgressionSync(o);CS.docs=M.createDocumentsSync(o);
     try{localStorage.setItem(COMPTE_DERNIER,u.id);}catch(e){}
+    try{if(window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.lierCompte==='function')window.REQUETE_ACHAT.lierCompte(u.id);}catch(e){}   // l’abonnement rattaché au compte (achat.js, 5 décembre)
   }
   return CS;
 }
@@ -51671,6 +51672,7 @@ function compteProposerAutre(p,a,pseudo){
 }
 async function compteQuitterNeuf(){
   try{if(window.REQUETE_AUTH&&typeof window.REQUETE_AUTH.signOut==='function')await window.REQUETE_AUTH.signOut();}catch(e){}
+  try{if(window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.delierCompte==='function')await window.REQUETE_ACHAT.delierCompte();}catch(e){}   // l’appareil redevient anonyme pour RevenueCat (5 décembre)
   state.accountMode='guest';delete state.accountProvider;delete state.accountLabel;save();
   if(draft&&typeof draft==='object')draft.accountMode='guest';
 }
@@ -54810,6 +54812,7 @@ async function seDeconnecter(){
      projet d’un autre compte ou pas encore parti : rien n’est vidé, on reste sans compte (sinon ils seraient perdus) */
   if(envoi&&!envoi.erreur&&!(await deconnexionProjetsSurCompte(uidAvant)))envoi={erreur:'projets'};
   try{if(window.REQUETE_AUTH&&typeof window.REQUETE_AUTH.signOut==='function')await window.REQUETE_AUTH.signOut();}catch(e){}
+  try{if(window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.delierCompte==='function')await window.REQUETE_ACHAT.delierCompte();}catch(e){}   // l’appareil redevient anonyme pour RevenueCat (5 décembre)
   state.accountMode='guest';delete state.accountProvider;delete state.accountLabel;save();
   if(typeof closePlusDetails==='function')closePlusDetails();
   /* 18 novembre, 18 h 55 (Elisa : « je me suis déconnectée mais je reste sur un compte sans compte ; est-ce qu’on peut faire en sorte
@@ -54971,6 +54974,7 @@ async function compteSupprimer(){
     }
   }
   try{if(window.REQUETE_AUTH&&typeof window.REQUETE_AUTH.signOut==='function')await window.REQUETE_AUTH.signOut();}catch(e){}
+  try{if(window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.delierCompte==='function')await window.REQUETE_ACHAT.delierCompte();}catch(e){}   // l’appareil redevient anonyme pour RevenueCat (5 décembre)
   try{const LN=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(LN)await LN.cancel({notifications:(typeof RAPPEL_IDS!=='undefined'?[...RAPPEL_IDS,RAPPEL_PLUS_TARD_ID]:[1,11,12,13,14,15,16,17]).map(id=>({id}))});}catch(e){}   // 16 novembre : les rappels programmés (100 et plus, « Plus tard ») partent aussi
   try{const C=typeof flammeDirectPont==='function'&&flammeDirectPont();if(C)await C.nativePromise('RequeteWidget','flammeArreter',{});}catch(e){}   // ta flamme en direct, programmée : partie aussi
   /* 16 novembre : les projets enregistrés aussi (IndexedDB) ; la fenêtre le promettait, mais leurs bases survivaient au vidage */
@@ -55233,7 +55237,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3170';
+  const SW_CACHE='requete-2026-11-29-module-v3171';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
@@ -55277,7 +55281,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 </script>
 <script src="onboarding-focus.js"></script>
 <script src="multiplayer-security.js?v=12"></script>
-<script src="achat.js?v=14"></script>
+<script src="achat.js?v=15"></script>
 <script src="compte-moteurs.js?v=3"></script>
 <script src="connexion.js?v=5"></script>
 </body>

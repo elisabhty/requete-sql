@@ -390,6 +390,41 @@
   function relierSiBesoin(){ return ANDROID && su !== true ? relierGoogle() : etat(); }
   pret.then(relierSiBesoin);
 
+  /* 5 décembre, 19 h 50 (Elisa : « pourquoi tu fais pas la liaison avec les abonnements ? Il faut faire la liaison. ») : avec un
+     compte connecté, RevenueCat connaît l'abonnement sous l'identifiant du compte (logIn) au lieu d'un identifiant anonyme. Un achat
+     fait avant la connexion rejoint le compte (RevenueCat les relie), et l'abonnement est retrouvé sur un autre téléphone connecté au
+     même compte, iPhone ou Android. Sans compte, rien ne change. À la déconnexion et à la suppression du compte : logOut, l'appareil
+     redevient anonyme. Appelé par l'appli (csPret) quand un compte s'ouvre, et ici au démarrage si un compte l'est déjà. */
+  var lieA = null, lieEn = null;
+  function lierCompte(uid){
+    uid = uid == null ? '' : String(uid);
+    if (!/^[0-9a-f-]{36}$/i.test(uid) || typeof P.logIn !== 'function') return Promise.resolve(false);
+    if (lieA === uid) return lieEn || Promise.resolve(true);
+    lieA = uid;
+    lieEn = pret.then(function(){ return P.logIn({appUserID: uid}); })
+      .then(function(r){ if (r && r.customerInfo) noterClient(r.customerInfo); return true; })
+      .catch(function(){ if (lieA === uid) lieA = null; return false; })
+      .then(function(ok){ lieEn = null; if (ok) relierSiBesoin(); return ok; });
+    return lieEn;
+  }
+  function delierCompte(){
+    lieA = null;
+    if (typeof P.logOut !== 'function') return Promise.resolve(false);
+    return pret
+      .then(function(){ return typeof P.isAnonymous === 'function' ? P.isAnonymous() : {isAnonymous: false}; })
+      .then(function(r){
+        if (r && r.isAnonymous) return false;   /* déjà anonyme : logOut refuserait */
+        return P.logOut().then(function(x){ if (x && x.customerInfo) noterClient(x.customerInfo); return true; });
+      })
+      .catch(function(){ return false; });
+  }
+  pret.then(function(){
+    try {
+      var A = window.REQUETE_AUTH, u = A && typeof A.connecte === 'function' && A.connecte() && typeof A.utilisateur === 'function' && A.utilisateur();
+      if (u && u.id) lierCompte(u.id);
+    } catch (e) {}
+  });
+
   function rechargerPrix(){
     if (!prixConnus()) prixRate = false;   /* tout de suite « attente » : le paywall se repeint avant la réponse */
     return pret.then(function(){ return prixConnus() ? null : chargerOffres(); }).then(prixEtat, prixEtat);
@@ -445,7 +480,9 @@
     prixConnus: prixConnus,
     prixEtat: prixEtat,
     suivrePrix: function(fn){ if (typeof fn === 'function') suiveursPrix.push(fn); },
-    rechargerPrix: rechargerPrix
+    rechargerPrix: rechargerPrix,
+    lierCompte: lierCompte,
+    delierCompte: delierCompte
   };
   /* L'app est peut-être déjà ouverte (ce fichier se charge après elle) : la garde démarre dès que le crochet existe. */
   try { if (typeof window.obGardeDemarrer === 'function') window.obGardeDemarrer(); } catch (e) {}

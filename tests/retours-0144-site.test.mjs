@@ -150,7 +150,7 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
   const p = site['confidentialite.html'], t = corps('confidentialite.html');
   /* 14 novembre : le compte est facultatif (11 h 32) */
   assert.ok(p.includes('<p class="lead">Requête est une appli pour iPhone et Android&nbsp;: tu peux t’y connecter avec Apple ou Google (c’est facultatif), et ton compte sauvegarde alors ta progression. Ce site, lui, la présente. Voici précisément ce qui circule, et pourquoi.</p>'));
-  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 3 décembre 2026</p>'));
+  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 5 décembre 2026</p>'));
   assert.ok(p.includes('sont enregistrés dans l’appli, sur ton téléphone. Si tu te connectes, ils sont aussi sauvegardés avec ton compte (voir «&nbsp;Ton compte&nbsp;»)&nbsp;; ce qui sort de ton téléphone est détaillé plus bas.</p>'));
   assert.ok(p.includes('sont lus et transformés en tables directement sur ton téléphone&nbsp;: le fichier lui-même ne quitte pas ton appareil.'));
   assert.ok(p.includes('<li><a href="#compte">Ton compte</a></li>') && p.includes('<li><a href="#abonnement">Abonnement Requête Premium</a></li>'), 'le sommaire suit les titres');
@@ -161,11 +161,13 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
   /* L’abonnement, tel qu’il est branché (achat.js : pas d’identifiant de compte donné à RevenueCat) */
   const abo = /<section id="abonnement">[\s\S]*?<\/section>/.exec(p)[0];
   assert.ok(abo.includes('<h2>Abonnement Requête Premium</h2>') && abo.includes('le paiement passe par l’App Store d’Apple sur iPhone, et par Google Play sur Android&nbsp;: nous ne recevons jamais tes coordonnées bancaires.'));
-  assert.ok(abo.includes('Il reçoit un identifiant d’achat anonyme créé sur ton téléphone') && abo.includes('ni ton nom, ni ton e-mail, ni ton compte Requête.'));
+  /* 5 décembre (retours-1950-liaison-abonnement) : connecté, RevenueCat reçoit l’identifiant du compte */
+  assert.ok(abo.includes('Il reçoit un identifiant d’achat (anonyme, créé sur ton téléphone&nbsp;; si tu es connecté·e, l’identifiant de ton compte Requête') && abo.includes(': ni ton nom, ni ton e-mail.'));
   assert.ok(abo.includes('<a href="https://www.revenuecat.com/privacy" target="_blank" rel="noopener">politique de confidentialité de RevenueCat</a>'));
   assert.ok(abo.includes('Supprimer ton compte Requête ne résilie pas l’abonnement&nbsp;: il se gère depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;», ou dans les réglages de ton identifiant Apple sur iPhone, et dans Google Play › Abonnements sur Android.'));
   const achat = lire('achat.js');
-  assert.ok(achat.includes('var demarre = P.configure({apiKey: CLE});') && !/logIn\(|setEmail\(|setAttributes\(|appUserID/.test(achat), 'un achat sans identifiant de compte');
+  /* 5 décembre (Elisa : « Il faut faire la liaison ») : connecté, l’identifiant du compte (logIn) ; jamais d’e-mail ni d’attribut */
+  assert.ok(achat.includes('var demarre = P.configure({apiKey: CLE});') && achat.includes('P.logIn({appUserID: uid})') && !/setEmail\(|setAttributes\(|setDisplayName\(/.test(achat), 'l’achat n’a que l’identifiant du compte, rien d’autre');
   assert.ok(!/\b(sera|passera|recevrons|seront)\b/.test(texte(abo)), 'au présent : l’abonnement existe');
   /* Les cookies, les droits */
   assert.ok(p.includes('ni outil de mesure d’audience d’un tiers, ni pixel de suivi. Dans l’appli, la seule mesure est celle que Requête fait elle-même, et seulement si tu l’acceptes&nbsp;: les écrans de l’accueil et les statistiques d’usage anonymes (voir plus haut), demandées une fois, au premier lancement. Ce site ne dépose aucun cookie et ne garde sur ton appareil que la langue choisie. Il compte lui-même ses visites, de façon anonyme&nbsp;: la page affichée, sa langue, le nom du site d’où tu arrives et le type d’appareil (téléphone ou ordinateur), sans adresse IP ni identifiant. Dans l’appli, le stockage utilisé'));   // 2 décembre : les visites du site (retours-1658)

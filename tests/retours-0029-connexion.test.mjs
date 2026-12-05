@@ -78,5 +78,5 @@ test('les styles : tout suit la taille de la mascotte, qui rapetisse palier par 
 
 test('la nouvelle version arrive sur les iPhone', () => {
   assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=84">') && sw.includes("'./onboarding-vitrine.css?v=84',"));
-  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3170';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3170';"));
+  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3171';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3171';"));
 });
