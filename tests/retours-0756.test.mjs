@@ -91,5 +91,5 @@ test('le téléchargement et la planche passent par le même dessin', () => {
 });
 
 test('la nouvelle version arrive sur les iPhone', () => {
-  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3171';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3171';"));
+  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3172';") && app.includes("const SW_CACHE='requete-2026-11-29-module-v3172';"));
 });
