@@ -28,9 +28,10 @@ test('rappels.json, sur le site : la même liste que l’appli, un message par l
   const { c } = ctx();
   /* 7 décembre : les modèles positifs ({n}, {s}) dans « modeles » ; « messages » reste pour les versions d’avant */
   assert.deepEqual(d.modeles, JSON.parse(JSON.stringify(c.RAPPEL_MESSAGES)), 'les 25 modèles');
-  assert.equal(d.messages.length, 24, 'les versions d’avant le 7 décembre lisent encore « messages »');
+  /* « Pour tout le monde » (7 décembre, 20 h 11) : les versions d’avant lisent « messages » ; en positif aussi, sans chiffres à remplir */
+  assert.ok(d.messages.length >= 4 && d.messages.every(m => !/[{}]/.test(m.join(' ')) && !/procrastination|ghost|plainte|Coupable/.test(m.join(' '))), 'les versions d’avant : positif, sans {n}');
   assert.ok(d._aide.includes('pas besoin d’une nouvelle version sur l’App Store') && d._aide.includes('{n} devient les leçons prévues ce jour-là'));
-  assert.equal(f.split('\n').filter(l => l.startsWith('  ["')).length, 49, 'une ligne par message : facile à modifier sur GitHub');
+  assert.equal(f.split('\n').filter(l => l.startsWith('  ["')).length, 25 + d.messages.length, 'une ligne par message : facile à modifier sur GitHub');
 });
 
 test('la liste en ligne : lue à l’ouverture (deux fois par jour au plus), gardée, et les rappels reprogrammés si elle change', async () => {
