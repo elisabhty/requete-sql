@@ -91,15 +91,21 @@ test('la requête de poche en anglais : les 318 questions, sans un mot de franç
   assert.equal(fr.pocheLangue(q), q);
 });
 
-test('les rappels en anglais : les 24 messages traduits, le même tirage ; un message en ligne sans traduction n’est pas envoyé', () => {
+test('les rappels en anglais : les 25 modèles et les 2 de nouvelle semaine traduits, le même tirage ; un message en ligne sans traduction n’est pas envoyé', () => {
   const ctx = moteur('en');
-  ctx.RAPPELS = JSON.parse(lire('rappels.json')).messages.concat([['🆕 Un message tout neuf', 'Pas encore traduit.']]);
-  vm.runInNewContext(entre(app, 'const RAPPEL_MESSAGES=[', '/* « Est-ce que je pourrais') + entre(app, 'function rappelListeLangue(){', '/* App iOS : le rappel passe') +
-    '\nfunction rappelListe(){return RAPPELS;}\nthis.liste=rappelListeLangue;', ctx);
-  const l = ctx.liste();
-  assert.equal(l.length, 24);
-  for (const [a, b] of l) assert.doesNotMatch((a + ' ' + b).replace(/Requête/g, ''), /[àâçéèêîôûœ]|\b(tu|ton|ta|une|les|des)\b/i, a);
-  assert.ok(l.some(([a]) => a === '📉 SELECT motivation'), 'un titre qui s’écrit pareil, sa seconde ligne traduite');
+  ctx.RAPPELS = JSON.parse(lire('rappels.json')).modeles.concat([['🆕 Un message tout neuf', 'Pas encore traduit.']]);
+  vm.runInNewContext(entre(app, 'const RAPPEL_MESSAGES=[', '/* « Est-ce que je pourrais') + entre(app, '/* Un jour en « AAAA-MM-JJ » (comme rappelIso', '/* Dans une autre langue que le français') +
+    entre(app, 'function rappelListeLangue(){', '/* App iOS : le rappel passe') +
+    '\nfunction rappelListe(){return RAPPELS;}\nthis.liste=rappelListeLangue;this.nouv=rappelNouvelleSemaineLangue;this.texte=rappelTexte;', ctx);
+  const l = ctx.liste(), nv = ctx.nouv();
+  assert.equal(l.length, 25);
+  assert.equal(nv.length, 2);
+  for (const [a, b] of l.concat(nv)) assert.doesNotMatch((a + ' ' + b).replace(/Requête/g, ''), /[àâçéèêîôûœ]|\b(tu|ton|ta|une|les|des)\b/i, a);
+  assert.ok(l.some(([a]) => a === '📈 SELECT motivation'), 'un titre qui s’écrit pareil, sa seconde ligne traduite');
+  /* Les chiffres gardent leur place, en anglais : « 1 lesson », « 2 lessons » */
+  assert.ok(l.every(([a, b]) => /\{[ns]\}/.test(a + b)), 'chaque modèle garde son {n} ou son {s}');
+  assert.equal(ctx.texte('Just {n} left today.', 1, 0, 'en'), 'Just 1 lesson left today.');
+  assert.equal(ctx.texte('Already {s}. Just {n} left today.', 3, 2, 'en'), 'Already 2 lessons. Just 3 lessons left today.');
   assert.ok(app.includes("  if(natifLangue()!=='fr')return rappelMessageLangue(d);") && app.includes('function rappelSignature(){return [natifLangue(),'), 'la langue change le tirage et l’empreinte');
 });
 

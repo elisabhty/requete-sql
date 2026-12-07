@@ -26,40 +26,47 @@ function ctx({ store = {}, reponse = null, ok = true } = {}) {
 test('rappels.json, sur le site : la même liste que l’appli, un message par ligne', () => {
   const f = fs.readFileSync(path.join(ROOT, 'rappels.json'), 'utf8'), d = JSON.parse(f);
   const { c } = ctx();
-  assert.deepEqual(d.messages, JSON.parse(JSON.stringify(c.RAPPEL_MESSAGES)), 'les 24 messages (22 h 24 : sans la banque ni TikTok)');
-  assert.ok(d._aide.includes('pas besoin d’une nouvelle version sur l’App Store'));
-  assert.equal(f.split('\n').filter(l => l.startsWith('  ["')).length, 24, 'une ligne par message : facile à modifier sur GitHub');
+  /* 7 décembre : les modèles positifs ({n}, {s}) dans « modeles » ; « messages » reste pour les versions d’avant */
+  assert.deepEqual(d.modeles, JSON.parse(JSON.stringify(c.RAPPEL_MESSAGES)), 'les 25 modèles');
+  assert.equal(d.messages.length, 24, 'les versions d’avant le 7 décembre lisent encore « messages »');
+  assert.ok(d._aide.includes('pas besoin d’une nouvelle version sur l’App Store') && d._aide.includes('{n} devient les leçons prévues ce jour-là'));
+  assert.equal(f.split('\n').filter(l => l.startsWith('  ["')).length, 49, 'une ligne par message : facile à modifier sur GitHub');
 });
 
 test('la liste en ligne : lue à l’ouverture (deux fois par jour au plus), gardée, et les rappels reprogrammés si elle change', async () => {
-  const neuf = { messages: [['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd'], ['E', 'e']] };
+  const neuf = { modeles: [['A', 'a {n}'], ['B', 'b'], ['C', 'c'], ['D', 'd'], ['E', 'e']], messages: [['X', 'x'], ['Y', 'y'], ['Z', 'z'], ['W', 'w']] };
   const t = ctx({ reponse: neuf });
   await t.c.rappelCharger();
   assert.equal(t.appels[0][0], 'https://requeteapp.com/rappels.json');
   assert.equal(t.appels[0][1].cache, 'no-store');
-  assert.deepEqual(JSON.parse(t.store['requete-rappels']), neuf.messages, 'gardée sur l’appareil');
+  assert.deepEqual(JSON.parse(t.store['requete-rappels-modeles']), neuf.modeles, 'gardée sur l’appareil (les modèles, pas « messages »)');
   assert.deepEqual(t.appels[1], ['auto', 0], 'les rappels sont reprogrammés');
   assert.equal(t.c.rappelListe().length, 5);
   assert.ok(['A', 'B', 'C', 'D', 'E'].includes(t.c.rappelMessage(new Date(2026, 10, 12))[0]), 'les rappels prennent la nouvelle liste');
+  assert.equal(t.c.rappelTexte('a {n}', 2, 0, 'fr'), 'a 2 leçons');
   t.appels.length = 0; await t.c.rappelCharger();
   assert.equal(t.appels.length, 0, 'pas deux fois en douze heures');
   await t.c.rappelCharger(true);
   assert.equal(t.appels.length, 1, 'la même liste : pas de reprogrammation');
   /* Un fichier abîmé, trop court, ou le réseau absent : la liste d’avant */
-  for (const reponse of [{ messages: [['A', 'a']] }, { messages: 'x' }, null, [['', 'b'], ['c']]]) {
+  /* Un fichier abîmé, trop court, l’ancien format seul, un champ inconnu ({x}), ou le réseau absent : la liste d’avant */
+  for (const reponse of [{ modeles: [['A', 'a']] }, { modeles: 'x' }, null, [['', 'b'], ['c']], { messages: [['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd']] },
+    { modeles: [['A', 'a {x}'], ['B', 'b {prenom}'], ['C', 'c'], ['D', 'd']] }]) {
     const u = ctx({ reponse });
     await u.c.rappelCharger(true);
-    assert.equal(u.c.rappelListe().length, 24, JSON.stringify(reponse));
+    assert.equal(u.c.rappelListe().length, 25, JSON.stringify(reponse));
   }
-  const v = ctx({ ok: false }); await v.c.rappelCharger(true); assert.equal(v.c.rappelListe().length, 24);
-  const w = ctx({ store: { 'requete-rappels': '{abîmé' } }); assert.equal(w.c.rappelListe().length, 24, 'une copie abîmée sur l’appareil');
+  const v = ctx({ ok: false }); await v.c.rappelCharger(true); assert.equal(v.c.rappelListe().length, 25);
+  const w = ctx({ store: { 'requete-rappels-modeles': '{abîmé' } }); assert.equal(w.c.rappelListe().length, 25, 'une copie abîmée sur l’appareil');
+  const x = ctx({ store: { 'requete-rappels': JSON.stringify([['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd']]) } });
+  assert.equal(x.c.rappelListe().length, 25, 'l’ancienne liste gardée sur l’appareil n’est plus lue');
 });
 
 test('la liste en ligne entre dans l’empreinte des rappels ; le service worker la laisse passer au réseau', () => {
   assert.ok(app.includes('function rappelSignature(){return [natifLangue(),rappelOn()?1:0,rappelHeure(),rappelListeSig(),'));
   assert.ok(app.includes('        rappelCharger();   // la liste en ligne (rappels.json)'));
   assert.ok(sw.includes("if (url.pathname.endsWith('/rappels.json')) return;"));
-  const a = ctx(), b = ctx({ store: { 'requete-rappels': JSON.stringify([['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd']]) } });
+  const a = ctx(), b = ctx({ store: { 'requete-rappels-modeles': JSON.stringify([['A', 'a'], ['B', 'b'], ['C', 'c'], ['D', 'd']]) } });
   assert.notEqual(a.c.rappelListeSig(), b.c.rappelListeSig());
 });
 

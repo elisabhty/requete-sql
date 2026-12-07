@@ -274,28 +274,69 @@ const rctx = (freq = 7, extra = {}) => {
   return ctx;
 };
 
-test('le rappel : les messages d’Elisa (8, puis 16 de plus le 11 novembre), un par jour, au hasard, puis remélangés', () => {
+test('le rappel : les messages d’Elisa (8, puis 16 de plus le 11 novembre ; en positif le 7 décembre), un par jour, au hasard, puis remélangés', () => {
   const ctx = rctx();
   const L = JSON.parse(JSON.stringify(ctx.RAPPEL_MESSAGES));
-  assert.equal(L.length, 24);
-  assert.deepEqual(L[0], ['👀 On te voit scroller…', 'Et si tu faisais un petit SELECT\u00a0?']);
-  assert.deepEqual(L[8], ['🫣 On ne juge pas…', 'Mais ton dernier SELECT date un peu.'], '11 novembre, 22 h 11');
-  assert.deepEqual(L[23], ['👀 On connaît ton préféré…', 'Spoiler\u00a0: ce n’est pas le SQL.']);
-  assert.ok(!JSON.stringify(L).includes('TikTok') && !JSON.stringify(L).includes('Virement'), '22 h 24 : sans la banque ni TikTok');
+  /* 7 décembre, 19 h 33 (« Parfait ») : les 24 tournés en positif, plus « Tu es sur une bonne lancée cette semaine » */
+  assert.equal(L.length, 25);
+  assert.deepEqual(L[0], ['👀 Petite pause scroll\u00a0?', 'Un SELECT entre deux vidéos\u00a0: plus que {n} aujourd’hui.']);
+  assert.deepEqual(L[8], ['🔥 Belle lancée\u00a0!', 'Déjà {s} cette semaine. On continue\u00a0?']);
+  assert.deepEqual(L[23], ['👀 On connaît ton préféré…', 'Spoiler\u00a0: le SQL monte dans le classement. Plus que {n} aujourd’hui.']);
+  assert.deepEqual(L[24], ['🔥 Tu es sur une bonne lancée cette semaine', 'Déjà {s}. Plus que {n} aujourd’hui.']);
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('RAPPEL_NOUVELLE_SEMAINE', ctx))).map(m => m[0]), ['🌱 Nouvelle semaine, nouveau départ', '🚀 C’est parti pour la semaine']);
+  const tout = JSON.stringify(L);
+  for (const mot of ['procrastination', 'ghost', 'plainte', 'Coupable', 'évites', 'dort', 'Il évite']) assert.ok(!tout.includes(mot), 'plus de reproche : ' + mot);
+  assert.ok(!tout.includes('TikTok') && !tout.includes('Virement'), '22 h 24 : sans la banque ni TikTok');
   const msg = d => JSON.stringify(vm.runInContext(`rappelMessage(new Date(${d.getTime()}))`, ctx));
-  /* Un tour : autant de jours que de messages, chacun une fois (le tour commence au jour n multiple de 24, depuis 1970) */
-  const n0 = Math.ceil(Date.UTC(2026, 10, 5) / 864e5 / 24) * 24;
-  const tour = k => Array.from({ length: 24 }, (_, i) => new Date((n0 + 24 * k + i) * 864e5 + 12 * 36e5)).map(msg);
-  const t0 = tour(0), t1 = tour(1);
-  assert.equal(new Set(t0).size, 24, 'un tour : les 24, une fois chacun');
-  assert.equal(new Set(t1).size, 24);
+  /* Une semaine déjà entamée (une leçon faite au moins) : les 25, chacun une fois par tour (le tour commence au jour n multiple de 25) */
+  vm.runInContext('rappelFaitesSemaine=()=>2;', ctx);
+  const n0 = Math.ceil(Date.UTC(2026, 10, 5) / 864e5 / 25) * 25;
+  const tour = (k, len) => Array.from({ length: len }, (_, i) => new Date((n0 + len * k + i) * 864e5 + 12 * 36e5)).map(msg);
+  const t0 = tour(0, 25), t1 = tour(1, 25);
+  assert.equal(new Set(t0).size, 25, 'un tour : les 25, une fois chacun');
+  assert.equal(new Set(t1).size, 25);
   assert.notDeepEqual(t0, t1, 'puis l’ordre est remélangé');
   const suite = t0.concat(t1);
   for (let i = 0; i < suite.length; i++) for (let j = i + 1; j <= i + 7 && j < suite.length; j++) assert.notEqual(suite[i], suite[j], 'pas deux fois le même en une semaine');
+  assert.ok(!suite.some(m => /\{[ns]\}/.test(m)), 'les chiffres sont remplis');
   assert.equal(msg(new Date(2026, 10, 5, 23, 59)), msg(new Date(2026, 10, 5, 0, 1)), 'le message dépend du jour, pas de l’heure');
+  /* Une semaine encore vide : pas de message avec {s} ; le premier jour de séance, un message de nouvelle semaine */
+  vm.runInContext('rappelFaitesSemaine=()=>0;rappelDebutSemaine=()=>false;', ctx);
+  const n1 = Math.ceil(Date.UTC(2026, 10, 5) / 864e5 / 18) * 18;
+  const vide = Array.from({ length: 18 }, (_, i) => new Date((n1 + i) * 864e5 + 12 * 36e5)).map(msg);
+  assert.equal(new Set(vide).size, 18, 'les 18 messages sans {s}, une fois chacun');
+  assert.ok(!vide.some(m => m.includes('cette semaine')), 'rien sur la semaine quand elle est vide');
+  vm.runInContext('rappelDebutSemaine=()=>true;', ctx);
+  assert.ok(/Nouvelle semaine|C’est parti pour la semaine/.test(msg(new Date(2026, 11, 7, 19))), 'le premier jour de séance de la semaine');
   assert.ok(app.includes("  try{ const [t,b]=rappelMessage(now); new Notification(t,{body:b,tag:'requete-daily'}); }catch(e){}"), 'sur le web aussi');
   const code = (rappel + cut('function tickRappel(){', 'function plusIcon(kind){')).replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(!code.includes('l’heure de ta séance SQL'), 'plus « C’est l’heure de ta séance SQL. »');
+});
+
+test('le rappel : « il te reste une leçon, 2 leçons à voir aujourd’hui », et ce qui est déjà fait dans la semaine', () => {
+  const lundi = new Date(); lundi.setHours(0, 0, 0, 0); lundi.setDate(lundi.getDate() - (lundi.getDay() + 6) % 7);
+  const jour = k => { const d = new Date(lundi); d.setDate(d.getDate() + k); return d; };
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const demain = new Date(); demain.setDate(demain.getDate() + 1);
+  const state = { plan: { freq: 7, sessions: [{ d: iso(demain), lessons: [5, 6, 7] }, { d: iso(jour(9)), lessons: ['defi-1'] }, { d: iso(jour(10)), lessons: [8, 'defi-2'] }] },
+    lessons: { 1: { done: true, at: Date.now() - 6e4 }, 2: { done: true, at: +lundi - 6e4 }, 3: { done: false, at: Date.now() - 6e4 } } };
+  const ctx = rctx(7, { state, itemDone: id => !!(state.lessons[id] && state.lessons[id].done), isDefiId: id => String(id).startsWith('defi') });
+  const r = code => vm.runInContext(code, ctx);
+  assert.equal(r(`rappelLeconsDuJour('${iso(demain)}')`), 3, 'les leçons prévues ce jour-là');
+  assert.equal(r(`rappelLeconsDuJour('${iso(jour(10))}')`), 1, 'les cas pratiques ne comptent pas quand il y a une leçon');
+  assert.equal(r(`rappelLeconsDuJour('${iso(jour(9))}')`), 1, 'un jour de cas pratique seulement : lui');
+  assert.equal(r(`rappelLeconsDuJour('2020-01-01')`), 1, 'sans planning ce jour-là : une');
+  assert.equal(r(`rappelFaitesSemaine(new Date(${+demain}))`), +(iso(jour(0)) <= iso(demain) && iso(demain) <= iso(jour(6))), 'celle de la semaine, pas celle d’avant ni une commencée');
+  assert.equal(r(`rappelFaitesSemaine(new Date(${+jour(9)}))`), 0, 'la semaine prochaine n’a pas commencé');
+  const T = (t, n, s) => r(`rappelTexte(${JSON.stringify(t)},${n},${s},'fr')`);
+  assert.equal(T('Plus que {n} aujourd’hui.', 1, 0), 'Plus qu’une leçon aujourd’hui.');
+  assert.equal(T('Plus que {n} aujourd’hui.', 2, 0), 'Plus que 2 leçons aujourd’hui.');
+  assert.equal(T('{n} d’abord, et ton épisode sera mérité.', 1, 0), 'Une leçon d’abord, et ton épisode sera mérité.');
+  assert.equal(T('Tes JOIN disent que tu progresses vite. {n} aujourd’hui\u00a0?', 1, 0), 'Tes JOIN disent que tu progresses vite. Une leçon aujourd’hui\u00a0?');
+  assert.equal(T('Il voulait te remercier pour tes {s} de la semaine.', 1, 1), 'Il voulait te remercier pour ta leçon de la semaine.');
+  assert.equal(T('Il voulait te remercier pour tes {s} de la semaine.', 1, 4), 'Il voulait te remercier pour tes 4 leçons de la semaine.');
+  assert.equal(T('Déjà {s}. Plus que {n} aujourd’hui.', 3, 1), 'Déjà une leçon. Plus que 3 leçons aujourd’hui.');
+  assert.ok(app.includes("...rappelJoursPrevus(new Date(),56).map(j=>j+':'+rappelLeconsDuJour(j)),rappelFaitesSemaine(new Date()),"), 'une leçon faite ou un planning changé : les rappels sont reposés');
 });
 
 test('le rappel sur l’iPhone : une notification par séance à venir, chacune avec son message, reposées à chaque ouverture', async () => {
@@ -314,5 +355,5 @@ test('le rappel sur l’iPhone : une notification par séance à venir, chacune 
   /* 21 h 41 : d’après le planning, et seulement si ce qui est prévu a changé depuis la dernière fois (retours-2141) */
   assert.ok(app.includes("    setTimeout(()=>{try{rappelAuto(0);}catch(e){}},2200);   // 20 novembre : onboarding pas fini, rappelAuto retire les rappels programmés avant"),
     'à l’ouverture de l’appli : les semaines suivantes, sans attendre d’avoir touché au rappel');
-  assert.ok(sw.includes("requete-2026-11-29-module-v3173"), 'le cache de l’appli change');
+  assert.ok(sw.includes("requete-2026-11-29-module-v3174"), 'le cache de l’appli change');
 });

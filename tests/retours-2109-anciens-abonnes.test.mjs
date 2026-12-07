@@ -190,7 +190,7 @@ test('résilié, encore abonné : l’absence et les rappels jusqu’à la fin, 
 test('le code : rappels et absence coupés à la fin, la signature suit, les notifications suivent RevenueCat', () => {
   assert.ok(app.includes("&&!(finAbo&&+d>=finAbo)).map("), 'pas de rappel de séance après la fin');
   assert.ok(app.includes(".filter(x=>!(q.fin&&+x.schedule.at>=q.fin))"), 'pas d’absence après la fin');
-  assert.ok(app.includes("rappelJoursPrevus(new Date(),56),typeof aboFinPrevue==='function'?aboFinPrevue()||'':'',typeof flammeDirectPrevus"), 'une résiliation reprogramme les rappels');
+  assert.ok(app.includes("rappelJoursPrevus(new Date(),56).map(j=>j+':'+rappelLeconsDuJour(j)),rappelFaitesSemaine(new Date()),typeof aboFinPrevue==='function'?aboFinPrevue()||'':'',typeof flammeDirectPrevus"), 'une résiliation reprogramme les rappels');
   assert.ok(app.includes("RELANCE_IDS.concat(ABSENCE_IDS,ANCIEN_IDS)"), 'les anciens messages retirés avant d’en poser d’autres');
   assert.ok(app.includes("extra:{rq:'ancien',m:x.m}"), 'les statistiques savent lequel a été touché');
   assert.ok(app.includes("if(id>=500&&id<500+ANCIEN_IDS.length)return {k:'ancien',m:cherche(ANCIEN_MSG)};"));
