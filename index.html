@@ -20895,6 +20895,8 @@ function markDone(id,review){
   cur.done=true; cur.due=Date.now()+INTERVALS[cur.level]*DAY;
   /* Le jour de la validation (la première fois) : le planning garde l’activité à ce jour-là, cochée */
   if(!cur.at) cur.at=Date.now();
+  /* La 1re leçon offerte, validée : le lien du paywall s’en va (10 décembre) */
+  if(!review&&state.leconOfferte&&String(state.leconOfferte.id)===String(id)&&!state.leconOfferte.fini)state.leconOfferte.fini=Date.now();
   state.lessons[id]=cur; noteActivityDay('lecon'); save();
   if(!review&&typeof obCompterLecon==='function')obCompterLecon('fin');   // l’entonnoir : 1re et 2e leçon terminées
 }
@@ -25030,7 +25032,11 @@ function normalizeState(raw){
     const c=typeof a.c==='string'?a.c.replace(/\s+/g,' ').trim().slice(0,500):'';
     if(n>=1&&n<=5)avis[k]=Object.assign({n,le:Math.max(0,Math.floor(Number(a.le))||0),envoye:a.envoye!==false},c?{c}:{});
   });
-  return {lessons,defis,notes,plan,onboarded,inscritLe,name,profile,accountMode,...(accountProvider?{accountProvider}:{}),...(accountLabel?{accountLabel}:{}),entretien,preferences,actDays,defisJour,actSince,salle,study,stickers,lecOuvertes,avis};
+  /* La 1re leçon offerte (10 décembre, pwLeconOfferteDispo) : son id, quand elle a été prise, et quand elle a été validée */
+  const loSrc=source.leconOfferte&&typeof source.leconOfferte==='object'&&!Array.isArray(source.leconOfferte)?source.leconOfferte:null;
+  const leconOfferte=loSrc&&(typeof loSrc.id==='number'||typeof loSrc.id==='string')&&String(loSrc.id).length<=40
+    ?Object.assign({id:loSrc.id,le:Math.max(0,Math.floor(Number(loSrc.le))||0)},loSrc.fini?{fini:Math.max(1,Math.floor(Number(loSrc.fini))||1)}:{}):null;
+  return {lessons,defis,notes,plan,onboarded,inscritLe,name,profile,accountMode,...(accountProvider?{accountProvider}:{}),...(accountLabel?{accountLabel}:{}),entretien,preferences,actDays,defisJour,actSince,salle,study,stickers,lecOuvertes,avis,...(leconOfferte?{leconOfferte}:{})};
 }
 /* Un nombre écrit en texte ('07', '2026') vaut ce nombre : STRFTIME('%m', date) et MONTH(date) donnent le même résultat. */
 function normCell(v){return typeof v==='number'?Math.round(v*1000)/1000:(typeof v==='string'&&/^-?\d+(?:\.\d+)?$/.test(v)?Math.round(Number(v)*1000)/1000:v);}
@@ -27137,6 +27143,8 @@ function tabDepuisBarre(){
   try{const e=typeof window!=='undefined'?window.event:null,t=e&&e.target;return !!(t&&typeof t.closest==='function'&&t.closest('#tabbar'));}catch(x){return false;}
 }
 function switchTab(name){
+  /* Depuis la 1re leçon offerte, un autre onglet : le paywall (10 décembre) */
+  if(typeof pwLeconOfferteEnCours==='function'&&pwLeconOfferteEnCours()&&pwLeconOfferteQuitter())return;
   if(name==='jeu')name='defis';
   if(name==='parcours')name='learn';   // l’écran « Parcours », retiré le 16 novembre (une position gardée d’avant)
   annulerBilanAuto();
@@ -30830,6 +30838,8 @@ function showScreen(){
   setTimeout(()=>scr.classList.remove('push'),340);
 }
 function leaveLessonScreen(toTab,instant){
+  /* La 1re leçon offerte, quittée : le paywall revient une fois l’accueil revenu (10 décembre) */
+  const offerte=typeof pwLeconOfferteEnCours==='function'&&pwLeconOfferteEnCours();
   annulerBilanAuto();
   stkLeaveLesson();
   /* La page de départ du cours s’en va avec l’écran du cours, quel que soit le chemin du retour (même fondu que sa croix). */
@@ -30852,6 +30862,7 @@ function leaveLessonScreen(toTab,instant){
     showKbar(false);
     if(!rendered){ syncTabUI(tab); refreshTabScreen(tab); }
     saveNav({view:'tab',tab});
+    if(offerte&&typeof pwLeconOfferteQuitter==='function')pwLeconOfferteQuitter();
   };
   if(!scr||!target||prefersReduceMotion()||restoringNav||instant){ finish(); return; }
   /* Elisa, 2 novembre, 14 h 24 : « le bouton de retour n’est pas fluide … et quand on retourne à l’accueil il y a comme un petit temps
@@ -31006,6 +31017,8 @@ let somScrollUntil=0; // fenêtre où les layouts SQL ne doivent pas écraser le
 /* Le bouton retour annonce l’écran d’où l’on vient, quel qu’il soit. */
 function lessonBackLabel(){return ({planning:'Planning',defis:'Défis',practice:'Pratiquer',library:'Bibliothèque',jeu:'Défis',compte:'Compte',notes:'Mes notes',collection:'Cartes mémo',stickers:'Stickers',console:'Console',entretien:'Entretien',sgbd:'Selon le SGBD'})[activeTab]||'Accueil';}
 function openLesson(id, restoreStep){
+  /* Depuis la 1re leçon offerte, une autre leçon : le paywall (10 décembre) */
+  if(typeof pwLeconOfferteEnCours==='function'&&pwLeconOfferteEnCours()&&String(id)!==String(pwLeconOfferteId())&&pwLeconOfferteQuitter())return;
   /* 16 novembre : le sticker du module, en grand sur le bilan qui termine le module, est préparé à l’ouverture de la leçon */
   try{const mi=MODULES.findIndex(m=>m.lessons.some(l=>l.id===id));if(mi>=0&&typeof stkImgO==='function'&&STK_MODULE_IDS[mi])stkImgO(STK_MODULE_IDS[mi],false);}catch(e){}
   const l=allLessons.find(x=>x.id===id); if(!l)return;
@@ -47588,6 +47601,7 @@ function obGardeVoir(){
   const e=obGardeEtat(),root=document.getElementById('onboarding'),ouvert=!!(root&&root.classList.contains('on'));
   if(e==='oui'){if(obGarde&&ouvert)obGardeFermer();return false;}
   if(e!=='non')return false;
+  if(typeof pwLeconOfferteEnCours==='function'&&pwLeconOfferteEnCours())return false;   /* la 1re leçon offerte, en cours (10 décembre) */
   if(obGarde&&ouvert)return true;
   if(ouvert)return false;   /* une autre page de l’onboarding est ouverte (connexion, widget) : à sa fermeture (closeOnboardingAuth) */
   if(typeof JEU!=='undefined'&&JEU){obGardeT=setTimeout(obGardeVoir,20000);return false;}
@@ -47599,6 +47613,47 @@ function obGardeFermer(){
   obGarde=false;obPwSortie=false;obPwBusy=false;
   closeOnboardingAuth();
   if(typeof jeuFromUrl==='function')setTimeout(jeuFromUrl,350);   /* l’invitation qui attendait derrière le paywall */
+}
+/* ---------- La première leçon offerte (Elisa, 10 décembre, 21 h 56 : « Vas-y pour tous ») ----------
+   Les chiffres du 10 décembre : 129 appareils ont vu le paywall, 108 sont repartis sans essai ni achat, et aucun d’eux n’a vu une
+   leçon. Sous les offres, un lien discret, « Essayer la 1re leçon gratuitement » : il ouvre la première leçon du parcours, et
+   elle seule. En la quittant (retour, autre onglet, autre leçon), le paywall revient, par la garde. Le lien reste tant que la
+   leçon n’est pas validée ; validée (state.leconOfferte.fini), il s’en va. Seulement dans l’app avec l’achat branché
+   (obAchatPret), jamais en aperçu. Les jeux, les invitations et les fichiers reçus restent derrière le paywall (obGardeBloque
+   ne change pas).
+   Les statistiques, sans nouveau type côté serveur : paywall_passe avec par 'lecon' quand on la prend ; lecon_debut et
+   lecon_validee comme toute leçon ; paywall_vu « retour » quand le paywall revient. */
+let pwOfferteIci=false;
+function pwLeconOfferteId(){try{const l=typeof allLessons!=='undefined'&&allLessons[0];return l?l.id:null;}catch(e){return null;}}
+function pwLeconOfferteDispo(){
+  if(!obAchatPret()||(typeof obApercu!=='undefined'&&obApercu))return false;
+  const id=pwLeconOfferteId();if(id==null)return false;
+  const o=state.leconOfferte,l=state.lessons&&state.lessons[id];
+  return !(o&&o.fini)&&!(l&&l.done);
+}
+function pwLeconOfferteEnCours(){return pwOfferteIci;}
+function obPaywallLeconOfferte(){
+  if(obPwBusy||!pwLeconOfferteDispo())return;
+  const id=pwLeconOfferteId(),garde=obGarde;
+  if(typeof stat==='function')stat('paywall_passe',null,{o:draft.offre==='semaine'?'semaine':'an',par:'lecon'});
+  state.leconOfferte={id,le:(state.leconOfferte&&state.leconOfferte.le)||Date.now()};
+  save();
+  /* Pendant l’onboarding : il se termine comme d’habitude (le pseudo s’il manque), puis la leçon au lieu de l’accueil (obTerminer) */
+  if(!state.onboarded){finishOnboard('lecon-offerte');return;}
+  pwLeconOfferteOuvrir();
+  if(garde)obGardeFermer();else closeOnboardingAuth();
+}
+function pwLeconOfferteOuvrir(){
+  const id=pwLeconOfferteId();if(id==null)return;
+  pwOfferteIci=true;
+  try{openLesson(id);}catch(e){}
+  if(!(typeof current!=='undefined'&&current&&String(current.id)===String(id)))pwOfferteIci=false;   // la leçon ne s’est pas ouverte
+}
+/* La leçon offerte quittée : le paywall revient (vrai s’il s’est ouvert) */
+function pwLeconOfferteQuitter(){
+  if(!pwOfferteIci)return false;
+  pwOfferteIci=false;
+  try{return !!obGardeVoir();}catch(e){return false;}
 }
 /* Au démarrage de l’appli (lancee), et quand achat.js a fini de se charger : celui des deux qui arrive en dernier lance la garde. */
 function obGardeDemarrer(lancee){
@@ -47900,6 +47955,8 @@ function obPaywallHTML(){
      du haut, la première chose qu’on lit, l’annonce à la place de « Ton parcours est prêt ». Sans essai confirmé (déjà eu, pas
      d’offre, prix pas encore arrivés), la pastille d’avant : rien n’est promis. */
   const essaiTag=etatPrix==='oui'&&essaiAn?`<span class="pw-tag is-essai">Commence par ${obEssaiTexte(essaiAn)} d’essai&nbsp;🎁</span>`:'';
+  /* 10 décembre, 21 h 56 : la première leçon offerte (pwLeconOfferteDispo), sous les offres */
+  const offerte=typeof pwLeconOfferteDispo==='function'&&pwLeconOfferteDispo()?'<p class="pw-offerte"><button type="button" class="pw-lien pw-offerte-lien" onclick="obPaywallLeconOfferte()">Essayer la 1re leçon gratuitement</button></p>':'';
   return `<div class="ob-screen ob-paywall"><div class="ob-flow-top ob-flow-solo pw-top">${garde?'<button type="button" class="pw-lien pw-compte" onclick="obGardeCompte()">Mon compte</button>':obBackButton()}${droite}</div>
     <div class="pw-hero"><img class="pw-chat" src="assets/chat-diplome${fixe?'-fixe':''}.webp" width="304" height="367" alt="" draggable="false">
       ${essaiTag||`<span class="pw-tag">${garde?'Ton parcours t’attend':'Ton parcours est prêt'}&nbsp;🚀</span>`}
@@ -47911,7 +47968,7 @@ function obPaywallHTML(){
       <li>${PW_ICO.cartes}<span><b>Cartes mémo,</b>entretien et console SQL</span></li></ul>
     ${etatPrix==='oui'?`<div class="pw-offres" role="radiogroup" aria-label="Choisis ton offre">${carteAn}${carteSe}</div>`
       :`<div class="pw-attente${etatPrix==='echec'?' is-echec':''}" role="status" aria-live="polite">${etatPrix==='echec'?'':'<i class="pw-att-rond" aria-hidden="true"></i>'}<p><b>${etatPrix==='echec'?'Les offres ne se chargent pas':'On récupère les offres…'}</b>${etatPrix==='echec'?'Vérifie ta connexion à Internet, puis réessaie.':natifTexte('Les prix sont ceux de l’App Store de ton pays.')}</p></div>`}
-    ${preuve}<p class="ob-compte-msg" id="pw-live" role="status" aria-live="polite"></p></div>`;
+    ${offerte}${preuve}<p class="ob-compte-msg" id="pw-live" role="status" aria-live="polite"></p></div>`;
 }
 function obPaywallPied(){
   const k=draft.offre==='semaine'?'semaine':'an',o=OB_OFFRES[k],essai=obEssai(k),prix=obPrixTexte(k);
@@ -52903,6 +52960,8 @@ function obTerminer(action){
     switchTab('planning');
   }else if(action==='compte'){
     switchTab('compte');   // « Enregistrer » au bout de « Personnalisation » : retour à Mon compte, sans ouvrir de leçon
+  }else if(action==='lecon-offerte'&&typeof pwLeconOfferteOuvrir==='function'){
+    obVersAccueil();pwLeconOfferteOuvrir();   // la 1re leçon offerte (10 décembre), l’accueil derrière elle pour le retour
   }else{
     /* L’accueil, sans ouvrir de leçon. D’abord pour qui se connecte à un compte qui existait déjà (13 novembre, 2 h 41) ; depuis
        9 h 56 (Elisa : « une personne qui vient sur l’appli après l’onboarding tombe bien sur l’accueil et pas sur le cours ? »),
