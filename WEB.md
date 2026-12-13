@@ -207,3 +207,18 @@ paiement se charge, sur « Continue sur ton téléphone » ; la connexion n’y 
 obligatoire : la page de connexion d’abord (`obCompteBloque`, comme avant 13 h 43), sans « Retour » ni « Plus tard » ; connectée,
 l’appli si l’abonnement suit le compte (celui pris sur l’iPhone aussi, avec le même compte Apple ou Google), sinon le paywall.
 Pendant que le paiement se charge, le paywall attend (`obPrixEtat` → « attente ») au lieu de proposer le téléphone.
+
+## 13 décembre, 16 h 46 — la connexion, puis les offres : un passage au lieu d’un saut
+
+Elisa : « c’est vraiment brutal et pas fluide quand on fait la connexion -> récupère offre, c’est trop rapide ».
+
+- Dans le navigateur, une fois la fenêtre d’Apple ou de Google refermée, la carte de connexion devient un passage
+  (`obConnexionPassage`) : une coche verte, « C’est bon, Elisa ! », puis ce qui se passe (« On récupère ton abonnement… »,
+  « On prépare tes offres… » ou « Ton abonnement est là, on y va ! »), avec une petite barre qui avance.
+- Le passage dure le temps que RevenueCat réponde : 1,6 s au moins, 6 s au plus pour l’abonnement, 4 s au plus pour les prix.
+- Pas abonnée : la carte s’efface (0,28 s), puis le paywall entre avec ses offres déjà chargées. Abonnée : l’appli arrive sous
+  le voile violet, qui dure maintenant 0,6 s.
+- Pendant le passage, ni « Retour », ni « Plus tard », ni les boutons d’Apple et de Google.
+- Même passage depuis « J’ai déjà un compte » (« On récupère ta progression… », puis l’abonnement), et quand on se connecte
+  pour payer (« On reprend là où tu en étais… »).
+- L’app iPhone et Android ne changent pas. Tests : `tests/retours-1646-passage-connexion.test.mjs`.

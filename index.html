@@ -7549,7 +7549,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=7">
+<link rel="stylesheet" href="responsive.css?v=8">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -46869,6 +46869,7 @@ let obAuthBusy=false;
 /* 12 novembre, 18 h 12 (« les deux boutons tournent en même temps ») : le bouton touché (obAuthQui), et où en est la connexion
    (obAuthFait : le compte a répondu, la progression arrive) */
 let obAuthQui='',obAuthFait=false;
+let obPassage=null;   // 13 décembre, 16 h 46 : le passage après la connexion, dans le navigateur (obConnexionPassage)
 let obJustEntered=false;
 let obSelectionTimer=0;
 let obDemoTimers=[];
@@ -47437,14 +47438,14 @@ function obApercuFermer(){
 }
 /* 13 décembre, 14 h 11 (« vérifie qu’on est bien fluide quand on passe de page en page, pas de petit grand flash ») : dans un
    navigateur, l’onboarding ne disparaît plus d’un coup sur l’appli claire. Un voile à ses couleurs reste par-dessus l’appli et
-   s’efface en 0,45 s. Sur l’iPhone et Android, rien ne change. */
+   s’efface en 0,6 s (16 h 46 : un peu plus lent, après la connexion). Sur l’iPhone et Android, rien ne change. */
 function obVoileWeb(){
   try{
     if(!(typeof appWeb==='function'&&appWeb())||prefersReduceMotion())return;
     const root=document.getElementById('onboarding'),app=document.getElementById('app');
     if(!root||!app||!root.classList.contains('on'))return;
     const v=document.createElement('div');v.className='rq-voile-ob';v.setAttribute('aria-hidden','true');
-    app.appendChild(v);setTimeout(()=>v.remove(),520);
+    app.appendChild(v);setTimeout(()=>v.remove(),700);
   }catch(e){}
 }
 function closeOnboardingAuth(){
@@ -50949,6 +50950,7 @@ function obSansCompte(){
   obApresCompte();
 }
 function obSansCompteHTML(){
+  if(typeof obPassageActif==='function'&&obPassageActif())return '';   // 16 h 46 : pas de « Plus tard » pendant le passage
   /* 13 décembre, 13 h 43 (« pouvoir continuer sans compte également ») : aussi sur le web, où le compte n’est demandé que pour payer.
      Ouverte pour payer (obCompteRaison), la page propose de revenir aux offres. */
   if(typeof obCompteRaison!=='undefined'&&obCompteRaison)return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obCompteRetourOffres()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>Revenir aux offres</button></div>`;
@@ -51950,6 +51952,50 @@ async function compteRelierAutre(a){
   if(typeof startOnboarding==='function')startOnboarding('account');
   setTimeout(()=>{try{obStartAuth(a,null);}catch(e){}},450);
 }
+/* 13 décembre, 16 h 46 (Elisa : « c’est vraiment brutal et pas fluide quand on fait la connexion -> récupère offre, c’est trop rapide »).
+   Dans le navigateur, la fenêtre d’Apple ou de Google refermée, la page sautait aussitôt au paywall (ses offres pas encore là, puis
+   arrivées d’un coup), ou au paywall une seconde avant l’appli pour une abonnée. Un passage, dans la carte de connexion : la coche,
+   « C’est bon, Elisa ! », puis ce qui se passe (« On récupère ton abonnement… », « On prépare tes offres… », « Ton abonnement est là,
+   on y va ! »), le temps que RevenueCat réponde (1,6 s au moins, 6 s au plus pour l’abonnement, 4 s pour les prix). La suite arrive
+   ensuite, prête : l’appli en fondu, ou le paywall avec ses offres. */
+function obPassageActif(){return !!obPassage&&typeof appWeb==='function'&&appWeb();}
+function obPassageHTML(){
+  const p=obPassage||{};
+  return `<div class="ob-passage" role="status" aria-live="polite"><span class="ob-passage-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+    <b class="ob-passage-titre">${p.prenom?`C’est bon, ${esc(p.prenom)}&nbsp;!`:'C’est bon&nbsp;!'}</b><span class="ob-passage-t">${esc(p.texte||'')}</span><span class="ob-passage-barre" aria-hidden="true"><i></i></span></div>`;
+}
+function obPassageTexte(t){
+  if(!obPassage)return;
+  obPassage.texte=t;
+  const el=typeof document!=='undefined'&&document.querySelector('#ob-body .ob-passage-t');
+  if(el){el.textContent=t;if(el.animate&&!prefersReduceMotion())el.animate([{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});}
+}
+function obPassageOuvrir(prenom,texte){
+  obPassage={prenom:String(prenom||'').trim().slice(0,32),texte,debut:Date.now()};
+  obAuthBusy=true;obAuthFait=true;obAuthMessage='';paintOb();
+}
+async function obConnexionPassage(prenom){
+  const a=window.REQUETE_ACHAT,attendre=ms=>new Promise(ok=>setTimeout(ok,ms)),debut0=Date.now();
+  /* déjà ouvert (« J’ai déjà un compte » : la progression est arrivée pendant ce temps), il continue, sans repartir de zéro */
+  if(obPassage){if(prenom&&!obPassage.prenom){obPassage.prenom=String(prenom).trim().slice(0,32);paintOb();}obPassageTexte('On récupère ton abonnement…');}
+  else{obPassageOuvrir(prenom,'On récupère ton abonnement…');}
+  const debut=obPassage.debut||debut0;
+  let e='inconnu';
+  try{e=await Promise.race([Promise.resolve(a&&typeof a.verifier==='function'?a.verifier():'inconnu'),attendre(6000).then(()=>'inconnu')]);}catch(err){}
+  if(e==='oui')obPassageTexte('Ton abonnement est là, on y va !');
+  else{
+    obPassageTexte(obAchatApresCompte?'On reprend là où tu en étais…':'On prépare tes offres…');
+    try{await Promise.race([Promise.resolve(a&&typeof a.rechargerPrix==='function'?a.rechargerPrix():null),attendre(4000)]);}catch(err){}
+  }
+  const reste=1600-(Date.now()-debut);if(reste>0)await attendre(reste);
+  await attendre(e==='oui'?650:300);
+  /* Vers le paywall, la carte s’efface avant que les offres n’entrent (l’abonnée, elle, a le voile violet de obVoileWeb). */
+  if(e!=='oui'){
+    const f=typeof document!=='undefined'&&document.querySelector('#ob-body .ob-acc-feuille');
+    if(f&&f.animate&&!prefersReduceMotion()){try{await f.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:280,easing:'ease-in',fill:'forwards'}).finished;}catch(err){}}
+  }
+  obPassage=null;obAuthBusy=false;
+}
 async function obStartAuth(provider,btn){
   if(obAuthBusy)return;
   const adapter=window.REQUETE_AUTH;
@@ -51993,6 +52039,8 @@ async function obStartAuth(provider,btn){
     if(typeof csSync==='function')csSync({premier:true});   // 12 novembre : la progression rejoint le compte (ou en revient)
     draft.accountMode='connected';
     obAuthBusy=false;obAuthMessage='';
+    /* 16 h 46 : dans le navigateur, le passage avant la suite (le paywall ou l’appli) */
+    if(typeof appWeb==='function'&&appWeb()&&!autre&&(draft.finVoulue||(obEntry==='account'&&state.onboarded)))await obConnexionPassage(prenomCompte||state.name||draft.name);
     /* Un autre compte, depuis Mon compte : le sien arrive d’abord (6 s au plus) ; vide, c’est une nouvelle personne : ses questions. */
     if(autre&&obEntry==='account'&&state.onboarded){
       obAuthBusy=true;obAuthFait=true;obAuthMessage=obTypo('C’est bon ! On récupère ta progression…');paintOb();
@@ -52025,11 +52073,14 @@ async function obStartAuth(provider,btn){
          9 h 53 (« Oui, exactement ») : un compte vide vient d’être créé, par une nouvelle personne qui a pris le bouton pour un
          raccourci. Elle reste connectée et enchaîne sur les questions, comme un onboarding normal ; son prénom (Apple, Google) est déjà
          dans le champ. Sans réponse du compte, le planning arrivé sur l’appareil décide. */
-      obAuthBusy=true;obAuthFait=true;obAuthMessage=obTypo('C’est bon ! On récupère ta progression…');
-      paintOb();
+      const passage=typeof appWeb==='function'&&appWeb();   // 16 h 46 : dans le navigateur, la carte du passage dès le début
+      if(passage)obPassageOuvrir(prenomCompte||state.name||draft.name,'On récupère ta progression…');
+      else{obAuthBusy=true;obAuthFait=true;obAuthMessage=obTypo('C’est bon ! On récupère ta progression…');paintOb();}
       let r=null;
       try{r=await Promise.race([typeof csSync==='function'?csSync({premier:true}):null,new Promise(ok=>setTimeout(ok,6000))]);}catch(e){}
       obAuthBusy=false;obAuthMessage='';
+      if(passage&&obCompteConnu(r)&&!(typeof obRappelSeulVoulu==='function'&&obRappelSeulVoulu()))await obConnexionPassage(state.name||draft.name);
+      obPassage=null;obAuthBusy=false;
       if(obCompteConnu(r)){
         draft.finConnexion='accueil';
         try{if(typeof obDraftDepuisEtat==='function')obDraftDepuisEtat();}catch(e){}
@@ -52122,6 +52173,8 @@ function obFlowHeader(slide){
   const active=steps.indexOf(slide);
   /* La garde du compte (13 novembre, 3 h 22) : la page de connexion sans « Retour », il n’y a nulle part où revenir. */
   if(slide==='account'&&typeof obCompteBloque==='function'&&obCompteBloque())return '<div class="ob-flow-top ob-flow-solo"></div>';
+  /* 16 h 46 : pendant le passage après la connexion, ni « Retour » ni étapes */
+  if(slide==='account'&&typeof obPassageActif==='function'&&obPassageActif())return '<div class="ob-flow-top ob-flow-solo"></div>';
   /* Écran hors tunnel (compte ouvert depuis Mon compte) : retour seul. */
   if(active<0||(state.onboarded&&slide===obEntry&&obEntry!=='welcome'))return `<div class="ob-flow-top ob-flow-solo">${obBackButton()}</div>`;
   const remaining=Math.max(1,Math.ceil((steps.length-active)*12/60));
@@ -52885,7 +52938,7 @@ function paintOb(){
       <h1 class="ob-title" id="ob-title">Ton parcours, <em>partout avec toi</em>.</h1>
       <p class="ob-compte-sub">${typeof obCompteRaison==='undefined'?'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.':obCompteRaison==='achat'?'Pour t’abonner, connecte-toi&nbsp;: ton abonnement te suivra aussi sur ton téléphone.':obCompteRaison==='restaurer'?'Connecte-toi avec le compte de ton abonnement pour le retrouver ici.':'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.'}</p>
       ${authReady?obCompteAtoutsHTML():''}
-      <div class="ob-provider-list">
+      ${typeof obPassageActif==='function'&&obPassageActif()?obPassageHTML():''}<div class="ob-provider-list">
         ${OB_PROVIDERS.filter(([provider])=>provider!=='email'&&obFournisseurOk(provider)).map(bouton).join('')}
         ${obFournisseurOk('email')?`<p class="ob-divider" aria-hidden="true">ou</p>${obMailChampHTML(authReady)}`:''}
       </div>${messageF}<p class="ob-compte-msg" id="ob-auth-live" role="status" aria-live="polite"></p>
