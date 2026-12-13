@@ -52439,15 +52439,39 @@ function obTemoinsLire(){
   }else au.pause();
 }
 /* En quittant l’étape (ou l’appli), l’avis s’arrête. */
+/* 13 décembre, 15 h 30 (sa capture de l’étape 11 sur ordinateur, sans un mot : le haut du visage de Sofia B. coupé, les yeux sous le
+   bord). Sur un écran large, la photo, plus large que haute, n’en montre qu’une bande, et le lecteur en couvre le bas : le cadrage
+   fixe (50 % depuis 13 h 43) tombait sur la bouche. Dans un navigateur, il se calcule : le milieu du visage (OB_TV_VISAGE, entre les
+   yeux et la bouche, en hauteur de la photo) au milieu de ce qui reste visible au-dessus du lecteur, à chaque taille de la carte. */
+const OB_TV_VISAGE=.35;
+function obTvCadrer(){
+  try{
+    if(!(typeof appWeb==='function'&&appWeb()))return;
+    const ph=document.querySelector('#ob-tv .ob-tv-ph'),img=ph&&ph.querySelector('.ob-tv-img'),voix=ph&&ph.querySelector('.ob-tv-voix');
+    if(!ph||!img)return;
+    const W=ph.clientWidth,H=ph.clientHeight;if(!W||!H)return;
+    const nw=img.naturalWidth||640,nh=img.naturalHeight||640,D=nh*Math.max(W/nw,H/nh);
+    const libre=voix&&voix.offsetTop>0?Math.max(H*.4,voix.offsetTop):H;   // la photo visible au-dessus du lecteur
+    const y=Math.max(H-D,Math.min(0,libre/2-OB_TV_VISAGE*D));
+    img.style.objectPosition='50% '+Math.round(y)+'px';
+  }catch(e){}
+}
 function obTemoinsCouper(){
   const au=document.getElementById('ob-tv-audio');
   if(au&&!au.paused)try{au.pause();}catch(e){}
   if(obTv)cancelAnimationFrame(obTv.raf);
+  if(obTv&&obTv.ro){try{obTv.ro.disconnect();}catch(e){}obTv.ro=null;}
   obTemoinsSession(false);
 }
 function obTemoinsBrancher(){
   const t=obTv,au=document.getElementById('ob-tv-audio'),w=document.getElementById('ob-tv-wave'),ph=document.querySelector('#ob-tv .ob-tv-ph');
   if(!t||!au||!w||!ph)return;
+  /* Le cadrage du visage suit la taille de la carte (la page se remesure, la fenêtre change) */
+  if(typeof appWeb==='function'&&appWeb()){
+    obTvCadrer();
+    const im=ph.querySelector('.ob-tv-img');if(im&&!im.complete)im.addEventListener('load',obTvCadrer,{once:true});
+    if(typeof ResizeObserver==='function'){try{t.ro=new ResizeObserver(()=>obTvCadrer());t.ro.observe(ph);}catch(e){}}
+  }
   const boucle=()=>{obTemoinsPeindre();if(!au.paused&&obTv===t)t.raf=requestAnimationFrame(boucle);};
   au.addEventListener('play',()=>{obTemoinsEtat(true);cancelAnimationFrame(t.raf);boucle();});
   au.addEventListener('pause',()=>{obTemoinsEtat(false);cancelAnimationFrame(t.raf);obTemoinsPeindre();obTemoinsSession(false);});

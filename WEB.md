@@ -173,3 +173,9 @@ site / appli […] vérifie qu’on est bien fluide quand on passe de page en pa
 - **Les pages de l’onboarding** ont la largeur du bouton jaune (480 px à l’écran) à toutes les tailles du web.
 - **La connexion** en carte arrondie à toutes les tailles du web (plus coupée par le bas de l’écran) ; avec le panneau de gauche,
   au milieu de la colonne.
+
+## 13 décembre, 15 h 30 : le visage de Sofia B. sur ordinateur
+
+Sur un écran large, la photo de l’avis (étape 11) est plus large que haute et le lecteur en couvre le bas : le cadrage fixe coupait
+le haut du visage. Dans un navigateur, `obTvCadrer` place le milieu du visage (`OB_TV_VISAGE`, 35 % de la hauteur de la photo) au
+milieu de ce qui reste visible au-dessus du lecteur, et recommence à chaque taille de la carte (ResizeObserver).
