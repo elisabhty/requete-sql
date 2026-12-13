@@ -27,7 +27,7 @@ const DANS_L_APPLI = self.location.protocol === 'https:' && self.location.hostna
 const PRECACHE = [
   './safari-surface.css?v=14',
   './safari-surface.js?v=9',
-  './responsive.css?v=4',
+  './responsive.css?v=5',
   './onboarding-focus.js',
   './maj.js?v=3',
   './langues.js?v=4f6d7cb3',

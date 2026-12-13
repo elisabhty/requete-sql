@@ -163,3 +163,13 @@ site / appli […] vérifie qu’on est bien fluide quand on passe de page en pa
 - **La connexion sur ordinateur** : une carte au milieu de la colonne, arrondie partout, à la taille des autres pages ; le haut
   assombri (« Ton parcours est prêt ») laisse sa place, le panneau de gauche le dit déjà. La colonne de droite garde 492 px à l’écran
   sur toutes les pages : « Retour » ne se décale plus d’une page à l’autre.
+
+## 13 décembre, 15 h 18 : la barre étroite, le cours en plein écran, la colonne de l’onboarding
+
+- **De 720 à 1 023 px** (la fenêtre d’un navigateur qui n’est pas en plein écran), une barre étroite à gauche : les icônes et leur
+  nom dessous, au lieu de la barre d’onglets du téléphone étirée en bas. Le menu complet dès 1 024 px.
+- **Le cours en vidéo** prend toute la fenêtre (il flottait par-dessus la page depuis que l’appli occupe la fenêtre) ; la vidéo et
+  ses commandes restent au milieu, 760 px au plus.
+- **Les pages de l’onboarding** ont la largeur du bouton jaune (480 px à l’écran) à toutes les tailles du web.
+- **La connexion** en carte arrondie à toutes les tailles du web (plus coupée par le bas de l’écran) ; avec le panneau de gauche,
+  au milieu de la colonne.

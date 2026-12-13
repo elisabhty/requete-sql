@@ -152,8 +152,9 @@
    un navigateur (le script de tête, jamais dans l’app iPhone ni Android, qui ne changent pas).
    - Plus de cadre arrondi posé sur un fond, avec sa marge de 14 px : l’appli occupe la fenêtre, comme une application web. En
      venant du site (violet, d’un bord à l’autre), l’onboarding arrive au même endroit, sans cadre qui apparaît.
-   - Le menu à gauche dès 900 px (au lieu de 1 180) : sur un ordinateur portable, la fenêtre d’un navigateur fait souvent 1 000 à
-     1 150 px ; la barre d’onglets du téléphone, posée en bas d’un écran large, n’y avait pas sa place.
+   - Le menu à gauche : une barre étroite dès 720 px, le menu complet dès 1 024 px (au lieu de 1 180) ; sur un ordinateur portable, la
+     fenêtre d’un navigateur fait souvent 850 à 1 150 px, et la barre d’onglets du téléphone, posée en bas d’un écran large, n’y avait
+     pas sa place.
    - L’onboarding en deux moitiés dès 1 024 px (index.html, obCote) : à gauche, le panneau de ton parcours ; à droite, la page.
    - L’écran de chargement ne montre son logo qu’au bout de 700 ms (#loader.rq-lent) : le plus souvent, l’appli est prête avant. */
 #onboarding>.ob-cote{display:none}
@@ -163,8 +164,43 @@ html.lq.rq-web #loader:not(.fatal):not(.rq-lent)>*{opacity:0!important}
   html.lq.rq-web #app{height:100dvh;min-height:100dvh;max-width:none;border-radius:0;box-shadow:none}
   html.lq.rq-web .kbar{bottom:0;width:100%;border-radius:0}
 }
-/* Le menu à gauche, de 900 à 1 179 px (au-delà, la section 2 s’en charge) : un peu plus étroit. */
-@media (min-width:900px) and (max-width:1179px){
+/* 15 h 18 (Elisa : « quand on rentre dans l’appli, c’est pas encore top au niveau de l’UI UX » ; sa fenêtre fait environ 880 px de
+   large) : de 720 à 1 023 px, une barre étroite à gauche, les icônes et leur nom dessous (au lieu de la barre d’onglets du téléphone
+   étirée en bas de l’écran) ; le menu complet dès 1 024 px. */
+@media (min-width:720px) and (max-width:1023px){
+  html.lq.rq-web{--rq-side:92px;--tabbar-h:0px;--tabbar-total-h:var(--safe-bottom)}
+  html.lq.rq-web #app>.stage{margin-left:var(--rq-side)}
+  html.lq.rq-web #app>.tabbar.tabbar{
+    top:0;bottom:0;left:0;right:auto;width:var(--rq-side);min-height:0;height:auto;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;
+    padding:16px 10px 20px;overflow:visible;
+    border-radius:0;border-top:0;border-right:2px solid var(--line);background:#fff;box-shadow:none;
+  }
+  html.lq.rq-web #app>.tabbar.tabbar::before{
+    content:">_";order:-1;flex:none;display:grid;place-items:center;width:40px;height:40px;margin:2px auto 22px;
+    border-radius:12px;background:var(--accent);box-shadow:0 3px 0 var(--accent-lip);color:#fff;font:700 14px/1 var(--mono);
+  }
+  html.lq.rq-web #app>.tabbar.tabbar::after{content:none}
+  html.lq.rq-web #app>.tabbar .tab{
+    flex:none!important;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+    width:auto;min-width:0!important;min-height:64px;height:64px;padding:6px 2px;border-radius:16px;
+    font-size:11.5px!important;letter-spacing:0!important;
+  }
+  html.lq.rq-web #app>.tabbar .tab>svg{width:24px;height:24px;flex:none}
+  html.lq.rq-web #app>.tabbar .tab-avatar{width:24px;height:24px;font-size:11px}
+  html.lq.rq-web #app>.tabbar .tab-label{display:block;max-width:none;height:auto!important;min-height:0!important;line-height:1.15;text-align:center;white-space:nowrap}
+  html.lq.rq-web #app>.tabbar .tab::before{left:0;top:0;width:100%;height:100%;border-radius:16px;transform:scale(.82);transform-origin:center}
+  html.lq.rq-web #app>.tabbar .tab.active::before{transform:none}
+  html.lq.rq-web #app>.tabbar #badge-planning:not([hidden]){top:7px;left:auto;right:13px;transform:none;box-shadow:none}
+  html.lq.rq-web #app>.tabbar #badge-planning.is-bump{animation:none}
+  html.lq.rq-web #app>.stage>.screen:not(#scr-lesson){padding-bottom:calc(40px + var(--safe-bottom) + var(--kbar-offset))}
+  html.lq.rq-web #scr-learn>.lgtitle .journey-brand{display:none!important}
+  html.lq.rq-web #scr-learn>.lgtitle{min-height:0;padding-top:12px;padding-bottom:0}
+  html.lq.rq-web body.in-lesson #app>.stage{margin-left:0}
+  html.lq.rq-web body:not(.in-lesson) #app>.toast{left:calc(var(--rq-side) + 16px)}
+}
+/* Le menu complet, de 1 024 à 1 179 px (au-delà, la section 2 s’en charge) : un peu plus étroit. */
+@media (min-width:1024px) and (max-width:1179px){
   html.lq.rq-web{--rq-side:216px;--tabbar-h:0px;--tabbar-total-h:var(--safe-bottom)}
   html.lq.rq-web #app>.stage{margin-left:var(--rq-side)}
   html.lq.rq-web #app>.tabbar.tabbar{
@@ -199,14 +235,33 @@ html.lq.rq-web #loader:not(.fatal):not(.rq-lent)>*{opacity:0!important}
   html.lq.rq-web body.in-lesson #app>.stage{margin-left:0}
   html.lq.rq-web body:not(.in-lesson) #app>.toast{left:calc(var(--rq-side) + 16px)}
 }
-@media (min-width:900px) and (hover:hover) and (pointer:fine){
+@media (min-width:720px) and (hover:hover) and (pointer:fine){
   html.lq.rq-web #app>.tabbar .tab:not(.active):hover{background:#F6F4FE!important;color:var(--accent-ink)}
 }
 /* La barre de touches SQL : en bas de la fenêtre, après le menu */
-@media (min-width:900px){
+@media (min-width:720px){
   html.lq.rq-web body:not(.in-lesson) .kbar{left:var(--rq-side);right:auto;width:calc(100% - var(--rq-side));margin:0;border-radius:0}
 }
 
+/* La colonne de l’onboarding (15 h 03 : « Retour au mauvais endroit » ; 15 h 18 : « on peut prendre la largeur jusqu’au bouton jaune,
+   sinon ça fait chelou ») : chaque page se met à l’échelle de la hauteur (obFit), et la colonne, 440 px dans la page, changeait de
+   largeur avec elle, plus étroite que le bouton jaune (480 px, il ne change pas d’échelle). Elle fait maintenant la largeur du
+   bouton sur toutes les pages (560 px dans la page au plus) : les cartes s’alignent sur lui, « Retour » ne se décale plus. */
+@media (min-width:600px){
+  html.lq.rq-web #onboarding.ob-vitrine .ob-screen{max-width:min(560px,calc(480px / var(--obz,1)))}
+}
+/* La connexion dans un navigateur (13 décembre, 15 h 03, Elisa : « Retour au mauvais endroit, le cadre connexion trop petit, il y a de
+   l’espace autour qui permet au cadre de prendre plus de place »). Sur le téléphone, une feuille qui monte du bas sous « Ton parcours
+   est prêt », assombri ; sur un écran plus grand, une carte arrondie partout, posée dans la colonne (plus coupée par le bas de
+   l’écran), aux marges des autres pages : « Retour » à la même place. Le haut garde son violet. */
+@media (min-width:600px) and (min-height:560px){
+  html.lq.rq-web #onboarding.ob-vitrine.ob-compte-feuille .ob-slides{background-color:transparent;box-shadow:none}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-compte-feuille #ob-body{--ob-px:24px;--ob-pb:22px;padding:calc(var(--ob-pt) / var(--obz)) calc(var(--ob-px) / var(--obz)) calc(var(--ob-pb) / var(--obz))!important}
+  html.lq.rq-web #onboarding.ob-vitrine .ob-account.is-feuille>.ob-flow-top{margin:0!important}
+  html.lq.rq-web #onboarding.ob-vitrine .ob-account.is-feuille>.ob-acc-feuille{padding-top:24px;padding-bottom:20px;border-radius:30px;
+    box-shadow:0 5px 0 rgba(27,22,64,.28),0 30px 60px -24px rgba(14,6,50,.5)}
+  html.lq.rq-web #onboarding.ob-vitrine .ob-account.is-feuille .ob-acc-poignee{display:none}
+}
 /* L’onboarding en deux moitiés (dès 1 024 px de large et 560 px de haut ; index.html, OB_COTE_MQ) */
 @media (min-width:1024px) and (min-height:560px){
   html.lq.rq-web{--ob-cote:clamp(360px,40vw,620px)}
@@ -215,21 +270,11 @@ html.lq.rq-web #loader:not(.fatal):not(.rq-lent)>*{opacity:0!important}
   /* Le bouton jaune ne monte ni ne descend d’une page à l’autre : le pied garde la place d’un lien sous le bouton (« Passer »,
      « J’ai déjà un compte »), qu’il y en ait un ou non. */
   html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-foot:not(.is-sans-bouton){min-height:calc(clamp(34px,6.6vh,58px) + 160px);padding-top:12px!important;justify-content:flex-start}
-  /* La colonne de droite garde la même largeur à l’écran d’une page à l’autre (15 h 03 : « Retour au mauvais endroit ») : chaque page
-     se met à l’échelle de la hauteur (obFit), et la colonne, 440 px dans la page, changeait de largeur avec elle ; « Retour » et les
-     bords des cartes se décalaient d’une page à l’autre. 492 px à l’écran (440 px à l’échelle 1,12), 560 px dans la page au plus. */
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-screen{max-width:min(560px,calc(492px / var(--obz,1)))}
-  /* La connexion (13 décembre, 15 h 03, Elisa : « retour au mauvais endroit, le cadre connexion trop petit, il y a de l’espace
-     autour qui permet au cadre de prendre plus de place »). Sur le téléphone, une feuille qui monte du bas sous « Ton parcours est
-     prêt » ; ici, le panneau de gauche le dit déjà : une carte au milieu de la colonne, arrondie partout, à la taille des autres
-     pages (la page n’a plus à rapetisser pour loger le haut assombri), et « Retour » à la même place que sur les autres pages. */
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on.ob-compte-feuille .ob-slides{background-color:transparent;box-shadow:none}
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on.ob-compte-feuille #ob-body{--ob-px:24px;--ob-pb:22px;padding:calc(var(--ob-pt) / var(--obz)) calc(var(--ob-px) / var(--obz)) calc(var(--ob-pb) / var(--obz))!important}
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-flow-top{margin:0 0 86px!important}   /* la place du chat à la porte, posé sur la carte */
+  /* Avec le panneau de gauche, qui dit déjà « Ton parcours est prêt » : la carte de connexion au milieu de la colonne, la place du chat
+     à la porte au-dessus d’elle (voir plus bas, la connexion dans un navigateur). */
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-flow-top{margin:0 0 86px!important}
   html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-acc-fond{display:none}
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-acc-feuille{margin:auto 0!important;padding-top:24px;padding-bottom:20px;border-radius:30px;
-    box-shadow:0 5px 0 rgba(27,22,64,.28),0 30px 60px -24px rgba(14,6,50,.5)}
-  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille .ob-acc-poignee{display:none}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-acc-feuille{margin:auto 0!important}
 }
 html.lq.rq-web #onboarding.ob-vitrine>.ob-cote{position:absolute;left:0;top:0;bottom:0;z-index:3;width:var(--ob-cote);box-sizing:border-box;
   flex-direction:column;gap:clamp(14px,2.4vh,24px);padding:clamp(20px,3.6vh,36px) clamp(28px,3.2vw,52px) clamp(18px,3.2vh,32px);overflow:hidden;
@@ -311,6 +356,13 @@ html.lq.rq-web .ob-cote .obc-etoiles{color:#F5A800;font-size:14px;letter-spacing
   html.lq.rq-web .ob-cote *,html.lq.rq-web .ob-cote .obc-carte{animation:none!important;transition:none!important}
 }
 html[data-motion="reduce"].lq.rq-web .ob-cote *{animation:none!important;transition:none!important}
+/* Le cours en vidéo (15 h 18, sa capture : « le cours passe devant ») : dans le cadre arrondi, le lecteur en avait la hauteur ;
+   l’appli occupant la fenêtre, il flottait par-dessus la page (le bouton « Planning » visible à côté). Il prend toute la fenêtre,
+   comme sur le téléphone, la vidéo et ses commandes au milieu, à leur largeur (760 px au plus). */
+@media (min-width:600px) and (min-height:501px){
+  html.lq.rq-web .lv{top:0;bottom:0;left:0;right:0;width:auto;margin:0;border-radius:0;box-shadow:none;
+    padding-left:max(var(--safe-area-inset-left,0px),calc((100% - 760px) / 2));padding-right:max(var(--safe-area-inset-right,0px),calc((100% - 760px) / 2))}
+}
 /* L’onboarding refermé : son violet s’efface sur l’appli (index.html, obVoileWeb) */
 .rq-voile-ob{position:absolute;inset:0;z-index:179;pointer-events:none;background:linear-gradient(170deg,#6E50F6 0%,#5538E6 48%,#4529CC 100%);animation:rqVoileOb .45s ease .02s forwards}
 @keyframes rqVoileOb{to{opacity:0}}

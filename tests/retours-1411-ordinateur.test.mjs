@@ -55,18 +55,18 @@ test('sur le web, l’écran de chargement part dès que l’appli est prête ; 
   assert.equal(essai(false), 800, 'iPhone, Android, local : au moins 1 000 ms après l’ouverture');
 });
 
-test('dans un navigateur : plus de cadre arrondi, l’appli occupe la fenêtre ; le menu à gauche dès 900 px', () => {
+test('dans un navigateur : plus de cadre arrondi, l’appli occupe la fenêtre ; le menu à gauche (complet dès 1 024 px depuis 15 h 18, retours-1518)', () => {
   const plein = bloc(css, '@media (min-width:600px)', css.indexOf('/* ---------- 10.'));
   assert.match(plein, /html\.lq\.rq-web body\{padding:0\}/);
   assert.match(plein, /html\.lq\.rq-web #app\{height:100dvh;min-height:100dvh;max-width:none;border-radius:0;box-shadow:none\}/);
   assert.match(plein, /html\.lq\.rq-web \.kbar\{bottom:0;width:100%;border-radius:0\}/);
-  const menu = bloc(css, '@media (min-width:900px) and (max-width:1179px)');
+  const menu = bloc(css, '@media (min-width:1024px) and (max-width:1179px)');
   assert.match(menu, /html\.lq\.rq-web\{--rq-side:216px;--tabbar-h:0px/);
   assert.match(menu, /html\.lq\.rq-web #app>\.stage\{margin-left:var\(--rq-side\)\}/);
   assert.match(menu, /html\.lq\.rq-web #app>\.tabbar\.tabbar\{\s*top:0;bottom:0;left:0;right:auto;width:var\(--rq-side\);/);
   assert.match(menu, /html\.lq\.rq-web #app>\.tabbar \.tab\{\s*flex:none!important;flex-direction:row;/);
   assert.match(menu, /html\.lq\.rq-web body\.in-lesson #app>\.stage\{margin-left:0\}/, 'pendant un cours, le menu s’efface');
-  assert.match(bloc(css, '@media (min-width:900px)', css.indexOf('/* La barre de touches SQL : en bas de la fenêtre')),
+  assert.match(bloc(css, '@media (min-width:720px)', css.indexOf('/* La barre de touches SQL : en bas de la fenêtre')),
     /html\.lq\.rq-web body:not\(\.in-lesson\) \.kbar\{left:var\(--rq-side\);right:auto;width:calc\(100% - var\(--rq-side\)\);margin:0;border-radius:0\}/);
   assert.ok(!/(^|[^.\w-])html\.lq #app\{height:100dvh/.test(css.slice(css.indexOf('/* ---------- 10.'))), 'l’app iPhone et Android gardent leur cadre (seulement html.rq-web)');
 });

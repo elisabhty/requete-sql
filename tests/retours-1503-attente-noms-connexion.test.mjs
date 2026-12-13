@@ -65,11 +65,12 @@ test('le panneau de gauche ne touche plus la preuve du bas dans une fenêtre moi
   assert.equal(cartes[0].style.zoom, '0.856');
 });
 
-test('la connexion sur ordinateur : une carte au milieu, plus grande, « Retour » à la même place que sur les autres pages', () => {
-  const m = css.slice(css.indexOf('@media (min-width:1024px) and (min-height:560px){'));
-  assert.match(m, /html\.lq\.rq-web #onboarding\.ob-vitrine\.ob-cote-on \.ob-screen\{max-width:min\(560px,calc\(492px \/ var\(--obz,1\)\)\)\}/, 'la colonne : 492 px à l’écran sur toutes les pages');
-  assert.match(m, /\.ob-cote-on\.ob-compte-feuille \.ob-slides\{background-color:transparent;box-shadow:none\}/, 'plus de haut assombri');
-  assert.match(m, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-fond\{display:none\}/, '« Ton parcours est prêt » : dans le panneau de gauche');
-  assert.match(m, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-feuille\{margin:auto 0!important;padding-top:24px;padding-bottom:20px;border-radius:30px;/);
-  assert.match(m, /\.ob-cote-on\.ob-compte-feuille #ob-body\{--ob-px:24px;--ob-pb:22px;/, 'les mêmes marges que les autres pages');
+test('la connexion sur ordinateur : une carte, plus grande, « Retour » à la même place que sur les autres pages', () => {
+  const m = css.slice(css.indexOf('/* La connexion dans un navigateur'));
+  assert.match(m, /@media \(min-width:600px\) and \(min-height:560px\)\{\n  html\.lq\.rq-web #onboarding\.ob-vitrine\.ob-compte-feuille \.ob-slides\{background-color:transparent;box-shadow:none\}/, 'plus de haut assombri');
+  assert.match(m, /\.ob-compte-feuille #ob-body\{--ob-px:24px;--ob-pb:22px;/, 'les mêmes marges que les autres pages');
+  assert.match(m, /\.ob-account\.is-feuille>\.ob-acc-feuille\{padding-top:24px;padding-bottom:20px;border-radius:30px;/, 'arrondie partout, plus coupée par le bas');
+  const d = css.slice(css.indexOf('@media (min-width:1024px) and (min-height:560px){'));
+  assert.match(d, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-fond\{display:none\}/, 'avec le panneau de gauche, « Ton parcours est prêt » est déjà dit');
+  assert.match(d, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-feuille\{margin:auto 0!important\}/, 'au milieu de la colonne');
 });
