@@ -52,12 +52,12 @@ test('la frise : « Profite de ton essai sans pression », trois étapes, le rap
   const h = frise();
   assert.ok(h.startsWith('<div class="pw-frise" data-offre="an"><div class="pw-fr is-an"><p class="pw-fr-t">Profite de ton essai <em>sans pression</em></p><ol class="pw-fr-l">'));
   assert.ok(h.includes('<li class="is-fait"><i class="pw-fr-p" aria-hidden="true"><svg'), 'aujourd’hui : la pastille menthe, déjà faite');
-  assert.ok(h.includes('<span class="pw-fr-q">Aujourd’hui</span><b>Tout débloqué, 0 €</b></li>'));
+  assert.ok(h.includes('<span class="pw-fr-q">Aujourd’hui</span><b>0 €, tout débloqué</b></li>'));   // 11 h 17 : « 0 € » d’abord
   assert.ok(h.includes(`<span class="pw-fr-q">${court(5)}</span><b>On te prévient avant la fin</b></li>`), 'le rappel : deux jours avant la fin');
   assert.ok(h.includes(`<span class="pw-fr-q">${court(7)}</span><b>44,99 € par an, sauf annulation</b></li>`), 'le premier prélèvement : sa date, son montant');
   /* L’hebdomadaire, posée dessous, invisible pour VoiceOver tant que l’annuelle est choisie */
   assert.ok(h.includes('<div class="pw-fr is-semaine" aria-hidden="true"><p class="pw-fr-t">Sans engagement, <em>sans pression</em></p>'));
-  assert.ok(h.includes('<b>Tout débloqué, 5,99 €</b>') && h.includes('<span class="pw-fr-q">Chaque semaine</span><b>Renouvellement automatique</b>') && h.includes('<span class="pw-fr-q">Quand tu veux</span><b>Tu arrêtes, sans frais</b>'));
+  assert.ok(h.includes('<b>5,99 €, tout débloqué</b>') && h.includes('<span class="pw-fr-q">Chaque semaine</span><b>Renouvellement automatique</b>') && h.includes('<span class="pw-fr-q">Quand tu veux</span><b>Tu arrêtes, sans frais</b>'));
   const s = frise({offre: 'semaine'});
   assert.ok(s.includes('data-offre="semaine"') && s.includes('<div class="pw-fr is-an" aria-hidden="true">') && s.includes('<div class="pw-fr is-semaine"><p'));
 });
@@ -142,7 +142,7 @@ test('la frise à l’écran : la carte translucide, l’autre offre invisible m
     'html #onboarding.ob-vitrine.ob-fit-5 .ob-paywall:has(.pw-frise) .pw-ico{width:20px;height:20px}',
     'html:not([data-motion="reduce"]) #onboarding.ob-vitrine.ob-enter .pw-frise{animation:pwMonte .45s var(--v-pop) .68s both}'])
     assert.ok(css.includes(r), r);
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=86">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=86',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=87">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=87',"));
 });
 
 test('en anglais : la frise et le rappel', () => {

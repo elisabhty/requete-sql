@@ -7838,7 +7838,7 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     /* 13 décembre : l’essai d’une semaine, la frise « Profite de ton essai sans pression » et le rappel de fin d’essai */
     "Profite de ton essai <1>sans pression</1>": "Enjoy your trial <1>stress-free</1>",
     "Sans engagement, <1>sans pression</1>": "No commitment, <1>no pressure</1>",
-    "Tout débloqué, {prix}": "Everything unlocked, {prix}",
+    "{prix}, tout débloqué": "{prix}, everything unlocked",
     "On te prévient avant la fin": "We’ll remind you before it ends",
     "Pendant l’essai": "During the trial",
     "Annule quand tu veux, sans frais": "Cancel anytime, free of charge",
@@ -7851,6 +7851,12 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "⏰ Ton essai se termine demain": "⏰ Your trial ends tomorrow",
     "Le {date}, ton abonnement annuel démarre ({prix}), sauf si tu l’annules avant.": "On {date}, your yearly subscription starts ({prix}), unless you cancel before then.",
     "Le {date}, ton abonnement hebdomadaire démarre ({prix}), sauf si tu l’annules avant.": "On {date}, your weekly subscription starts ({prix}), unless you cancel before then.",
-    "Le {date}, ton abonnement démarre, sauf si tu l’annules avant.": "On {date}, your subscription starts, unless you cancel before then."
+    "Le {date}, ton abonnement démarre, sauf si tu l’annules avant.": "On {date}, your subscription starts, unless you cancel before then.",
+    /* 13 décembre, 11 h 17 : le bouton du paywall et sa ligne du dessous */
+    "Commencer mon essai gratuit": "Start my free trial",
+    "Commencer pour {prix}": "Start for {prix}",
+    "{zero} aujourd’hui · Résiliable à tout moment": "{zero} today · Cancel anytime",
+    "Accès immédiat · Résiliable à tout moment": "Instant access · Cancel anytime",
+    "Résiliable": "Cancel anytime"
   }
 });

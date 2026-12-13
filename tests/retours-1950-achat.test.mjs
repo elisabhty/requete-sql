@@ -84,7 +84,7 @@ test('le paywall affiche les prix de la boutique quand ils sont là, et charge a
   assert.match(html, /<b>\$\{obPrixTexte\(k\)\}<\/b> \$\{obPh\(sur\(OB_OFFRES\[k\]\.par\)\)\}/);
   assert.match(html, /\$\{obPh\('Soit'\)\} <\/span><b>\$\{parSemaineTexte\}<\/b> \$\{obPh\('par semaine'\)\}/);
   /* 15 novembre : ces phrases passent par leur gabarit (obPh), traduit dans la langue de l’appli */
-  assert.ok(html.includes("obPh('S’abonner pour {prix}',{prix})") && html.includes("obPh('{essai}, puis {prix} {par} à partir du {date}.'") && html.includes("obPh('{prix} aujourd’hui, puis {quand}.'"), 'le bouton et le pied suivent aussi');
+  assert.ok(html.includes("obPh('Commencer pour {prix}',{prix})") &&   /* 13 décembre : « Commencer » */ html.includes("obPh('{essai}, puis {prix} {par} à partir du {date}.'") && html.includes("obPh('{prix} aujourd’hui, puis {quand}.'"), 'le bouton et le pied suivent aussi');
   assert.match(readFileSync(new URL('../sw.js', import.meta.url), 'utf8'), /'\.\/achat\.js\?v=15',/);
 });
 
@@ -132,7 +132,8 @@ test('le paywall : l’essai, sa durée et la date du premier prélèvement vien
   const dans = jours => { const d = new Date(); d.setDate(d.getDate() + jours); return d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}).replace(/^1 /, '1er '); };
   assert.equal(ctx.obDateApresEssai({n: 1, unite: 'semaine'}), dans(7)); assert.equal(ctx.obDateApresEssai(3), dans(3));
   /* Le bouton, la pastille et le pied */
-  assert.ok(html.includes("const libelle=essai?`Essayer gratuitement ${obEssaiTexte(essai)}`:obPh('S’abonner pour {prix}',{prix});"));
+  /* 13 décembre, 11 h 17 : « Commencer mon essai gratuit » ; la durée de l’essai reste dite par la boutique, sur la carte et sous le bouton */
+  assert.ok(html.includes("const libelle=essai?obPh('Commencer mon essai gratuit'):obPh('Commencer pour {prix}',{prix});"));
   assert.ok(html.includes('<i class="pw-essai">${obEssaiTexte(essaiAn)} d’essai</i>'));
   assert.ok(html.includes(':`<b class="pw-sans"${obNt()}>${prix} ${obPh(o.par)}.</b> Renouvellement automatique, sauf annulation 24&nbsp;h avant (réglages Apple). `);'), 'sans réponse : le prix et le renouvellement');
   assert.ok(!/jours d’essai/.test(html.replace(/\/\*[\s\S]*?\*\//g, '')), 'plus aucun « jours d’essai » écrit en dur');

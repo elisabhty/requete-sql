@@ -62,18 +62,18 @@ test('le pied : le bouton dit ce qu’il fait, trois réassurances, la date et l
   const { ctx, pied } = monter();
   ctx.obPaywallPied();
   let [libelle, , , , note] = pied.at(-1);
-  assert.equal(nb(libelle), 'Essayer gratuitement 7 jours');   // 13 décembre (Elisa : « je veux une semaine d’essai plutot que 3 jour ») : l’essai d’une semaine, écrit « 7 jours »
+  assert.equal(nb(libelle), 'Commencer mon essai gratuit');   // 13 décembre, 11 h 17 (Elisa : « clique sur commencer […] essai / 0 euros aujourd’hui / résiliable à tout moment ») : « Commencer mon essai gratuit » (retours-1117-paywall-commencer) ;   // 13 décembre (Elisa : « je veux une semaine d’essai plutot que 3 jour ») : l’essai d’une semaine, écrit « 7 jours »
   const n = nb(note.html);
   assert.ok(n.includes(`<b class="pw-sans">7 jours d’essai, puis 44,99 € par an à partir du ${dateEssai(7)}.</b> Renouvellement automatique, sauf annulation 24 h avant (réglages Apple).`));
-  assert.ok(n.includes('Paiement Apple') && n.includes('Annulable') && n.includes('Données protégées') && n.includes('Conditions') && n.includes('Confidentialité'));
+  assert.ok(n.includes('Paiement Apple') && n.includes('Résiliable') && n.includes('Données protégées') && n.includes('Conditions') && n.includes('Confidentialité'));
   assert.equal((nb(ctx.obPaywallHTML()).match(/pw-essai/g) || []).length, 1, 'la pastille sur l’annuelle seulement');
   ctx.obPaywallChoisir('semaine');
   [libelle, , , , note] = pied.at(-1);
-  assert.equal(nb(libelle), 'S’abonner pour 5,99 €', 'le prix avant de valider');
+  assert.equal(nb(libelle), 'Commencer pour 5,99 €', 'le prix avant de valider (13 décembre : « Commencer »)');
   assert.ok(nb(note.html).includes('<b class="pw-sans">5,99 € aujourd’hui, puis chaque semaine.</b> Renouvellement automatique'));
   const deja = monter({ achat: { acheter: async () => true, essaiDispo: () => false } });
   deja.ctx.obPaywallPied();
-  assert.equal(nb(deja.pied.at(-1)[0]), 'S’abonner pour 44,99 €', 'essai déjà utilisé : plus proposé');
+  assert.equal(nb(deja.pied.at(-1)[0]), 'Commencer pour 44,99 €', 'essai déjà utilisé : plus proposé');
   const hd = nb(deja.ctx.obPaywallHTML());
   assert.ok(!hd.includes('pw-essai') && hd.includes('Un paiement<br><b>par an</b>') && hd.includes('Résiliable à<br>tout moment') && !hd.includes('Sans essai'));
   assert.ok(nb(deja.pied.at(-1)[4].html).includes('<b class="pw-sans">44,99 € aujourd’hui, puis chaque année.</b>'));

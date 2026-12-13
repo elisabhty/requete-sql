@@ -71,7 +71,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=91478bfc" data-defis></script>
+<script src="langues.js?v=2f4b0346" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6876,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=86">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=87">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -47952,11 +47952,11 @@ function obPaywallFriseHTML(o,essaiAn){
   const etape=(ico,quand,quoi,cls)=>`<li${cls?` class="${cls}"`:''}><i class="pw-fr-p" aria-hidden="true">${ico}</i><span class="pw-fr-q"${obNt()}>${quand}</span><b${obNt()}>${quoi}</b></li>`;
   const bloc=(k,titre,etapes)=>`<div class="pw-fr is-${k}"${o===k?'':' aria-hidden="true"'}><p class="pw-fr-t">${titre}</p><ol class="pw-fr-l">${etapes.join('')}</ol></div>`;
   const an=bloc('an','Profite de ton essai <em>sans pression</em>',[
-    etape(I.cle,obPh('Aujourd’hui'),obPh('Tout débloqué, {prix}',{prix:zero}),'is-fait'),
+    etape(I.cle,obPh('Aujourd’hui'),obPh('{prix}, tout débloqué',{prix:zero}),'is-fait'),   // 11 h 17 : « 0 € » d’abord
     rappel?etape(I.cloche,jour(j-2),obPh('On te prévient avant la fin')):etape(I.libre,obPh('Pendant l’essai'),obPh('Annule quand tu veux, sans frais')),
     etape(I.carte,jour(j),obPh('{prix} {par}, sauf annulation',{prix:obPrixTexte('an'),par:obPh('par an')}))]);
   const se=bloc('semaine','Sans engagement, <em>sans pression</em>',[
-    etape(I.cle,obPh('Aujourd’hui'),obPh('Tout débloqué, {prix}',{prix:obPrixTexte('semaine')}),'is-fait'),
+    etape(I.cle,obPh('Aujourd’hui'),obPh('{prix}, tout débloqué',{prix:obPrixTexte('semaine')}),'is-fait'),
     etape(I.renouv,obPh('Chaque semaine'),obPh('Renouvellement automatique')),
     etape(I.libre,obPh('Quand tu veux'),obPh('Tu arrêtes, sans frais'))]);
   return `<div class="pw-frise" data-offre="${o}">${an}${se}</div>`;
@@ -47978,11 +47978,11 @@ function obPaywallHTML(){
      (« Soit 0,76 $US par semaine »), elles se touchaient : elles se resserrent un peu (is-long) pour tenir côte à côte, et si la
      place manque encore, la seconde passe dessous, à droite, sous le prix. */
   const reperes=[economie?['pieces',`${obPh('Économise')}<br><b>${economie}</b>`,1]:null,['infini','Accès<br><b>illimité</b>'],
-    essaiAn?['agenda',`<b>${zero}</b><br>${obPh('aujourd’hui')}`,1]:['agenda','Un paiement<br><b>par an</b>']].filter(Boolean);
+    essaiAn?['agenda',`<b>${zero}</b><br>${obPh('aujourd’hui')}`,1,'is-zero']:['agenda','Un paiement<br><b>par an</b>']].filter(Boolean);   // 13 décembre : « 0 € aujourd’hui » en vert (is-zero)
   const carteAn=carte('an',`<span class="pw-reco">${PW_ICO.couronne}Meilleur choix</span><span class="pw-badge">${obMoins(eco)}</span>
       <span class="pw-o-radio" aria-hidden="true"></span><span class="pw-o-t">${an.titre}</span>${prixHtml('an')}
       <span class="pw-o-l${essaiAn&&parSemaineTexte.replace(/&nbsp;/g,' ').length>7?' is-long':''}">${essaiAn?`<span class="pw-o-e"><i class="pw-essai">${obEssaiTexte(essaiAn)} d’essai</i></span>`:''}<span class="pw-o-s"${obNt()}><span class="pw-soit">${obPh('Soit')} </span><b>${parSemaineTexte}</b> ${obPh('par semaine')}</span></span>
-      <span class="pw-o-plus">${reperes.map(([i,t,m])=>`<span>${PW_ICO[i]}<span${m?obNt():''}>${t}</span></span>`).join('')}</span>`,
+      <span class="pw-o-plus">${reperes.map(([i,t,m,c])=>`<span${c?` class="${c}"`:''}>${PW_ICO[i]}<span${m?obNt():''}>${t}</span></span>`).join('')}</span>`,
     obPh('{titre}, {prix} {par}{essai}, soit {semaine} par semaine',{titre:obPh(an.titre),prix:obPrixTexte('an'),par:obPh(an.par),essai:essaiAn?`, ${obPh(`${obEssaiTexte(essaiAn)} d’essai`)}`:'',semaine:parSemaineTexte}));
   /* 11 novembre, 19 h 20 (Elisa : « remplacer “– Sans essai” par un avantage plus valorisant » ; « Accès immédiat » au lieu d’« Accès
      complet », « Résiliable à tout moment » au lieu de « Sans essai ») : trois avantages, plus de tiret « ce qu’elle n’a pas ». */
@@ -48026,8 +48026,15 @@ function obPaywallPied(){
   const k=draft.offre==='semaine'?'semaine':'an',o=OB_OFFRES[k],essai=obEssai(k),prix=obPrixTexte(k);
   /* Le bouton dit ce qu’il fait : l’essai, ou le prix exact. Dessous : trois réassurances, puis, avec l’essai, la date et le montant
      du premier prélèvement (règle d’Apple : ce qui se passe à la fin de l’essai est dit en clair). */
-  const libelle=essai?`Essayer gratuitement ${obEssaiTexte(essai)}`:obPh('S’abonner pour {prix}',{prix});
-  const confiance=`<span class="pw-confiance"${obNt()}><span>${PW_ICO.cadenas}${obPh(natifTexte('Paiement Apple'))}</span><span>${PW_ICO.renouv}${obPh('Annulable')}</span><span>${PW_ICO.bouclier}${obPh('Données protégées')}</span></span>`;
+  /* 13 décembre, 11 h 17 (Elisa, avec une maquette de paywall : « faire un mixe […] pour donner envie le plus possible que la personne clique sur commencer -> vérifier les études, met surtout l’accent sur les mots : essai / 0 euros aujourd’hui / résiliable à tout moment etc ») : le
+     bouton commence par « Commencer », à la première personne (« mon essai » : ContentVerve, 30 à 90 % de clics en plus avec « my »
+     au lieu de « your »), et dit l’essai gratuit (56 % des boutons des paywalls le disent d’abord, Adapty 2026). Dessous, dans le
+     bouton : « 0 € aujourd’hui · Résiliable à tout moment », les deux peurs levées au moment de toucher (être débité tout de suite,
+     être coincé). La durée et le montant restent dits juste dessous et sur la carte (règle 3.1.2 d’Apple : le montant facturé reste
+     le prix le plus visible). */
+  const libelle=essai?obPh('Commencer mon essai gratuit'):obPh('Commencer pour {prix}',{prix});
+  const sous=essai?obPh('{zero} aujourd’hui · Résiliable à tout moment',{zero:obOffreInfo().zero}):obPh('Accès immédiat · Résiliable à tout moment');
+  const confiance=`<span class="pw-confiance"${obNt()}><span>${PW_ICO.cadenas}${obPh(natifTexte('Paiement Apple'))}</span><span>${PW_ICO.renouv}${obPh('Résiliable')}</span><span>${PW_ICO.bouclier}${obPh('Données protégées')}</span></span>`;
   /* 13 novembre, 2 h 41 : tant que la boutique n’a pas donné ses prix, ni prix ni achat ; sans réponse, « Réessayer ». */
   const etatPrix=obPrixEtat();
   /* 13 décembre : le web sans paiement branché, l’appli du téléphone (obPaywallTelephoneHTML) */
@@ -48062,6 +48069,8 @@ function obPaywallPied(){
      « Entrer dans l’appli (version de test) ». L’iPhone et l’appli de Google Play ne changent pas. */
   const testAndroid=!obAchatPret()&&obEssaiAndroid();
   obSetFooter(testAndroid?'Entrer dans l’appli (version de test)':libelle,testAndroid?obPaywallPasser:obPaywallAcheter,'','',{html:legal},obPwBusy);
+  const cta=!testAndroid&&typeof document!=='undefined'&&document.getElementById('ob-next');
+  if(cta&&typeof cta.insertAdjacentHTML==='function'){cta.classList.add('has-sous');cta.insertAdjacentHTML('beforeend',`<span class="ob-cta-sous"${obNt()}>${sous}</span>`);}
   if(typeof appAndroid==='function'&&appAndroid()&&typeof requestAnimationFrame==='function')requestAnimationFrame(pwConfianceLignes);
 }
 /* 25 novembre (Android) : les garanties du paywall passées à la ligne ne commencent pas par un trait (onboarding-vitrine.css). */
@@ -48253,7 +48262,7 @@ function obSortieHTML(){
 function obSortiePied(){
   const x=obSortieInfo();if(!x)return;
   /* Ce qui est facturé, en clair et en premier (règle 3.1.2 d’Apple) : le montant d’aujourd’hui, puis celui de chaque année. */
-  const confiance=`<span class="pw-confiance"${obNt()}><span>${PW_ICO.cadenas}${obPh(natifTexte('Paiement Apple'))}</span><span>${PW_ICO.renouv}${obPh('Annulable')}</span><span>${PW_ICO.bouclier}${obPh('Données protégées')}</span></span>`;
+  const confiance=`<span class="pw-confiance"${obNt()}><span>${PW_ICO.cadenas}${obPh(natifTexte('Paiement Apple'))}</span><span>${PW_ICO.renouv}${obPh('Résiliable')}</span><span>${PW_ICO.bouclier}${obPh('Données protégées')}</span></span>`;
   const legal=confiance+natifTexte(`<b class="pw-sans"${obNt()}>${obPh('{intro} aujourd’hui pour la première année, puis {plein} par an.',{intro:x.intro,plein:x.plein})}</b> Pas d’essai gratuit sur cette offre. Renouvellement automatique, sauf annulation 24&nbsp;h avant (réglages Apple). `)
     +`<a class="ob-legal-link" href="${escAttr(legalUrl('terms'))}" target="_blank" rel="noopener"${obNt()}>${obLangue()?obPh('Conditions d’utilisation'):'Conditions'}</a> · <a class="ob-legal-link" href="${escAttr(legalUrl('privacy'))}" target="_blank" rel="noopener">Confidentialité</a>`;
   obSetFooter(`J’en profite à −${x.pct}\u00a0%`,obSortieAcheter,obPwBusy?'':'Non merci',obSortieRefuser,{html:legal},obPwBusy);
@@ -52399,6 +52408,7 @@ if(typeof document!=='undefined')document.addEventListener('visibilitychange',()
    que le bouton attend). */
 const OB_CTA_FLECHE='<span class="ob-cta-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></span>';
 function obCtaLibelle(btn,texte){
+  if(btn.classList)btn.classList.remove('has-sous');   // 13 décembre : la ligne sous le libellé du paywall (obPaywallPied) part avec lui
   btn.textContent=texte||'';
   if(texte&&typeof btn.insertAdjacentHTML==='function')btn.insertAdjacentHTML('beforeend',OB_CTA_FLECHE);
 }

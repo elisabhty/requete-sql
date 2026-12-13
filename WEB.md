@@ -47,8 +47,9 @@ Elisa : « je veux une semaine d’essai plutôt que 3 jours et bien expliqué [
 - **Google Play** : l’offre `essai-3-jours` de l’abonnement `fr.requete.app.annuel` (forfait `annuel`) a maintenant une phase gratuite de
   7 jours (son identifiant ne peut plus changer). ✅
 - **RevenueCat Web Billing** : `fr.requete.web.annuel`, 1 semaine. ✅
-- **App Store Connect** (à faire, connexion Apple d’Elisa) : Abonnements › Requête Premium › Annuel › Prix de l’abonnement › Offres de lancement :
-  arrêter l’offre de 3 jours, puis en créer une « Essai gratuit », durée **1 semaine**, tous les pays.
+- **App Store Connect** : Abonnements › Requête Premium › Annuel › Prix de l’abonnement › Offres d’introduction : l’offre de 3 jours
+  supprimée, « Gratuit la première semaine » (durée **1 semaine**) dans les 175 pays, du 13 décembre, sans date de fin. ✅ (13 décembre,
+  11 h 17, Elisa connectée)
 - Le paywall dit la durée que donne la boutique (« 7 jours », une semaine s’écrit en jours) et, sous les offres, la frise « Profite de ton
   essai sans pression » : aujourd’hui (tout débloqué, 0 €), le rappel deux jours avant la fin, le jour du premier prélèvement.
 - Le rappel est une notification de l’app du téléphone (`essaiRappelAuto`, id 600), posée si les notifications sont autorisées. Sinon, et
@@ -66,3 +67,17 @@ Les tests : `tests/retours-0940-appli-web.test.mjs`. Essayer en local : `http://
   seulement sur le web, jamais embarqué dans l’app : `scripts/build-www.mjs`).
 - Le paywall, la garde de l’abonnement, Mon compte (« Gérer mon abonnement » ouvre la page de gestion de RevenueCat) ne changent pas
   ailleurs : `appWeb()`, `webTexte()`, `obPaywallTelephoneHTML()`, `obCompteWeb()` dans `index.html`.
+
+## Le paywall qui donne envie de commencer (13 décembre, 11 h 17)
+
+Elisa, avec une maquette de paywall : « faire un mixe […] pour donner envie le plus possible que la personne clique sur commencer ->
+vérifier les études, met surtout l’accent sur les mots : essai / 0 euros aujourd’hui / résiliable à tout moment ».
+
+- Pris de la maquette : le bouton « Commencer mon essai gratuit » avec, dans le bouton, « 0 € aujourd’hui · Résiliable à tout
+  moment » ; « 0 € » d’abord dans la frise ; « 0 € aujourd’hui » en vert sur la carte annuelle ; « Résiliable » dans les réassurances.
+  Le reflet qui passe sur le bouton existait déjà.
+- Laissé de côté : la note 4,9/5, « +12 400 apprenants » et l’avis de « Sarah M. » (inventés), le « certificat SQL vérifié »
+  (l’appli n’en délivre pas, voir les Conditions), le prix barré de 311,48 € (jamais pratiqué), 0,86 € par semaine écrit plus gros
+  que 44,99 € par an (Apple refuse : le montant facturé doit rester le prix le plus visible), « annulable en 1 clic » (faux sur
+  iPhone), les noms de marques.
+
