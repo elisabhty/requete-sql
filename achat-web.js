@@ -159,6 +159,7 @@
      - la description du produit, affichée sous son nom ;
      - les textes, au tutoiement de l'appli, qui mettent en avant l'essai, le 0 € et la résiliation
        (« 1 semaine essai gratuit » devient « 1 semaine d'essai gratuit », « Total dû » devient « À payer aujourd'hui ») ;
+       le renouvellement automatique est dit une fois, dans la ligne qui suit toujours (subscription_info) ;
      - plus d'écran « Paiement effectué » (faux pour un essai à 0 €) : l'appli prend le relais tout de suite. */
   var APPARENCE = {color_page_bg: '#EEEAFF', color_product_info_bg: '#EEEAFF', color_form_bg: '#FFFFFF',
     color_buttons_primary: '#FFC83D', color_buttons_primary_text: '#1B1640', color_accent: '#6A4DF4',
@@ -181,7 +182,7 @@
       'payment_entry_page.payment_step_title': 'Paiement sécurisé',
       'payment_entry_page.express_checkout_divider': 'OU PAR CARTE',
       'payment_entry_page.button_start_trial': 'Commencer mon essai gratuit',
-      'payment_entry_page.trial_subscription_terms_info': 'Gratuit jusqu’au {{renewalDate}}, puis {{price}} {{perFrequency}}, renouvelé automatiquement. Résilie avant cette date et tu ne paies rien.',
+      'payment_entry_page.trial_subscription_terms_info': 'Gratuit jusqu’au {{renewalDate}}, puis {{price}} {{perFrequency}}. Résilie avant cette date et tu ne paies rien.',
       'payment_entry_page.subscription_info': 'L’abonnement se renouvelle automatiquement. Résiliable à tout moment.',
       'payment_entry_page.subscription_terms_info': 'En t’abonnant, tu autorises {{appName}} à te facturer selon ses conditions, jusqu’à ce que tu résilies.',
       'payment_entry_page.subscription_terms_info_without_app_name': 'En t’abonnant, tu acceptes d’être facturé·e selon les conditions applicables, jusqu’à ce que tu résilies.',
@@ -200,7 +201,7 @@
       'payment_entry_page.payment_step_title': 'Secure payment',
       'payment_entry_page.express_checkout_divider': 'OR BY CARD',
       'payment_entry_page.button_start_trial': 'Start my free trial',
-      'payment_entry_page.trial_subscription_terms_info': 'Free until {{renewalDate}}, then {{price}} {{perFrequency}}, renewing automatically. Cancel before then and you pay nothing.',
+      'payment_entry_page.trial_subscription_terms_info': 'Free until {{renewalDate}}, then {{price}} {{perFrequency}}. Cancel before then and you pay nothing.',
       'loading_page.processing_payment': 'Confirming'
     }
   };

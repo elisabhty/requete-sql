@@ -156,9 +156,9 @@ test('en anglais : la frise et le rappel', () => {
 test('le paiement par carte branché : la clé de RevenueCat Web Billing, la connexion Google du web', () => {
   assert.ok(lire('achat-web.js').includes("  var RC_CLE_WEB = 'rcb_FRDImVlTIYYEKBYBpaWGkjREJMaq';"));
   assert.ok(lire('connexion.js').includes('  var WEB_GOOGLE = true;'));   // 11 h 40 : Apple aussi, depuis (retours-1140-apple-web)
-  assert.ok(app.includes('<script src="connexion.js?v=8"></script>') && app.includes('<script src="achat-web.js?v=3"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=8"></script>') && app.includes('<script src="achat-web.js?v=4"></script>'));
   const sw = lire('sw.js');
-  assert.ok(sw.includes("'./connexion.js?v=8',") && sw.includes("'./achat-web.js?v=3',"));
+  assert.ok(sw.includes("'./connexion.js?v=8',") && sw.includes("'./achat-web.js?v=4',"));
   const web = lire('WEB.md');
   assert.ok(web.includes('## L’essai d’une semaine (13 décembre)') && web.includes('durée **1 semaine**'), 'l’App Store : la marche à suivre pour Elisa');
 });

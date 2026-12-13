@@ -5,8 +5,8 @@
      dans le tableau de bord RevenueCat (Requête Web › Apparence, thème « Custom ») avec l'icône de l'appli ;
    - la description du produit, affichée sous son nom ;
    - les textes, au tutoiement de l'appli : « 1 semaine d'essai gratuit » (et plus « 1 semaine essai gratuit »), « À payer
-     aujourd'hui · 0 EUR », « Commencer mon essai gratuit », « Gratuit jusqu'au …, puis 44,99 EUR par an, renouvelé
-     automatiquement. Résilie avant cette date et tu ne paies rien. » ;
+     aujourd'hui · 0 EUR », « Commencer mon essai gratuit », « Gratuit jusqu'au …, puis 44,99 EUR par an. Résilie avant cette
+     date et tu ne paies rien. », suivi de « L'abonnement se renouvelle automatiquement. Résiliable à tout moment. » ;
    - plus d'écran « Paiement effectué » après un essai à 0 € : l'appli prend le relais tout de suite (skipSuccessPage).
    Les textes remplacés doivent exister chez RevenueCat et garder les mêmes {{variables}}, sinon la fenêtre afficherait des trous. */
 import test from 'node:test';
@@ -86,8 +86,11 @@ test('les textes : ceux de RevenueCat, mêmes variables, au tutoiement, l’essa
   assert.equal(fr['payment_entry_page.button_start_trial'], 'Commencer mon essai gratuit', 'comme le bouton du paywall');
   assert.equal(fr['payment_entry_page.trial_subscription_terms_info']
     .replace('{{renewalDate}}', '20 déc. 2026').replace('{{price}}', '44,99 EUR').replace('{{perFrequency}}', 'par an'),
-    'Gratuit jusqu’au 20 déc. 2026, puis 44,99 EUR par an, renouvelé automatiquement. Résilie avant cette date et tu ne paies rien.',
-    'le renouvellement automatique et la date dits clairement');
+    'Gratuit jusqu’au 20 déc. 2026, puis 44,99 EUR par an. Résilie avant cette date et tu ne paies rien.', 'la date dite clairement');
+  /* 12 h 45, vu sur le site : la ligne suivante (subscription_info) s’affiche aussi pendant l’essai ; le renouvellement automatique
+     y est dit une fois, pas deux */
+  assert.equal(fr['payment_entry_page.subscription_info'], 'L’abonnement se renouvelle automatiquement. Résiliable à tout moment.');
+  assert.ok(!/automatique/.test(fr['payment_entry_page.trial_subscription_terms_info']), 'pas de doublon');
   assert.equal(fr['product_info.cancel_anytime'], 'Résiliable à tout moment');
   assert.equal(fr['payment_entry_page.express_checkout_divider'], 'OU PAR CARTE', 'pas « payer » quand on ne paie rien');
   assert.equal(fr['loading_page.processing_payment'], 'Validation en cours');
@@ -102,7 +105,7 @@ test('les textes : ceux de RevenueCat, mêmes variables, au tutoiement, l’essa
 });
 
 test('la nouvelle version du fichier part sur le site', () => {
-  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=3"></script>'));
-  assert.ok(lire('sw.js').includes("'./achat-web.js?v=3',"));
+  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=4"></script>'));
+  assert.ok(lire('sw.js').includes("'./achat-web.js?v=4',"));
   assert.ok(lire('achat-web.js').includes("13 décembre, Elisa (capture de la fenêtre de paiement) : « on peut améliorer l'ui ux de cette page ? »"));
 });
