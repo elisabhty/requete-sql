@@ -26,6 +26,6 @@ test('la connexion : « Continuer sans compte » avant « Déjà inscrit·e », 
 test('le paywall : plus d’espace entre les blocs, un prénom long passe à la ligne', () => {
   assert.match(bloc, /@media \(min-width:600px\)\{/);
   for (const r of ['.pw-plus{margin-top:22px}', '.pw-offres{gap:16px;margin-top:26px}', '.pw-frise{margin-top:18px}', '.pw-preuve{margin-top:18px}'])
-    assert.ok(bloc.includes(`html.lq.rq-web #onboarding.ob-vitrine .ob-paywall:not(.is-sortie) ${r}`), r);
+    assert.ok(bloc.includes(`html.lq.rq-web #onboarding.ob-vitrine:not(.ob-fit-1) .ob-paywall:not(.is-sortie) ${r}`), r);   // 15 h 56 : seulement quand la page a la place
   assert.ok(bloc.includes('html.lq.rq-web #onboarding.ob-vitrine .ob-paywall .ob-title{overflow-wrap:anywhere}'));
 });

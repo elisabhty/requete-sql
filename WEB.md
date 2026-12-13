@@ -190,3 +190,10 @@ milieu de ce qui reste visible au-dessus du lecteur, et recommence à chaque tai
 - Rappel : sur le web, s’abonner demande un compte (Apple ou Google) ; « Continuer sans compte » mène au paywall, et « Commencer »
   ouvre la connexion. Un achat sans compte (identifiant anonyme de RevenueCat) est possible, mais l’abonnement ne tiendrait qu’à ce
   navigateur.
+
+## 13 décembre, 15 h 56 : le paywall dans une fenêtre basse
+
+Dans une fenêtre d’environ 1 210 × 565, le paywall ne tenait plus, même à sa plus petite échelle : la frise de l’essai et la preuve
+passaient sous le bouton jaune. Le panneau de gauche ne s’affiche plus qu’à partir de 620 px de haut (en dessous, la page seule, et
+le paywall sur deux colonnes dès 900 px de large) ; l’espace ajouté à 15 h 37 ne s’applique que si la page a la place ; à côté du
+panneau, la preuve n’est plus répétée sous les offres ; le bouton jaune à hauteur fixe seulement dès 720 px de haut.

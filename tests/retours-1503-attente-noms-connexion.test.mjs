@@ -70,7 +70,7 @@ test('la connexion sur ordinateur : une carte, plus grande, « Retour » à la m
   assert.match(m, /@media \(min-width:600px\) and \(min-height:560px\)\{\n  html\.lq\.rq-web #onboarding\.ob-vitrine\.ob-compte-feuille \.ob-slides\{background-color:transparent;box-shadow:none\}/, 'plus de haut assombri');
   assert.match(m, /\.ob-compte-feuille #ob-body\{--ob-px:24px;--ob-pb:22px;/, 'les mêmes marges que les autres pages');
   assert.match(m, /\.ob-account\.is-feuille>\.ob-acc-feuille\{padding-top:24px;padding-bottom:20px;border-radius:30px;/, 'arrondie partout, plus coupée par le bas');
-  const d = css.slice(css.indexOf('@media (min-width:1024px) and (min-height:560px){'));
+  const d = css.slice(css.indexOf('@media (min-width:1024px) and (min-height:620px){'));
   assert.match(d, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-fond\{display:none\}/, 'avec le panneau de gauche, « Ton parcours est prêt » est déjà dit');
   assert.match(d, /\.ob-cote-on \.ob-account\.is-feuille>\.ob-acc-feuille\{margin:auto 0!important\}/, 'au milieu de la colonne');
 });

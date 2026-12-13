@@ -73,12 +73,13 @@ test('dans un navigateur : plus de cadre arrondi, l’appli occupe la fenêtre ;
 
 test('l’onboarding en deux moitiés dès 1 024 px : le panneau à gauche, la même taille dans le CSS et dans le code', () => {
   assert.ok(app.includes(`<aside class="ob-cote" id="ob-cote" aria-hidden="true"></aside>\n    <div class="ob-progress" id="ob-progress"></div>`), 'le panneau, décoratif');
-  assert.ok(app.includes("const OB_COTE_MQ='(min-width:1024px) and (min-height:560px)';"));
-  const deux = bloc(css, '@media (min-width:1024px) and (min-height:560px)');
+  assert.ok(app.includes("const OB_COTE_MQ='(min-width:1024px) and (min-height:620px)';"));
+  const deux = bloc(css, '@media (min-width:1024px) and (min-height:620px)');
   assert.match(deux, /html\.lq\.rq-web\{--ob-cote:clamp\(360px,40vw,620px\)\}/);
   assert.match(deux, /html\.lq\.rq-web #onboarding\.ob-vitrine\.ob-cote-on\{padding-left:var\(--ob-cote\)\}/);
   assert.match(deux, /html\.lq\.rq-web #onboarding\.ob-vitrine\.ob-cote-on>\.ob-cote\{display:flex\}/);
-  assert.match(deux, /\.ob-foot:not\(\.is-sans-bouton\)\{min-height:calc\(clamp\(34px,6\.6vh,58px\) \+ 160px\);padding-top:12px!important;justify-content:flex-start\}/,
+  /* 15 h 56 : dans une fenêtre d’au moins 720 px de haut (plus basse, la page a besoin de la place) */
+  assert.match(bloc(css, '@media (min-width:1024px) and (min-height:720px)'), /\.ob-foot:not\(\.is-sans-bouton\)\{min-height:calc\(clamp\(34px,6\.6vh,58px\) \+ 160px\);padding-top:12px!important;justify-content:flex-start\}/,
     'le bouton jaune reste à la même hauteur, avec ou sans « Passer » dessous');
   assert.match(css, /#onboarding>\.ob-cote\{display:none\}/, 'caché partout ailleurs');
   assert.ok(app.includes("  obCote(slide);   // le panneau de gauche"), 'peint avec chaque page, avant sa mesure');
