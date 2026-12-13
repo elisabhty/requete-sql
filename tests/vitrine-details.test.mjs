@@ -27,7 +27,8 @@ test('plus de « Se connecter » dans la barre : la langue et « Commencer », q
     const h = lire(page);
     assert.ok(!h.includes('class="btn btn-s login"') && !h.includes('connexion.html') && !h.includes('>Se connecter<'), `${page} : plus de lien de connexion`);
     const cta = h.slice(h.indexOf('<div class="nav-cta">'), h.indexOf('<button type="button" class="burger"'));
-    assert.ok(cta.includes(`<a class="btn btn-p" href="${page === 'index.html' ? '' : './'}#video">Commencer</a>`), `${page} : « Commencer » mène à la vidéo`);
+    /* 13 décembre (Elisa : « quand on clique sur commencer on est l’onboarding ») : « Commencer » ouvre l’appli */
+    assert.ok(cta.includes(`<a class="btn btn-p" href="../?depuis=site">Commencer</a>`), `${page} : « Commencer » ouvre l’onboarding de l’appli`);
   }
 });
 

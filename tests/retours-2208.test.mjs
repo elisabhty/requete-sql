@@ -49,7 +49,8 @@ test('Mon compte : noter l’appli sur l’App Store, se déconnecter, supprimer
 });
 
 test('validation Apple : dans l’app iPhone sans connexion branchée, pas de boutons « Bientôt » ; depuis le 10 novembre, la page est sautée', () => {
-  assert.ok(app.includes("function obConnexionMasquee(){return typeof appliNative==='function'&&appliNative()&&!obAuthReady();}"));
+  /* 13 décembre (retours-0940-appli-web.test.mjs) : le navigateur aussi, tant que sa connexion n’est pas réglée */
+  assert.ok(app.includes("function obConnexionMasquee(){return typeof appliNative==='function'&&(appliNative()||(typeof appWeb==='function'&&appWeb()))&&!obAuthReady();}"));
   const s = cut("}else if(slide==='account'){", "}else if(slide==='name'){");
   assert.ok(s.includes("masquee=typeof obConnexionMasquee==='function'&&obConnexionMasquee()"));
   assert.ok(s.includes("${masquee?'':`<div class=\"ob-provider-list\">"), 'pas de boutons');

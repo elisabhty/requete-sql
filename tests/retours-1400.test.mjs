@@ -26,18 +26,24 @@ const memoire = () => { const m = new Map(); return { m, getItem: k => (m.has(k)
    invitation mène à la section iPhone du site, qui redit le code à entrer dans l’app (retours-0144-site.test.mjs). */
 test('le lien d’une invitation mène à la section iPhone du site, qui redit le code ; l’app, le local et les tests gardent l’appli', () => {
   const tete = cut('<script>(function(){try{var q=location.search', '</script>').slice('<script>'.length);
-  const visite = (search, { hote = 'requeteapp.com', protocole = 'https:', capacitor = false, pilote = false } = {}) => {
+  const visite = (search, { hote = 'requeteapp.com', protocole = 'https:', capacitor = false, pilote = false, local = {} } = {}) => {
     const vers = [], retires = [];
     const caches = { keys: () => ({ then: f => f(['requete-2026']) }), delete: k => retires.push('cache ' + k) };
     vm.runInContext(tete, vm.createContext({ location: { search, hostname: hote, protocol: protocole, replace: u => vers.push(u) },
-      window: capacitor ? { Capacitor: {} } : { caches }, caches,
+      window: capacitor ? { Capacitor: {} } : { caches }, caches, localStorage: { getItem: k => (k in local ? local[k] : null) },
       navigator: { webdriver: pilote, serviceWorker: { getRegistrations: () => ({ then: f => f([{ unregister: () => retires.push('service worker') }]) }) } } }));
     return { vers, retires };
   };
   assert.deepEqual(visite('?partie=pret02&de=elisa_sql'), { vers: ['decouvrir/?partie=PRET02#mobile'], retires: ['service worker', 'cache requete-2026'] }, 'invité : la section iPhone, le code redit, l’ancienne appli hors ligne retirée');
   assert.deepEqual(visite('').vers, ['decouvrir/'], 'sans invitation : le site');
-  assert.deepEqual(visite('?depuis=vitrine').vers, ['decouvrir/'], 'les anciens liens vers l’appli : le site aussi');
-  assert.deepEqual(visite('?app=onboarding').vers, ['decouvrir/']);
+  /* 13 décembre (retours-0940-appli-web.test.mjs) : l’appli revient dans le navigateur. « Commencer » (?depuis=site), les anciens liens
+     vers l’appli et l’aperçu de l’onboarding l’ouvrent ; qui a un parcours dans ce navigateur y revient par l’adresse principale. */
+  assert.deepEqual(visite('?depuis=vitrine').vers, [], 'les anciens liens vers l’appli : l’appli');
+  assert.deepEqual(visite('?depuis=site').vers, [], '« Commencer » sur le site');
+  assert.deepEqual(visite('?app=onboarding').vers, []);
+  assert.deepEqual(visite('', { local: { 'requete-sql-v3': '{"lessons":{},"onboarded":true}' } }).vers, [], 'un parcours dans ce navigateur');
+  assert.deepEqual(visite('', { local: { 'requete-onboarding-reprise': '{"v":1}' } }).vers, [], 'un onboarding commencé');
+  assert.deepEqual(visite('?partie=PRET02', { local: { 'requete-sql-v3': '{"onboarded":false}' } }).vers, ['decouvrir/?partie=PRET02#mobile'], 'un parcours pas commencé : le site');
   assert.deepEqual(visite('?partie=PRE02').vers, ['decouvrir/'], 'un code abîmé : le site, sans code');
   /* L’app iPhone, la mise au point en local et les navigateurs pilotés par les tests gardent l’appli */
   for (const o of [{ capacitor: true }, { hote: 'localhost' }, { hote: '127.0.0.1' }, { pilote: true }, { protocole: 'capacitor:' }, { protocole: 'file:' }])

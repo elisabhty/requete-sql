@@ -67,8 +67,10 @@ test('le site : la vidéo suit le titre du héros, dans un cadre sans fond ; des
   assert.ok(hv.includes('<div class="hv-card"><iframe class="hv-f" src="video.html?site" title="Vidéo : le métier de data analyst, en 2 minutes"></iframe></div>'));
   assert.match(hv, /<a class="btn btn-g btn-lg hv-go" href="#mobile">Découvrir l’appli<svg [^>]*aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"\/><\/svg><\/a>/);
   assert.equal((site.match(/id="video"/g) || []).length, 1);
-  /* « Commencer » et « Voir la vidéo » y mènent : la barre, le menu, l’affiche « +55 », « Comment ça marche », le dernier appel, le pied */
-  assert.equal((site.match(/href="#video"/g) || []).length, 7);
+  /* « Commencer » et « Voir la vidéo » y mènent : la barre, le menu, l’affiche « +55 », « Comment ça marche », le dernier appel, le pied.
+     13 décembre (retours-0940-appli-web.test.mjs) : « Commencer » ouvre l’onboarding de l’appli ; y mènent encore « Voir la vidéo » (le
+     menu), « Comment ça marche » et « Le métier en 2 minutes » (le pied). */
+  assert.equal((site.match(/href="#video"/g) || []).length, 3);
   assert.ok(site.includes('<a class="how-vid rv d1" href="#video">'));
   assert.ok(!/href="video\.html"/.test(site), 'plus de lien vers la page seule');
   /* La feuille : la carte fait la largeur de la vidéo, sa hauteur (5/4) plus les 64 px de la barre ; le liseré, le halo et l’ombre sont ici */
@@ -166,7 +168,7 @@ test('le site : « Commencer » signale la vidéo sans la lancer ; elle s’arr�
   /* Les autres pages du site y mènent aussi */
   for (const f of ['module.html', 'mentions-legales.html', 'confidentialite.html', 'conditions.html']) {
     const h = lire('decouvrir/' + f);
-    assert.ok(h.includes('<a class="btn btn-p" href="./#video">Commencer</a>') && h.includes('href="./#video">Voir la vidéo</a>') && !/href="video\.html"/.test(h), f);
+    assert.ok(h.includes('<a class="btn btn-p" href="../?depuis=site">Commencer</a>') && h.includes('href="./#video">Voir la vidéo</a>') && !/href="video\.html"/.test(h), f);   // 13 décembre : « Commencer » ouvre l’appli
   }
 });
 

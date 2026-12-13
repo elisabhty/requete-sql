@@ -2,7 +2,9 @@
 
 Application iPhone (Capacitor) pour apprendre le SQL en pratiquant sur une **vraie base SQLite**. Le site requeteapp.com (`decouvrir/`) la présente.
 
-Depuis le 13 novembre 2026, l’appli ne s’ouvre plus dans un navigateur : l’adresse du site mène toujours à `decouvrir/`, et « Commencer » y descend vers la section iPhone (le lien de l’App Store). `index.html` ne se charge plus que dans l’app iPhone, en local (`localhost`, pour la mise au point) et dans les navigateurs pilotés par les tests.
+Depuis le 13 décembre 2026, l’appli s’ouvre aussi dans le navigateur : « Commencer », sur le site, ouvre l’onboarding (`./?depuis=site`). Un nouveau visiteur de l’adresse principale voit toujours le site ; qui a un parcours dans ce navigateur revient dans l’appli. Sur le web, le compte (Google ou Apple) et l’abonnement par carte (RevenueCat Web Billing, Stripe) se branchent avec quelques réglages : voir **[WEB.md](WEB.md)**. En attendant, le paywall du web propose l’appli du téléphone, jamais d’entrée gratuite. (Du 13 novembre au 13 décembre, l’appli ne s’ouvrait que dans l’app iPhone et Android.)
+
+Pour essayer le web en local : `http://localhost:8080/?web=1&depuis=site`.
 
 ## Fonctionnalités
 

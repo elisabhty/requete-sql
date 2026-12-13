@@ -13,6 +13,8 @@ Où se trouve quoi dans le dépôt. Pour chaque fichier, son rôle en une ou deu
 | `responsive.css`, `anim-responsive.css`, `safari-surface.css`, `safari-surface.js`, `ux-polish.css`, `home-journey.css`, `memo-collection.css` | Des retouches par sujet : toutes les tailles d'écran, les animations sur petit écran, les barres de Safari, une passe UI de septembre, l'accueil, les cartes mémo. |
 | `multiplayer-security.js` | Les parties classées : l'identité du joueur vient du serveur et chaque requête jouée en salle est revérifiée par `jeu-verifier`. |
 | `achat.js` | Les abonnements de l'app iPhone par RevenueCat (`window.REQUETE_ACHAT`, attendu par le paywall). Éteint tant que la clé `appl_` n'est pas collée dedans. |
+| `achat-web.js` | L'abonnement par carte dans le navigateur (13 décembre) : le même crochet `REQUETE_ACHAT`, par RevenueCat Web Billing (Stripe), sous l'identifiant du compte. Éteint tant que la clé `rcb_` n'est pas collée. Son moteur : `vendor/revenuecat/` (web seulement). Voir WEB.md. |
+| `connexion-retour.html` | Le retour de la connexion Google dans le navigateur : passe le jeton d'identité à l'appli, puis ferme sa fenêtre (13 décembre). |
 | `maj.js` | La mise à jour à distance de l'app iPhone : corriger un cours ou une faute sans repasser par Apple (`window.REQUETE_MAJ`). Chargé en premier ; ne fait rien dans un navigateur. Avec `maj/publication.json`, `scripts/maj-publier.mjs` et `scripts/maj-paquet.mjs` : voir IOS.md, « Corriger l'appli sans repasser par Apple ». |
 | `langues.js`, `langue-en.js` | L'appli en plusieurs langues (`window.REQUETE_LANGUE`) : le français reste la source, `langue-en.js` donne les traductions, remplacées à l'affichage. L'anglais est en essai. Voir LANGUES.md. |
 | `import-formats.js` | L'import de fichiers dans la console (Excel, CSV, JSON, SQL, SQLite), sans bibliothèque. |
@@ -38,7 +40,7 @@ Où se trouve quoi dans le dépôt. Pour chaque fichier, son rôle en une ou deu
 
 | Dossier | Rôle |
 |---|---|
-| `decouvrir/` | Le site vitrine : l'accueil (`index.html`), les pages des modules, la vidéo de présentation (`video.html`, derrière « Voir la vidéo »), `connexion.html` (un simple renvoi vers la section iPhone depuis le 13 novembre : l’appli ne s’ouvre plus dans un navigateur), et les pages légales (confidentialité, conditions, mentions légales). |
+| `decouvrir/` | Le site vitrine : l'accueil (`index.html`), les pages des modules, la vidéo de présentation (`video.html`, derrière « Voir la vidéo »), `connexion.html` (un simple renvoi vers la section iPhone), et les pages légales (confidentialité, conditions, mentions légales). Depuis le 13 décembre, « Commencer » et les objectifs ouvrent l'onboarding de l'appli dans le navigateur (`../?depuis=site`). |
 | `tools/vitrine/prerendre.mjs` | Le référencement (2 décembre) : écrit dans `decouvrir/module.html` la fiche du parcours dessinée (programme, 71 cours), son titre, sa description et les données structurées (schema.org) de l'accueil et de la fiche, en français puis en anglais (il lance aussi `site.mjs --langue en construire`). À lancer après chaque changement de `modules.js` ou des pages du site. |
 
 ## Le serveur (Supabase)

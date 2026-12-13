@@ -46,7 +46,8 @@ test('dans un navigateur : rien ne change', async () => {
 
 test('le retrait passe avant maj.js, et l’appli n’enregistre plus de worker', () => {
   assert.ok(debut > 0 && debut < app.indexOf('<script src="maj.js?v=3"></script>'));
-  assert.ok(app.includes("    if(window.__rqSansSW)return;\n    navigator.serviceWorker.register("));
+  /* 13 décembre (retours-0940-appli-web.test.mjs) : le navigateur non plus n’enregistre pas de worker */
+  assert.ok(app.includes("    if(window.__rqSansSW)return;\n    /* Dans un navigateur (13 décembre), pas de service worker non plus : la page est toujours la dernière version */\n    if(window.__rqWeb)return;\n    navigator.serviceWorker.register("));
 });
 
 test('sw.js : se retire de lui-même dans l’appli Android, seulement là', () => {

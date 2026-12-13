@@ -51,11 +51,28 @@
   var APP_ID = 'fr.requete.app';
   var GARDE = 'requete-session';
 
+  /* 13 décembre (Elisa : « faire une version web de requete (l'app) » ; son choix : « Paiement par carte (Stripe) ») : l'appli dans le
+     navigateur (window.__rqWeb, script de tête d'index.html) a aussi son compte, obligatoire avant de payer, pour que l'abonnement
+     pris sur le web suive la personne sur son téléphone (achat-web.js). Même trajet qu'avec le plugin : un jeton d'identité signé
+     par Apple ou Google, vérifié par Supabase (grant_type=id_token), puis la même session. Seule la façon d'obtenir le jeton change :
+     - Google : une fenêtre sur accounts.google.com (OpenID Connect, response_type=id_token), avec le client « Web application »
+       (GOOGLE_WEB, l'audience que Supabase accepte déjà) ; Google renvoie sur connexion-retour.html, qui passe le jeton à la page
+       de l'appli (localStorage et BroadcastChannel : la fenêtre de Google coupe le lien avec la page qui l'a ouverte) ;
+     - Apple : « Sign in with Apple JS » (fenêtre d'Apple), avec un identifiant de services Apple (APPLE_WEB), que Supabase doit
+       connaître (Authentication › Apple › Client IDs : fr.requete.app,<APPLE_WEB>).
+     Les interrupteurs : WEB_GOOGLE passe à true quand le client « Web application » de Google Cloud a https://requeteapp.com en
+     « Origines JavaScript autorisées » et https://requeteapp.com/connexion-retour.html en « URI de redirection autorisés » ;
+     APPLE_WEB reçoit l'identifiant de services quand il existe (domaine requeteapp.com, retour https://requeteapp.com/connexion-retour.html).
+     Sans eux, pas de compte sur le web : l'onboarding web saute la page de connexion et son paywall renvoie vers l'appli. */
+  var WEB_GOOGLE = false;
+  var APPLE_WEB = '';
+  var RETOUR = 'https://requeteapp.com/connexion-retour.html';
   if (!ACTIVE) return;
   var C = window.Capacitor;
   var natif = !!(C && typeof C.isNativePlatform === 'function' && C.isNativePlatform());
   var SL = natif && C.Plugins && C.Plugins.SocialLogin;
-  if (!SL || typeof SL.login !== 'function') return;
+  var web = !natif && !!window.__rqWeb;
+  if (!web && (!SL || typeof SL.login !== 'function')) return;
   var SB = typeof JEU_SB === 'string' ? JEU_SB : 'https://ynuenrxozcpkrjdbeftc.supabase.co';
   var CLE = typeof JEU_SB_KEY === 'string' ? JEU_SB_KEY : '';
   if (!CLE) return;
@@ -65,12 +82,14 @@
      page web et un identifiant de services Apple à part ; Google Play n'exige pas Apple. Google y passe par le gestionnaire
      d'identifiants d'Android, avec le client « Web application » (le jeton a la même audience que sur iPhone : Supabase l'accepte) ;
      il faut aussi un client « Android » (fr.requete.app et l'empreinte SHA-1 de la clé de signature), dans Google Cloud. */
-  var android = typeof C.getPlatform === 'function' && C.getPlatform() === 'android';
-  var fournisseurs = android ? (avecGoogle ? ['google'] : []) : (avecGoogle ? ['apple', 'google'] : ['apple']);
+  var android = !web && typeof C.getPlatform === 'function' && C.getPlatform() === 'android';
+  var fournisseurs = web ? (APPLE_WEB ? ['apple'] : []).concat(WEB_GOOGLE && GOOGLE_WEB ? ['google'] : [])
+    : android ? (avecGoogle ? ['google'] : []) : (avecGoogle ? ['apple', 'google'] : ['apple']);
   if (!fournisseurs.length) return;
   var pret = null, renouvel = null;
 
   function initialiser(){
+    if (web) return initWeb();
     if (!pret) {
       var o = android ? {} : {apple: {clientId: APP_ID}};
       /* 26 novembre, 11 h 56 (Elisa, sur son Samsung, la page « Ton parcours est prêt » : « On peut pas se connecter avec Google ? ») :
@@ -150,6 +169,7 @@
 
   function signIn(fournisseur){
     if (fournisseurs.indexOf(fournisseur) < 0) return Promise.reject(new Error('Fournisseur indisponible'));
+    if (web) return signInWeb(fournisseur);
     var nonce = null;
     return initialiser()
       .then(function(){ return fournisseur === 'apple' ? nonceApple() : null; })
@@ -167,7 +187,12 @@
       })
       .then(function(res){
         if (!res) return null;
-        var r = res.result || {};
+        return echanger(fournisseur, res.result || {}, nonce);
+      });
+  }
+  /* Le jeton d'identité d'Apple ou de Google contre une session Supabase (le plugin, ou la fenêtre du navigateur). r : {idToken,
+     profile: {givenName}, authorizationCode} ; nonce : {brut, hache} ou null. */
+  function echanger(fournisseur, r, nonce){
         if (typeof r.idToken !== 'string' || !r.idToken) throw new Error('Jeton d’identité absent');
         var corps = {provider: fournisseur, id_token: r.idToken};
         if (nonce) corps.nonce = nonce.brut;
@@ -184,12 +209,123 @@
           }
           /* Le code d'autorisation d'Apple (10 minutes) part à la fonction apple-jeton, qui l'échange et garde le jeton d'Apple pour
              pouvoir le révoquer si la personne supprime son compte. Sans réponse, la connexion continue. */
-          var code = fournisseur === 'apple' ? (r.authorizationCode || (r.accessToken && r.accessToken.token)) : null;
+          /* Sur le web, le code vient de l'identifiant de services (APPLE_WEB), que la fonction ne sait pas échanger : il n'est pas envoyé. */
+          var code = fournisseur === 'apple' && !web ? (r.authorizationCode || (r.accessToken && r.accessToken.token)) : null;
           if (typeof code === 'string' && code) fonction({action: 'garder', code: code}, s.access_token).catch(function(){});
           return {id: s.user.id, email: s.user.email, prenom: prenom || null,
             label: s.user.email || (fournisseur === 'apple' ? 'Compte Apple' : 'Compte Google')};
         });
+  }
+
+  /* ---------- Le navigateur (13 décembre) ---------- */
+  /* Un nonce prêt d'avance : la fenêtre de Google ou d'Apple doit s'ouvrir dans le geste même (sans attendre), sinon le navigateur
+     la bloque. Un nonce ne sert qu'une fois : le suivant se prépare aussitôt. */
+  var nonceWeb = null, nonceWebEn = null;
+  function prochainNonce(){
+    if (!nonceWebEn) nonceWebEn = nonceApple().then(function(n){ nonceWeb = n; nonceWebEn = null; return n; });
+    return nonceWebEn;
+  }
+  function prendreNonce(){ var n = nonceWeb; nonceWeb = null; prochainNonce(); return n; }
+  var appleJs = null;
+  function initWeb(){
+    if (!pret) {
+      pret = prochainNonce().then(function(){
+        if (fournisseurs.indexOf('apple') < 0) return;
+        if (!appleJs) appleJs = new Promise(function(ok, non){
+          var s = document.createElement('script');
+          s.src = 'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/' + langueApple() + '/appleid.auth.js';
+          s.async = true; s.onload = function(){ ok(); }; s.onerror = function(){ appleJs = null; non(new Error('Apple indisponible')); };
+          document.head.appendChild(s);
+        });
+        return appleJs.then(appleInit);
+      }).catch(function(e){ pret = null; throw e; });
+    }
+    return pret;
+  }
+  function langueApple(){
+    try { var L = window.REQUETE_LANGUE; return L && L.code === 'en' ? 'en_US' : 'fr_FR'; } catch (e) { return 'fr_FR'; }
+  }
+  var nonceApplePret = null;
+  function appleInit(){
+    if (!(window.AppleID && AppleID.auth)) throw new Error('Apple indisponible');
+    nonceApplePret = prendreNonce();
+    var o = {clientId: APPLE_WEB, scope: 'name email', redirectURI: RETOUR, usePopup: true, state: hex(crypto.getRandomValues(new Uint8Array(8)))};
+    if (nonceApplePret) o.nonce = nonceApplePret.hache;
+    AppleID.auth.init(o);
+  }
+  function erreurWeb(code, message){ var e = new Error(message); e.code = code; return e; }
+  /* Appelée dans le toucher du bouton (obStartAuth) : rien n'attend avant d'ouvrir la fenêtre. */
+  function signInWeb(fournisseur){
+    if (fournisseur === 'apple') {
+      if (!(window.AppleID && AppleID.auth && pret)) { initWeb(); return Promise.reject(erreurWeb('pas_pret', 'Apple se prépare')); }
+      var n = nonceApplePret;
+      var appel = AppleID.auth.signIn();
+      return Promise.resolve(appel).then(function(res){
+        var a = (res && res.authorization) || {}, u = (res && res.user) || {};
+        return {idToken: a.id_token, authorizationCode: a.code, profile: {givenName: u.name && u.name.firstName}};
+      }, function(e){
+        var t = String((e && (e.error || e.message)) || e || '');
+        if (/popup_closed_by_user|user_cancelled_authorize|cancel/i.test(t)) return null;
+        throw erreurWeb(/popup_blocked/i.test(t) ? 'fenetre' : 'apple', t || 'Apple');
+      }).then(function(r){
+        try { appleInit(); } catch (x) {}   // un nonce neuf pour la prochaine fois
+        return r ? echanger('apple', r, n) : null;
       });
+    }
+    var nonce = prendreNonce(), etat = hex(crypto.getRandomValues(new Uint8Array(16)));
+    var adresse = function(n){
+      var p = {client_id: GOOGLE_WEB, redirect_uri: RETOUR, response_type: 'id_token', scope: 'openid email profile', state: etat, prompt: 'select_account'};
+      if (n) p.nonce = n.hache;
+      try { var L = window.REQUETE_LANGUE; if (L && L.code) p.hl = L.code; } catch (e) {}
+      return 'https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(p).map(function(k){ return k + '=' + encodeURIComponent(p[k]); }).join('&');
+    };
+    var l = 480, h = 640, x = Math.max(0, (screen.width - l) / 2), y = Math.max(0, (screen.height - h) / 2);
+    var w = window.open(nonce ? adresse(nonce) : 'about:blank', 'rq-connexion', 'popup=yes,width=' + l + ',height=' + h + ',left=' + x + ',top=' + y);
+    if (!w) return Promise.reject(erreurWeb('fenetre', 'Fenêtre bloquée'));
+    var pretNonce = nonce ? Promise.resolve(nonce) : prochainNonce().then(function(n){ nonce = prendreNonce() || n; try { w.location.href = adresse(nonce); } catch (e) {} return nonce; });
+    return pretNonce.then(function(){ return attendreRetour(etat, w); }).then(function(p){
+      if (!p) return null;
+      if (p.error) { if (/access_denied|user_cancel/i.test(p.error)) return null; throw erreurWeb('google', p.error); }
+      if (p.state !== etat) throw erreurWeb('google', 'Réponse inattendue');
+      return echanger('google', {idToken: p.id_token}, nonce);
+    });
+  }
+  /* La réponse de Google, posée par connexion-retour.html (même site) : par BroadcastChannel, ou par localStorage (événement
+     « storage »). La fenêtre de Google coupe le lien avec cette page : on ne peut pas savoir qu'elle a été fermée. On le devine
+     quand la page de l'appli reprend la main sans réponse (focus, puis 2,5 s) : le bouton redevient libre. */
+  var CLE_RETOUR = 'rq-connexion-retour';
+  function attendreRetour(etat, w){
+    return new Promise(function(ok){
+      var fini = false, canal = null, minuteur = 0, debut = Date.now();
+      function lireRetour(v){
+        try { var p = typeof v === 'string' ? JSON.parse(v) : v; if (p && p.state === etat) return p; } catch (e) {}
+        return null;
+      }
+      function finir(p){
+        if (fini) return; fini = true;
+        clearTimeout(minuteur); clearInterval(veille);
+        window.removeEventListener('storage', surStockage); window.removeEventListener('focus', surFocus);
+        try { if (canal) canal.close(); } catch (e) {}
+        try { localStorage.removeItem(CLE_RETOUR); } catch (e) {}
+        ok(p);
+      }
+      function surStockage(e){ if (e.key === CLE_RETOUR && e.newValue) { var p = lireRetour(e.newValue); if (p) finir(p); } }
+      function surFocus(){
+        if (Date.now() - debut < 1500) return;
+        clearTimeout(minuteur);
+        minuteur = setTimeout(function(){ var p = null; try { p = lireRetour(localStorage.getItem(CLE_RETOUR)); } catch (e) {} finir(p); }, 2500);
+      }
+      window.addEventListener('storage', surStockage);
+      window.addEventListener('focus', surFocus);
+      try { canal = new BroadcastChannel(CLE_RETOUR); canal.onmessage = function(e){ var p = lireRetour(e.data); if (p) finir(p); }; } catch (e) {}
+      /* Tant que la fenêtre garde son lien (pas encore chez Google), sa fermeture se voit ; et au bout de 10 minutes, on abandonne. */
+      var veille = setInterval(function(){
+        var p = null; try { p = lireRetour(localStorage.getItem(CLE_RETOUR)); } catch (e) {}
+        if (p) return finir(p);
+        if (Date.now() - debut > 600000) finir(null);
+      }, 1000);
+      void w;
+    });
   }
 
   function fonction(corps, jeton){
@@ -210,7 +346,7 @@
     garder(null);
     var fin = [];
     if (s) fin.push(appel('logout', {}, s.access_token).catch(function(){}));
-    try { if (s && s.fournisseur) fin.push(Promise.resolve(SL.logout({provider: s.fournisseur})).catch(function(){})); } catch (e) {}
+    try { if (s && s.fournisseur && SL) fin.push(Promise.resolve(SL.logout({provider: s.fournisseur})).catch(function(){})); } catch (e) {}
     return Promise.all(fin).then(function(){});
   }
 
@@ -240,7 +376,10 @@
     return renouvel;
   }
 
+  /* Sur le web, la fenêtre d'Apple et le nonce se préparent dès le chargement : le toucher du bouton les trouve prêts. */
+  if (web) { try { initWeb().catch(function(){}); } catch (e) {} }
   window.REQUETE_AUTH = {
+    web: web,
     fournisseurs: fournisseurs.slice(),
     signIn: signIn,
     signOut: signOut,

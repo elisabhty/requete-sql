@@ -7809,6 +7809,31 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     /* 15 novembre, 21 h : la page du pays avec le prénom */
     "Tu vis <1>où</1>, {x1} ?": "<1>Where</1> do you live, {x1}?",
     /* 15 novembre, 21 h 10 : le drapeau dans la feuille du pays */
-    "{x1} · drapeau masqué": "{x1} · flag hidden"
+    "{x1} · drapeau masqué": "{x1} · flag hidden",
+    /* 13 décembre : l’appli dans le navigateur (le paywall sans paiement branché, le paiement par carte, la connexion) */
+    "Continue sur ton téléphone": "Continue on your phone",
+    "Scanne ce code avec ton téléphone, ou télécharge l’appli Requête.": "Scan this code with your phone, or download the Requête app.",
+    "Télécharge l’appli Requête pour suivre ton parcours.": "Download the Requête app to follow your path.",
+    "<1>Continue sur ton téléphone</1>Scanne ce code avec ton téléphone, ou télécharge l’appli Requête.": "<1>Continue on your phone</1>Scan this code with your phone, or download the Requête app.",
+    "<1>Continue sur ton téléphone</1>Télécharge l’appli Requête pour suivre ton parcours.": "<1>Continue on your phone</1>Download the Requête app to follow your path.",
+    "Télécharger dans": "Download on the",
+    "l’App Store": "App Store",
+    "Disponible sur": "Get it on",
+    "<1>Télécharger dans</1><2>l’App Store</2>": "<1>Download on the</1><2>App Store</2>",
+    "<1>Disponible sur</1><2>Google Play</2>": "<1>Get it on</1><2>Google Play</2>",
+    "Télécharger dans l’App Store": "Download on the App Store",
+    "Disponible sur Google Play": "Get it on Google Play",
+    "QR code vers l’appli Requête": "QR code to the Requête app",
+    "Télécharger l’appli": "Download the app",
+    "Renouvellement automatique, annulable à tout moment dans Mon compte.": "Renews automatically; cancel anytime in My account.",
+    "Paiement sécurisé": "Secure payment",
+    "Paiement par carte, sécurisé par Stripe.": "Card payment, secured by Stripe.",
+    "<1>On récupère les offres…</1>Paiement par carte, sécurisé par Stripe.": "<1>Getting the offers…</1>Card payment, secured by Stripe.",
+    "Aucun abonnement trouvé sur ce compte.": "No subscription found on this account.",
+    "Ta progression reste sur cet appareil. Tu pourras te connecter plus tard, dans Mon compte.": "Your progress stays on this device. You can sign in later, in My account.",
+    "Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour requeteapp.com, puis réessaie.": "Your browser blocked the sign-in window. Allow pop-ups for requeteapp.com, then try again.",
+    "La connexion se prépare. Réessaie dans un instant.": "Sign-in is getting ready. Try again in a moment.",
+    "Aucun abonnement à gérer": "No subscription to manage",
+    "Ton abonnement n’a pas été trouvé sur ce compte.": "Your subscription wasn’t found on this account."
   }
 });

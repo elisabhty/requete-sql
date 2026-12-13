@@ -15,7 +15,9 @@ const app = lire('index.html'), obv = lire('onboarding-vitrine.css');
 const cut = (a, b) => { const i = app.indexOf(a); assert.ok(i >= 0, a); const j = app.indexOf(b, i + a.length); assert.ok(j > i, b); return app.slice(i, j); };
 
 test('la garde du compte ne bloque plus : obCompteBloque est toujours faux', () => {
-  assert.ok(app.includes('function obCompteBloque(){return false;}'));
+  /* 13 décembre (retours-0940-appli-web.test.mjs) : sauf dans le navigateur, où le compte est obligatoire pour payer par carte */
+  assert.ok(app.includes("function obCompteBloque(){return obCompteWeb()&&!!state.onboarded&&!obApercu&&state.accountMode!=='connected';}"));
+  assert.ok(app.includes("function obCompteWeb(){return typeof appWeb==='function'&&appWeb()&&obAuthReady()&&obAchatPret();}"));
   assert.ok(cut('let obCompteGardePrete=false,obCompteGardeT=0;', '\n').length > 0);
 });
 

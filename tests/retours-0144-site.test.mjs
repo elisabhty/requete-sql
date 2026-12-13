@@ -28,10 +28,12 @@ const corps = f => texte(/<main>[\s\S]*<\/main>/.exec(site[f])[0]);
 test('l’appli : dans un navigateur, son adresse mène au site ; elle ne s’y garde plus hors ligne', () => {
   const tete = app.slice(app.indexOf('<script>(function(){try{var q=location.search'), app.indexOf('</script>', app.indexOf('<script>(function(){try{var q=location.search')));
   assert.ok(app.indexOf(tete) < app.indexOf('<meta name="viewport"'), 'avant tout le reste');
-  assert.ok(tete.includes("if(window.Capacitor||navigator.webdriver||!/^https?:$/.test(location.protocol)||h==='localhost'||h==='127.0.0.1')return;"), 'l’app iPhone, le local et les tests gardent l’appli');
+  /* 13 décembre (retours-0940-appli-web.test.mjs) : l’appli revient dans le navigateur ; seul un nouveau visiteur de l’adresse principale
+     part encore vers le site */
+  assert.ok(tete.includes("if(window.Capacitor)return;") && tete.includes("if(navigator.webdriver||!/^https?:$/.test(location.protocol)||h==='localhost'||h==='127.0.0.1'){"), 'l’app iPhone, le local et les tests gardent l’appli');
   assert.ok(tete.includes("location.replace('decouvrir/'+(m?'?partie='+m[1].toUpperCase()+'#mobile':''));"));
   assert.ok(tete.includes('r.unregister();') && tete.includes('caches.delete(k);'), 'l’ancienne appli hors ligne est retirée');
-  for (const vieux of ['rq-vu-appli', 'display-mode: standalone', '[?&]app\\b', "getItem('requete-sql-v3')"]) assert.ok(!tete.includes(vieux), vieux);
+  for (const vieux of ['rq-vu-appli', 'display-mode: standalone', '[?&]app\\b']) assert.ok(!tete.includes(vieux), vieux);
   /* La page qui part vers le site n’enregistre pas son service worker en chemin */
   assert.ok(tete.includes('window.__rqVersSite=1;'));
   const sw = app.slice(app.indexOf("window.addEventListener('load',()=>{", app.indexOf("const SW_CACHE='")), app.indexOf('setTimeout(ranger,8000);'));
@@ -47,23 +49,25 @@ const PLAT = '<span class="plat-ios">iPhone</span><span class="hors-appli"> et <
 test('le site : « Commencer » mène à la vidéo du héros, la section iPhone reste à un bouton ; plus aucun lien vers l’appli ni vers la connexion', () => {
   for (const f of PAGES) {
     const h = site[f], ici = f === 'index.html' ? '#mobile' : './#mobile', video = f === 'index.html' ? '#video' : './#video';
-    assert.doesNotMatch(h, /href="\.\.\/(?:\?[^"]*)?"|href="\.\.\/index\.html|\?depuis=|connexion\.html|>Se connecter</, `${f} : plus de chemin vers l’appli`);
+    /* 13 décembre : « Commencer » ouvre l’appli (../?depuis=site), le seul chemin vers elle ; toujours pas de connexion sur le site */
+    assert.doesNotMatch(h.replace(/href="\.\.\/\?depuis=site"/g, ''), /href="\.\.\/(?:\?[^"]*)?"|href="\.\.\/index\.html|\?depuis=|connexion\.html|>Se connecter</, `${f} : un seul chemin vers l’appli`);
     const cta = h.slice(h.indexOf('<div class="nav-cta">'), h.indexOf('<button type="button" class="burger"'));
-    assert.ok(cta.includes(`<a class="btn btn-p" href="${video}">Commencer</a>`), `${f} : la barre`);
+    assert.ok(cta.includes(`<a class="btn btn-p" href="../?depuis=site">Commencer</a>`), `${f} : la barre`);
     const menu = h.slice(h.indexOf('<nav class="menu" id="menu"'), h.indexOf('</nav>', h.indexOf('<nav class="menu" id="menu"')));
     assert.ok(menu.includes(`<a class="btn btn-s btn-lg" href="${video}">Voir la vidéo</a>`), `${f} : la vidéo, derrière son bouton`);
     assert.ok(!/href="video\.html"/.test(h), `${f} : plus de lien vers la page de la vidéo, elle est dans le héros`);
     const pied = h.slice(h.indexOf('<footer>'), h.indexOf('</footer>'));
-    assert.ok(pied.includes(`<a href="${video}">Commencer</a>`) && pied.includes(`<a href="${video}">Le métier en 2 minutes</a>`) && pied.includes(`<a href="${ici}"><span>Requête sur ${PLAT}</span></a>`) && !pied.includes('Requête sur mobile'), `${f} : le pied`);
+    assert.ok(pied.includes(`<a href="../?depuis=site">Commencer</a>`) && pied.includes(`<a href="${video}">Le métier en 2 minutes</a>`) && pied.includes(`<a href="${ici}"><span>Requête sur ${PLAT}</span></a>`) && !pied.includes('Requête sur mobile'), `${f} : le pied`);
     assert.ok(pied.includes('aria-label="Télécharger dans l’App Store"'), `${f} : le badge de l’App Store`);
   }
   const h = site['index.html'];
   assert.ok(h.includes('id="mobile"') && h.includes('<h2 id="mobile-h">Requête, <em>dans ta poche</em>.</h2>'), 'la section où tout descend');
-  assert.equal((h.match(/<a class="g(?: wide)?" href="#mobile" data-goal="\w+">/g) || []).length, 5, 'les cinq objectifs');
-  assert.ok(h.includes('<a class="poster more" href="#video">') && h.includes('<a class="btn btn-p btn-lg" href="#video">Commencer<svg'), 'l’affiche « +55 autres cours » et le dernier bouton');
+  assert.equal((h.match(/<a class="g(?: wide)?" href="\.\.\/\?depuis=site" data-goal="\w+">/g) || []).length, 5, 'les cinq objectifs (13 décembre : ils ouvrent l’onboarding)');
+  assert.ok(h.includes('<a class="poster more" href="../?depuis=site">') && h.includes('<a class="btn btn-p btn-lg" href="../?depuis=site">Commencer<svg'), 'l’affiche « +55 autres cours » et le dernier bouton');
   assert.ok(h.includes(`<a class="btn btn-s btn-lg" href="#mobile"><span>Requête sur ${PLAT}</span></a>\n        </div>`), 'à côté du dernier « Commencer » : le chemin direct vers l’appli (pas deux boutons pour la même vidéo)');
-  assert.ok(!/href="video\.html"[^>]*data-goal/.test(h) && !h.includes('rq-vitrine-objectif\',') && !h.includes("localStorage.setItem('rq-vitrine-objectif'"), 'un objectif ne mène plus à la vidéo, et n’est plus gardé');
-  assert.ok(site['module.html'].includes('<a class="btn btn-p btn-lg" href="./#mobile">Commencer le parcours') && site['module.html'].includes('<a class="alt" href="./#video">Voir la vidéo'));
+  /* 13 décembre : l’objectif choisi est gardé pour l’onboarding de l’appli (obVitrineGoal) */
+  assert.ok(!/href="video\.html"[^>]*data-goal/.test(h) && h.includes("localStorage.setItem('rq-vitrine-objectif',a.getAttribute('data-goal'))"), 'un objectif ne mène pas à la vidéo ; il est gardé pour l’appli');
+  assert.ok(site['module.html'].includes('<a class="btn btn-p btn-lg" href="../?depuis=site">Commencer le parcours') && site['module.html'].includes('<a class="alt" href="./#video">Voir la vidéo'));
 });
 
 test('le site ne garde plus l’ancienne appli hors ligne : caches vidés, service worker retiré, un seul rechargement', () => {
@@ -99,15 +103,16 @@ test('l’accueil du site dit ce qu’est Requête : une appli pour iPhone et An
   const reponse = q => faq.mainEntity.find(x => x.name === q).acceptedAnswer.text;
   const ecran = Object.fromEntries([...h.matchAll(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map(m => [texte(m[1]).trim(), texte(m[2]).trim().replace(/\s+([,.])/g, '$1')]));   // 1er décembre : une balise en ligne (span) n’ajoute pas d’espace
   const attendu = {
-    'Une installation est-elle nécessaire ?': 'Oui. Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play. Elle exécute SQL sur une vraie base SQLite, directement sur ton téléphone. Les cours se suivent aussi hors ligne ; la sauvegarde de ta progression et les défis entre amis demandent une connexion internet.',
-    'Un compte est-il nécessaire pour utiliser Requête ?': 'Non, c’est facultatif. Tu peux te connecter en un geste avec Apple ou Google, sans mot de passe à créer : ta progression est alors sauvegardée dans ton compte, et tu la retrouves sur un autre téléphone.',   // 16 novembre : le compte est facultatif dans l’appli depuis le 14 (règle 5.1.1(v) d’Apple)
+    /* 13 décembre : l’appli s’ouvre aussi dans le navigateur ; le compte y est demandé pour s’abonner */
+    'Une installation est-elle nécessaire ?': 'Non. Requête s’ouvre directement dans ton navigateur, sur ordinateur comme sur téléphone. Elle existe aussi en application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play. Elle exécute SQL sur une vraie base SQLite, directement sur ton appareil. Dans l’application, les cours se suivent aussi hors ligne ; la sauvegarde de ta progression et les défis entre amis demandent une connexion internet.',
+    'Un compte est-il nécessaire pour utiliser Requête ?': 'Dans l’application, c’est facultatif. Tu peux te connecter en un geste avec Apple ou Google, sans mot de passe à créer : ta progression est alors sauvegardée dans ton compte, et tu la retrouves sur un autre appareil. Dans le navigateur, le compte est demandé pour t’abonner : ton abonnement te suit ainsi sur ton ordinateur et ton téléphone.',   // 13 décembre (avant : « Non, c’est facultatif… sur un autre téléphone. », le 16 novembre)
     'Où sont enregistrées ma progression et mes notes ?': 'Sur ton téléphone, et dans ton compte si tu te connectes : tes leçons validées, tes défis réussis, ton planning et tes notes y sont sauvegardés, pour les retrouver sur un autre téléphone ou après une réinstallation. Les fichiers que tu importes, eux, restent sur ton téléphone.',
     'Puis-je utiliser Requête sur mon téléphone ?': 'Oui : Requête est une application à part entière, à télécharger dans l’App Store sur iPhone, et sur Google Play sur Android.',   // 1er décembre : l’appli Android en ligne (avant, 2 h 41 : « bientôt pour Google Play »)
   };
   for (const [q, r] of Object.entries(attendu)) { assert.equal(reponse(q), r, q); assert.equal(ecran[q], r, q + ' (à l’écran)'); }
   for (const q of faq.mainEntity) assert.equal(ecran[q.name], q.acceptedAnswer.text, q.name);
   const tout = texte(h);
-  for (const vieux of ['dans ton navigateur', 'Aucune installation', 'sans compte', 'Sans compte', 'écran d’accueil', 'sur ordinateur']) assert.ok(!tout.includes(vieux), vieux);
+  for (const vieux of ['Aucune installation', 'sans compte', 'Sans compte', 'écran d’accueil']) assert.ok(!tout.includes(vieux), vieux);   // 13 décembre : le navigateur et l’ordinateur reviennent
   /* La fiche d’un parcours */
   const ctx = vm.createContext({ window: {} });
   vm.runInContext(lire('decouvrir/modules.js'), ctx);
@@ -128,8 +133,8 @@ test('une invitation à un défi (?partie=CODE) : la section iPhone redit le cod
     vm.runInContext(bloc, vm.createContext({ document: { getElementById: k => els[k] }, location: { search }, localStorage: { removeItem: k => oublie.push(k) } }));
     return { cache: inv.hidden, display: inv.style.display, code: code.textContent, oublie };
   };
-  assert.deepEqual(ouvrir('?partie=pret02&de=elisa_sql'), { cache: false, display: '', code: 'PRET02', oublie: ['rq-vitrine-objectif'] });
-  assert.deepEqual(ouvrir(''), { cache: true, display: 'none', code: '', oublie: ['rq-vitrine-objectif'] });
+  assert.deepEqual(ouvrir('?partie=pret02&de=elisa_sql'), { cache: false, display: '', code: 'PRET02', oublie: [] });
+  assert.deepEqual(ouvrir(''), { cache: true, display: 'none', code: '', oublie: [] });
   assert.equal(ouvrir('?partie=PRE02').cache, true, 'un code abîmé : rien');
   /* L’app partage toujours l’adresse du site */
   assert.ok(app.includes("const base=location.protocol.startsWith('http')?location.origin+location.pathname:'https://requeteapp.com/';"));

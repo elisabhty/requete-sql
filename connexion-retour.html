@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Requête · Connexion</title>
+<!-- 13 décembre (Elisa : « faire une version web de requete (l’app) » ; son choix : « Paiement par carte (Stripe) »). Le retour de la
+     connexion Google de l’appli dans le navigateur (connexion.js, signInWeb) : Google revient ici, dans sa fenêtre, avec le jeton
+     d’identité dans l’adresse (#id_token=…&state=…, ou #error=…). La page le passe à l’appli (même site) par BroadcastChannel et par
+     localStorage, efface l’adresse, puis ferme sa fenêtre. Si le navigateur refuse de la fermer, elle dit de revenir sur Requête.
+     Rien n’est envoyé ailleurs, et la page n’a ni script ni police venus d’un autre site. -->
+<style>
+  html,body{margin:0;height:100%}
+  body{display:grid;place-items:center;background:#F4F1FF;color:#1B1340;font:600 17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center}
+  main{padding:32px 24px;max-width:340px}
+  .logo{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#6A4DF4;color:#fff;font:800 22px/1 ui-monospace,SFMono-Regular,Menlo,monospace;box-shadow:0 6px 0 #4B31C9}
+  h1{font-size:21px;margin:18px 0 6px}
+  p{margin:0;color:#5B5480;font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <span class="logo" aria-hidden="true">&gt;_</span>
+  <h1 id="t">Connexion en cours…</h1>
+  <p id="p" hidden>Tu peux fermer cette fenêtre et revenir sur Requête.</p>
+</main>
+<script>
+(function(){
+  var h=String(location.hash||'').replace(/^#/,''),p={};
+  h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0){try{p[decodeURIComponent(x.slice(0,i))]=decodeURIComponent(x.slice(i+1).replace(/\+/g,' '));}catch(e){}}});
+  try{history.replaceState(null,'',location.pathname);}catch(e){}
+  var anglais=/^en\b/i.test(navigator.language||'');
+  if(anglais){document.documentElement.lang='en';document.getElementById('t').textContent='Signing in…';document.getElementById('p').textContent='You can close this window and go back to Requête.';}
+  if(p.state&&(p.id_token||p.error)){
+    var r=JSON.stringify({state:p.state,id_token:p.id_token||'',error:p.error||'',at:Date.now()});
+    try{localStorage.setItem('rq-connexion-retour',r);}catch(e){}
+    try{var c=new BroadcastChannel('rq-connexion-retour');c.postMessage(r);c.close();}catch(e){}
+  }
+  var fait=p.error?(anglais?'Sign-in cancelled':'Connexion annulée'):(anglais?'Signed in':'C’est bon !');
+  setTimeout(function(){try{window.close();}catch(e){}},150);
+  setTimeout(function(){document.getElementById('t').textContent=fait;document.getElementById('p').hidden=false;},700);
+})();
+</script>
+</body>
+</html>

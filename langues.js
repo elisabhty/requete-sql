@@ -41,7 +41,7 @@
   /* essai : la langue n'est proposée qu'aux iPhone en essai, tant que sa traduction n'est pas terminée. */
   var LANGUES = {
     fr: { nom: 'Français', locale: 'fr-FR' },
-    en: { nom: 'English', locale: 'en-US', fichier: 'langue-en.js?v=efec0f23', defis: 'langue-en-defis.js?v=45bd0376', entretien: 'langue-en-entretien.js?v=91e56a7f' }
+    en: { nom: 'English', locale: 'en-US', fichier: 'langue-en.js?v=f1cfa365', defis: 'langue-en-defis.js?v=45bd0376', entretien: 'langue-en-entretien.js?v=91e56a7f' }
   };
   var CLE = 'requete-langue';
 
@@ -56,6 +56,15 @@
     try {
       var h = location.hostname, m = /[?&]langue=([a-z]{2})\b/.exec(location.search);
       if (m && LANGUES[m[1]] && (h === 'localhost' || h === '127.0.0.1' || navigator.webdriver)) { localStorage.setItem('requete-langue-essai', '1'); localStorage.setItem(CLE, m[1]); }
+    } catch (e) {}
+    /* 13 décembre (Elisa : « faire une version web de requete (l’app) pour que quand on clique sur commencer on est l’onboarding ») :
+       dans un navigateur, arrivée par « Commencer » sur le site (?depuis=site), l'appli prend la langue de la page du site d'où l'on
+       vient (decouvrir/en/ : l'anglais ; decouvrir/ : le français), gardée comme un choix fait dans Mon compte. */
+    try {
+      if (window.__rqWeb && /[?&]depuis=site(?![\w-])/.test(location.search)) {
+        var r = String(document.referrer || ''), mr = /\/decouvrir\/([a-z]{2})\//.exec(r), lr = mr ? mr[1] : (/\/decouvrir\//.test(r) ? 'fr' : '');
+        if (lr && LANGUES[lr] && !LANGUES[lr].essai) localStorage.setItem(CLE, lr);
+      }
     } catch (e) {}
     var voulu = lire(CLE), dispo = disponibles();
     if (voulu && dispo.indexOf(voulu) >= 0) return voulu;
