@@ -159,7 +159,9 @@
      - la description du produit, affichée sous son nom ;
      - les textes, au tutoiement de l'appli, qui mettent en avant l'essai, le 0 € et la résiliation
        (« 1 semaine essai gratuit » devient « 1 semaine d'essai gratuit », « Total dû » devient « À payer aujourd'hui ») ;
-       le renouvellement automatique est dit une fois, dans la ligne qui suit toujours (subscription_info) ;
+       12 h 47, Elisa (capture des trois lignes sous le bouton) : « fait juste un bloc » : tout tient dans la première ligne
+       (conditions, renouvellement, « Paiement sécurisé ») ; les deux autres sont vides, et RevenueCat n'affiche pas une ligne vide
+       (subscription_info), la dernière ne fait plus qu'un espace en bas (payment_step_title) ;
      - plus d'écran « Paiement effectué » (faux pour un essai à 0 €) : l'appli prend le relais tout de suite. */
   var APPARENCE = {color_page_bg: '#EEEAFF', color_product_info_bg: '#EEEAFF', color_form_bg: '#FFFFFF',
     color_buttons_primary: '#FFC83D', color_buttons_primary_text: '#1B1640', color_accent: '#6A4DF4',
@@ -179,13 +181,13 @@
       'pricing_table.enter_billing_address_to_calculate': 'Saisis ton adresse de facturation pour le calcul',
       'pricing_table.enter_state_or_postal_code_to_calculate': 'Saisis ton code postal pour le calcul',
       'pricing_table.enter_postal_code_to_calculate': 'Saisis ton code postal pour le calcul',
-      'payment_entry_page.payment_step_title': 'Paiement sécurisé',
+      'payment_entry_page.payment_step_title': '',
       'payment_entry_page.express_checkout_divider': 'OU PAR CARTE',
       'payment_entry_page.button_start_trial': 'Commencer mon essai gratuit',
-      'payment_entry_page.trial_subscription_terms_info': 'Gratuit jusqu’au {{renewalDate}}, puis {{price}} {{perFrequency}}. Résilie avant cette date et tu ne paies rien.',
-      'payment_entry_page.subscription_info': 'L’abonnement se renouvelle automatiquement. Résiliable à tout moment.',
-      'payment_entry_page.subscription_terms_info': 'En t’abonnant, tu autorises {{appName}} à te facturer selon ses conditions, jusqu’à ce que tu résilies.',
-      'payment_entry_page.subscription_terms_info_without_app_name': 'En t’abonnant, tu acceptes d’être facturé·e selon les conditions applicables, jusqu’à ce que tu résilies.',
+      'payment_entry_page.trial_subscription_terms_info': 'Gratuit jusqu’au {{renewalDate}}, puis {{price}} {{perFrequency}}, renouvelé automatiquement. Résilie avant cette date et tu ne paies rien. Paiement sécurisé.',
+      'payment_entry_page.subscription_info': '',
+      'payment_entry_page.subscription_terms_info': 'En t’abonnant, tu autorises {{appName}} à te facturer selon ses conditions. L’abonnement se renouvelle automatiquement, résiliable à tout moment. Paiement sécurisé.',
+      'payment_entry_page.subscription_terms_info_without_app_name': 'En t’abonnant, tu acceptes d’être facturé·e selon les conditions applicables. L’abonnement se renouvelle automatiquement, résiliable à tout moment. Paiement sécurisé.',
       'payment_entry_page.payment_method_error': 'Ce moyen de paiement ne passe pas. Vérifie tes informations ou essaies-en un autre.',
       'payment_entry_page.payment_method_error_card_not_supported': 'Cette carte n’est pas acceptée. Essaie avec une autre carte.',
       'loading_page.processing_payment': 'Validation en cours',
@@ -198,10 +200,13 @@
     en: {
       'product_info.total_due_today': 'Due today',
       'pricing_table.total_due_today': 'Due today',
-      'payment_entry_page.payment_step_title': 'Secure payment',
+      'payment_entry_page.payment_step_title': '',
       'payment_entry_page.express_checkout_divider': 'OR BY CARD',
       'payment_entry_page.button_start_trial': 'Start my free trial',
-      'payment_entry_page.trial_subscription_terms_info': 'Free until {{renewalDate}}, then {{price}} {{perFrequency}}. Cancel before then and you pay nothing.',
+      'payment_entry_page.trial_subscription_terms_info': 'Free until {{renewalDate}}, then {{price}} {{perFrequency}}, renewing automatically. Cancel before then and you pay nothing. Secure payment.',
+      'payment_entry_page.subscription_info': '',
+      'payment_entry_page.subscription_terms_info': 'By subscribing, you allow {{appName}} to charge you according to its terms. Renews automatically, cancel anytime. Secure payment.',
+      'payment_entry_page.subscription_terms_info_without_app_name': 'By subscribing, you agree to recurring charges under the applicable terms. Renews automatically, cancel anytime. Secure payment.',
       'loading_page.processing_payment': 'Confirming'
     }
   };

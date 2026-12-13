@@ -38,7 +38,7 @@ const PRECACHE = [
   './achat.js?v=15',
   './compte-moteurs.js?v=3',
   './connexion.js?v=8',
-  './achat-web.js?v=4',
+  './achat-web.js?v=5',
   './memo-collection.css?v=5',
   './onboarding-vitrine.css?v=91',
   './',

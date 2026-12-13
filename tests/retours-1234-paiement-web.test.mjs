@@ -6,7 +6,7 @@
    - la description du produit, affichée sous son nom ;
    - les textes, au tutoiement de l'appli : « 1 semaine d'essai gratuit » (et plus « 1 semaine essai gratuit »), « À payer
      aujourd'hui · 0 EUR », « Commencer mon essai gratuit », « Gratuit jusqu'au …, puis 44,99 EUR par an. Résilie avant cette
-     date et tu ne paies rien. », suivi de « L'abonnement se renouvelle automatiquement. Résiliable à tout moment. » ;
+     date et tu ne paies rien. » ; à 12 h 47 (« fait juste un bloc »), les mentions sous le bouton tiennent en un seul paragraphe ;
    - plus d'écran « Paiement effectué » après un essai à 0 € : l'appli prend le relais tout de suite (skipSuccessPage).
    Les textes remplacés doivent exister chez RevenueCat et garder les mêmes {{variables}}, sinon la fenêtre afficherait des trous. */
 import test from 'node:test';
@@ -86,11 +86,21 @@ test('les textes : ceux de RevenueCat, mêmes variables, au tutoiement, l’essa
   assert.equal(fr['payment_entry_page.button_start_trial'], 'Commencer mon essai gratuit', 'comme le bouton du paywall');
   assert.equal(fr['payment_entry_page.trial_subscription_terms_info']
     .replace('{{renewalDate}}', '20 déc. 2026').replace('{{price}}', '44,99 EUR').replace('{{perFrequency}}', 'par an'),
-    'Gratuit jusqu’au 20 déc. 2026, puis 44,99 EUR par an. Résilie avant cette date et tu ne paies rien.', 'la date dite clairement');
-  /* 12 h 45, vu sur le site : la ligne suivante (subscription_info) s’affiche aussi pendant l’essai ; le renouvellement automatique
-     y est dit une fois, pas deux */
-  assert.equal(fr['payment_entry_page.subscription_info'], 'L’abonnement se renouvelle automatiquement. Résiliable à tout moment.');
-  assert.ok(!/automatique/.test(fr['payment_entry_page.trial_subscription_terms_info']), 'pas de doublon');
+    'Gratuit jusqu’au 20 déc. 2026, puis 44,99 EUR par an, renouvelé automatiquement. Résilie avant cette date et tu ne paies rien. Paiement sécurisé.',
+    'la date et le renouvellement automatique dits clairement');
+  /* 12 h 47, Elisa, sa capture des trois lignes sous le bouton : « fait juste un bloc ». Tout tient dans la première ligne ; les
+     deux autres sont vides. Un texte vide retombe sur la langue par défaut (fr, vide aussi), et RevenueCat ne montre
+     subscription_info que s’il n’est pas vide. */
+  assert.equal(fr['payment_entry_page.subscription_terms_info'].replace('{{appName}}', 'Requête'),
+    'En t’abonnant, tu autorises Requête à te facturer selon ses conditions. L’abonnement se renouvelle automatiquement, résiliable à tout moment. Paiement sécurisé.');
+  for (const lg of ['fr', 'en']) {
+    assert.equal(T[lg]['payment_entry_page.subscription_info'], '', `${lg} : plus de deuxième ligne`);
+    assert.equal(T[lg]['payment_entry_page.payment_step_title'], '', `${lg} : plus de troisième ligne`);
+    for (const k of ['trial_subscription_terms_info', 'subscription_terms_info', 'subscription_terms_info_without_app_name'])
+      assert.match(T[lg]['payment_entry_page.' + k], /automati.*(Paiement sécurisé|Secure payment)\.$/, `${lg} ${k} : tout dans un bloc`);
+  }
+  assert.ok(rc.includes('a(b)&&!a(k)&&De(Fe)'), 'RevenueCat saute la ligne subscription_info vide');
+  assert.ok(rc.includes('return(n==null?void 0:n.translate(e,r))||(i==null?void 0:i.translate(e,r))||""'), 'un texte vide reste vide');
   assert.equal(fr['product_info.cancel_anytime'], 'Résiliable à tout moment');
   assert.equal(fr['payment_entry_page.express_checkout_divider'], 'OU PAR CARTE', 'pas « payer » quand on ne paie rien');
   assert.equal(fr['loading_page.processing_payment'], 'Validation en cours');
@@ -105,7 +115,7 @@ test('les textes : ceux de RevenueCat, mêmes variables, au tutoiement, l’essa
 });
 
 test('la nouvelle version du fichier part sur le site', () => {
-  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=4"></script>'));
-  assert.ok(lire('sw.js').includes("'./achat-web.js?v=4',"));
+  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=5"></script>'));
+  assert.ok(lire('sw.js').includes("'./achat-web.js?v=5',"));
   assert.ok(lire('achat-web.js').includes("13 décembre, Elisa (capture de la fenêtre de paiement) : « on peut améliorer l'ui ux de cette page ? »"));
 });
