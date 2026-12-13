@@ -222,3 +222,18 @@ Elisa : « c’est vraiment brutal et pas fluide quand on fait la connexion -> r
 - Même passage depuis « J’ai déjà un compte » (« On récupère ta progression… », puis l’abonnement), et quand on se connecte
   pour payer (« On reprend là où tu en étais… »).
 - L’app iPhone et Android ne changent pas. Tests : `tests/retours-1646-passage-connexion.test.mjs`.
+
+## 13 décembre, 17 h 00 — l’appli sur ordinateur, écran par écran
+
+Elisa : « regarde maintenant la session que j’ai ouverte pour améliorer la responsivité de manière UI UX ». Vu dans sa session
+(1 349 × 693, connectée, abonnée), section 11 de `responsive.css`, tout sous `html.rq-web` :
+
+- **Accueil (dès 1 180 px)** : deux colonnes. À gauche, la carte du cours puis le parcours (712 px au lieu de 1 040) ; à droite,
+  les chiffres et la série, qui restent en vue pendant qu’on descend. Dans le navigateur, `renderHomeHero` les regroupe dans
+  `.lq-rail` ; sur le téléphone, ils restent l’un sous l’autre, comme avant.
+- **Mon compte (dès 1 180 px)** : deux colonnes sous la carte violette (progression et accomplissements à gauche ; données,
+  réglages et aide à droite), au lieu de lignes de réglages de 1 000 px.
+- **Pratiquer** : la console seule prend toute la largeur ; « Relever un défi » à sa taille, plus un bandeau d’un bord à l’autre.
+- **Onglets** : plus de barre de titre du téléphone (« Planning », « Mon compte ») en haut, le menu à gauche le dit déjà.
+- **Souris** : les chiffres, la série et les leçons du parcours réagissent au survol (sans mouvement si on l’a désactivé).
+- Tests : `tests/retours-1700-ordi-ecrans.test.mjs`.

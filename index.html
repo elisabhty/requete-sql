@@ -7549,7 +7549,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=8">
+<link rel="stylesheet" href="responsive.css?v=9">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -28221,8 +28221,12 @@ function renderHomeHero(){
   /* Elisa, 7 novembre, 8 h 38 (sa maquette de l’accueil) : « On va essayer d’être plus positif pour cet écran. Supprime la carte
      1 séance à terminer. » La carte des activités à rattraper quitte l’accueil (le planning garde son rattrapage). Sous la carte de la
      leçon, trois chiffres sans zéro (homeStatsHTML), puis la série. */
-  const streak=typeof homeStreakHTML==='function'?homeStreakHTML():'';
-  const stats=typeof homeStatsHTML==='function'?homeStatsHTML():'';
+  /* 13 décembre, 17 h 00 (Elisa : « améliorer la responsivité de manière UI UX », dans l’appli sur ordinateur) : dans le navigateur,
+     les chiffres et la série vont ensemble dans une colonne (lq-rail) ; dès 1 180 px, elle reste à droite pendant qu’on descend dans
+     le parcours (responsive.css, 11). L’app iPhone et Android ne changent pas. */
+  const railWeb=typeof appWeb==='function'&&appWeb();
+  const streak=(typeof homeStreakHTML==='function'?homeStreakHTML():'')+(railWeb?'</div>':'');
+  const stats=(railWeb?'<div class="lq-rail">':'')+(typeof homeStatsHTML==='function'?homeStatsHTML():'');
   const name=(state.name||'').trim();
   const hiWord=typeof greetingForHour==='function'?greetingForHour(new Date().getHours()):'Bonjour';
   /* Le salut sert de titre visible ; le h1 masqué de l’écran le lit déjà. « 👋 Bonjour, Elisa ! », puis la phrase qui dit où on en
