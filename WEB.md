@@ -237,3 +237,17 @@ Elisa : « regarde maintenant la session que j’ai ouverte pour améliorer la r
 - **Onglets** : plus de barre de titre du téléphone (« Planning », « Mon compte ») en haut, le menu à gauche le dit déjà.
 - **Souris** : les chiffres, la série et les leçons du parcours réagissent au survol (sans mouvement si on l’a désactivé).
 - Tests : `tests/retours-1700-ordi-ecrans.test.mjs`.
+
+## 13 décembre — de « Commencer » aux premières questions
+
+Les règles de la section 12 de `responsive.css` concernent le navigateur. En fenêtre partagée et en paysage, la mascotte
+et les actions se placent côte à côte. Les deux réponses à la demande de statistiques gardent la même surface. Quand la
+hauteur manque, la fiche de connexion peut défiler jusqu’aux mentions. Une rotation recalcule la mise en page même pendant
+la saisie du prénom. L’ouverture du clavier seule conserve l’échelle.
+
+Depuis le site, le navigateur télécharge le moteur SQL pendant la lecture de la page. Le premier affichage attend les
+scripts de fin de page pour que le lien « J’ai déjà un compte » soit disponible même si le moteur est déjà en cache.
+
+Avec Playwright et Chromium installés, lancer `node tools/vitrine/verifier-entree.mjs` depuis la racine du dépôt.
+La variable facultative `CHROMIUM_PATH` désigne un exécutable local. Ce contrôle parcourt dix tailles de fenêtre en
+français et en anglais, avec un objectif présélectionné en anglais. Le navigateur de test bloque les appels externes.

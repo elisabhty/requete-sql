@@ -55,6 +55,16 @@
   window.__rqVersSite=1;
   var m=/[?&]partie=([A-Za-z0-9]{6})(?![A-Za-z0-9])/.exec(q);
   location.replace('decouvrir/'+(m?'?partie='+m[1].toUpperCase()+'#mobile':''));}catch(e){}})();</script>
+<!-- Dès « Commencer », lancer le téléchargement du moteur en parallèle du HTML.
+     Même mode que le fetch de sql.js (credentials: same-origin). -->
+<script>
+if(window.__rqWeb&&/[?&]depuis=site(?:&|$)/.test(location.search)){
+  const moteur=document.createElement('link');
+  moteur.rel='preload';moteur.as='fetch';moteur.crossOrigin='anonymous';
+  moteur.href='vendor/sqljs/sql-wasm.wasm';
+  document.head.appendChild(moteur);
+}
+</script>
 <!-- Elisa, 13 novembre, 11 h 49 : « modifier un cours, ajouter un parcours, modifier une faute, sans passer par une mise en prod
      Apple ». maj.js, chargé avant tout le reste : dans l’app iPhone, une version plus récente déjà téléchargée depuis requeteapp.com
      s’installe ici, sous l’écran de lancement (jamais en cours d’utilisation). Dans un navigateur, il ne fait rien. Voir maj.js. -->
@@ -7549,7 +7559,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=9">
+<link rel="stylesheet" href="responsive.css?v=10">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -21155,6 +21165,11 @@ async function boot(){
     setupEditor('ed-console','hl-console');
     renderConsoleScreen();
     await bootPorte();
+    /* Sur le web, le moteur SQL peut être prêt avant les scripts de fin de page
+       (connexion.js, achat-web.js). Le premier rendu doit déjà connaître les accès disponibles. */
+    if(window.__rqWeb&&document.readyState==='loading'){
+      await new Promise(ok=>document.addEventListener('DOMContentLoaded',ok,{once:true}));
+    }
     maybeOnboard();
     restoreNav();
     jeuFromUrl();
@@ -50721,10 +50736,19 @@ function obFit(){
   const screen=body.firstElementChild,cadre=body.parentElement,foot=root.querySelector('.ob-foot');
   /* Conditions et confidentialité : un long texte qui défile, à sa taille. */
   if(obLegalMode||!screen||!cadre){root.classList.remove(...C,'ob-fit-defile','ob-jauge');metZ(1);apres();return;}
+  /* Sur le web, l’accueil en largeur répartit la scène et les boutons dans la même grille.
+     Ses conteneurs intermédiaires n’ont alors plus de boîte à mesurer. */
+  const web=typeof appWeb==='function'&&appWeb();
+  if(web&&root.dataset.obSlide==='bonjour'&&getComputedStyle(cadre).display==='contents'){
+    root.classList.remove(...C,'ob-fit-defile','ob-jauge');metZ(1);delete root.dataset.obzCle;return;
+  }
   /* Clavier ouvert sur un champ : la page garde son échelle et défile jusqu’au champ (obChampEnVue), elle ne rapetisse pas sous
      les doigts ; elle se réajuste quand le clavier se ferme. */
-  const a=document.activeElement;
-  if(a&&body.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&root.dataset.obzSlide===root.dataset.obSlide){apres();return;}
+  /* Le clavier change la hauteur. Une rotation ou une fenêtre redimensionnée en largeur
+     peut changer le nombre de colonnes même si le champ a toujours le focus. */
+  const a=document.activeElement,largeurChangee=web&&root.dataset.obzLargeur!==String(root.clientWidth);
+  if(largeurChangee)root.dataset.obzLargeur=String(root.clientWidth);
+  if(!largeurChangee&&a&&body.contains(a)&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&root.dataset.obzSlide===root.dataset.obSlide){apres();return;}
   root.dataset.obzSlide=root.dataset.obSlide||'';
   /* La place : la hauteur du cadre de la page (.ob-slides : sous la barre d’état, au-dessus du pied). La page : #ob-body, marges
      comprises, sans ses hauteurs imposées (ob-jauge), à l’échelle essayée : getBoundingClientRect rend sa hauteur à l’écran. */
