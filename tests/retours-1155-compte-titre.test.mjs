@@ -16,7 +16,7 @@ test('plus de « Ton compte Requête » : la phrase seule, plus grande', () => {
   assert.ok(app.includes("${haut?`<b>${haut}</b>`:''}<small${haut?'':' class=\"is-seul\"'}>Connecte-toi en un geste, et c’est parti.</small>"));
   assert.ok(css.includes('html #onboarding.ob-vitrine .ob-acc-fond small.is-seul{margin-top:0;color:rgba(255,255,255,.95);font:600 18.5px/1.35 var(--v-ui);letter-spacing:-.005em;text-wrap:balance}'));
   assert.ok(css.includes('html #onboarding.ob-vitrine:is(.ob-fit-3,.ob-fit-4,.ob-fit-5) .ob-acc-fond small.is-seul{font-size:17px}'));
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=89">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=89',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=90">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=90',"));
 });
 
 test('l’encart du navigateur : « Déjà inscrit·e sur l’application ? »', () => {

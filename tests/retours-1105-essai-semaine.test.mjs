@@ -142,7 +142,7 @@ test('la frise à l’écran : la carte translucide, l’autre offre invisible m
     'html #onboarding.ob-vitrine.ob-fit-5 .ob-paywall:has(.pw-frise) .pw-ico{width:20px;height:20px}',
     'html:not([data-motion="reduce"]) #onboarding.ob-vitrine.ob-enter .pw-frise{animation:pwMonte .45s var(--v-pop) .68s both}'])
     assert.ok(css.includes(r), r);
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=89">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=89',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=90">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=90',"));
 });
 
 test('en anglais : la frise et le rappel', () => {

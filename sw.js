@@ -40,7 +40,7 @@ const PRECACHE = [
   './connexion.js?v=8',
   './achat-web.js?v=2',
   './memo-collection.css?v=5',
-  './onboarding-vitrine.css?v=89',
+  './onboarding-vitrine.css?v=90',
   './',
   './index.html',
   './home-journey.css',
