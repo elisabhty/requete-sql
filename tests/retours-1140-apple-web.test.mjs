@@ -43,7 +43,8 @@ test('dans le navigateur : « Continuer avec Apple » (fr.requete.web), puis Goo
 });
 
 test('le lien avec le téléphone, dit sous les boutons (navigateur seulement)', () => {
-  assert.ok(app.includes("</div>${typeof appWeb==='function'&&appWeb()&&authReady?obCompteWebAstuceHTML():''}${messageF}"));
+  /* 13 décembre, 15 h 37 : après « Continuer sans compte » (retours-1537) */
+  assert.ok(app.includes("      ${authReady?obSansCompteHTML():''}${typeof appWeb==='function'&&appWeb()&&authReady?obCompteWebAstuceHTML():''}"));
   const ctx = vm.createContext({});
   const i = app.indexOf('function obCompteWebAstuceHTML('), j = app.indexOf('\n}\n', i);
   vm.runInContext(app.slice(i, j + 3), ctx);

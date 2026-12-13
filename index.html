@@ -7549,7 +7549,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=5">
+<link rel="stylesheet" href="responsive.css?v=6">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -29554,6 +29554,10 @@ function psAfficher(scope,etat,v,idees){
     if(ko&&typeof buzz==='function')buzz('warning');
   }
   psBouton(scope,v);
+  /* 13 décembre, 15 h 37 (Elisa, sa capture du pseudo sur ordinateur : « on voit pas le dispo, etc. ») : la ligne « disponible » (et
+     les pseudos proposés) arrive sous le champ après la réponse de la base ; sans clavier pour relancer la mesure de la page, elle
+     restait sous le bouton jaune. Le cadre de la page la ramène en vue (obChampEnVue). */
+  if(scope==='ob'&&typeof obChampEnVue==='function'&&typeof requestAnimationFrame==='function')requestAnimationFrame(()=>requestAnimationFrame(obChampEnVue));
 }
 function psPeut(scope,v){return !!psForme(v)&&!['pris','refuse','invalide'].includes(PS.etat[scope]||'');}
 function psBouton(scope,v){
@@ -50942,7 +50946,8 @@ function obSansCompteHTML(){
   if(typeof obCompteRaison!=='undefined'&&obCompteRaison)return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obCompteRetourOffres()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>Revenir aux offres</button></div>`;
   const depuisCompte=!!state.onboarded&&obEntry==='account';
   return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obSansCompte()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>${depuisCompte?'Plus tard':'Continuer sans compte'}</button>`+
-    (depuisCompte?'':'<p class="ob-sans-compte-note">'+(typeof appWeb==='function'&&appWeb()?'Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.':natifTexte('Ta progression reste sur cet iPhone. Tu pourras te connecter plus tard, dans Mon compte.'))+'</p>')+'</div>';
+    /* 15 h 37 (Elisa : « enlève le bloc : ta progression reste sur l’appareil ») : sur le web, plus de phrase sous le bouton */
+    (depuisCompte||typeof appWeb==='function'&&appWeb()?'':'<p class="ob-sans-compte-note">'+natifTexte('Ta progression reste sur cet iPhone. Tu pourras te connecter plus tard, dans Mon compte.')+'</p>')+'</div>';
 }
 function obPasserConnexion(){
   if(obAuthReady())return;
@@ -51751,6 +51756,7 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
    lien avec le téléphone dit en clair : le même compte (Apple ou Google) que dans l’appli, et le parcours et l’abonnement suivent. Mon
    compte, dans l’appli, dit avec quoi on est connecté (« Compte connecté avec Apple »). 11 h 55 (« déjà inscrit.e sur l’application ? … enlève “Ton compte requete” pour mettre le sous texte en un peu plus gand ») :
    « Déjà inscrit·e sur l’application ? Choisis le même compte : … » (« que dans l’appli » ne se redit plus). */
+/* 13 décembre, 15 h 37 (Elisa : « continuer sans compte avant le bloc déjà inscrit·e ») : l’astuce vient après « Continuer sans compte ». */
 function obCompteWebAstuceHTML(){
   return `<p class="ob-acc-astuce"><i aria-hidden="true">📱</i><span><b>Déjà inscrit·e sur l’application&nbsp;?</b> Choisis le même compte&nbsp;: ton parcours et ton abonnement te suivent.</span></p>`;
 }
@@ -52868,8 +52874,8 @@ function paintOb(){
       <div class="ob-provider-list">
         ${OB_PROVIDERS.filter(([provider])=>provider!=='email'&&obFournisseurOk(provider)).map(bouton).join('')}
         ${obFournisseurOk('email')?`<p class="ob-divider" aria-hidden="true">ou</p>${obMailChampHTML(authReady)}`:''}
-      </div>${typeof appWeb==='function'&&appWeb()&&authReady?obCompteWebAstuceHTML():''}${messageF}<p class="ob-compte-msg" id="ob-auth-live" role="status" aria-live="polite"></p>
-      ${authReady?obSansCompteHTML():''}
+      </div>${messageF}<p class="ob-compte-msg" id="ob-auth-live" role="status" aria-live="polite"></p>
+      ${authReady?obSansCompteHTML():''}${typeof appWeb==='function'&&appWeb()&&authReady?obCompteWebAstuceHTML():''}
       ${authReady?`<p class="ob-acc-legal">${legalHtml}</p>`:''}
       </div></div>`;
     }else

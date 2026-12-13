@@ -28,8 +28,8 @@ const bloc = (src, q, depuis = 0) => {
 
 test('la feuille des tailles d’écran est chargée en dernier, et rangée pour le hors ligne', () => {
   const liens = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map(m => m[1]);
-  assert.equal(liens.at(-1), 'responsive.css?v=5', 'après toutes les autres feuilles : c’est elle qui décide de la mise en page');
-  assert.ok(sw.includes("  './responsive.css?v=5',"), 'même adresse dans le service worker');
+  assert.equal(liens.at(-1), 'responsive.css?v=6', 'après toutes les autres feuilles : c’est elle qui décide de la mise en page');
+  assert.ok(sw.includes("  './responsive.css?v=6',"), 'même adresse dans le service worker');
 });
 
 test('ordinateur : le cadre occupe la fenêtre, plus de colonne de 680 px', () => {

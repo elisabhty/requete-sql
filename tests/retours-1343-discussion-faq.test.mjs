@@ -105,9 +105,10 @@ test('le web : continuer sans compte ; le compte au moment de payer, puis l’ac
   assert.ok(app.includes("    if(obAchatApresCompte)obAchatReprendre();   // 13 décembre, 13 h 43 : connecté pour payer, l’achat reprend"));
   assert.ok(app.includes("Pour t’abonner, connecte-toi&nbsp;: ton abonnement te suivra aussi sur ton téléphone."));
   assert.ok(app.includes('>Revenir aux offres</button>'));
-  assert.ok(app.includes("'Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.'"));
+  /* 15 h 37 : plus de phrase sous « Continuer sans compte » sur le web (retours-1537) */
+  assert.ok(!app.includes("'Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.'"));
   const en = lire('langue-en.js');
-  for (const k of ['Revenir aux offres', 'Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.', 'Pour t’abonner, connecte-toi : ton abonnement te suivra aussi sur ton téléphone.', 'Connecte-toi avec le compte de ton abonnement pour le retrouver ici.']) {
+  for (const k of ['Revenir aux offres', 'Pour t’abonner, connecte-toi : ton abonnement te suivra aussi sur ton téléphone.', 'Connecte-toi avec le compte de ton abonnement pour le retrouver ici.']) {
     assert.ok(en.includes(`    "${k}": "`), k);
   }
   /* Reprendre l’achat : quand le paywall est là et les prix du compte arrivés */

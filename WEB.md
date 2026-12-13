@@ -179,3 +179,14 @@ site / appli […] vérifie qu’on est bien fluide quand on passe de page en pa
 Sur un écran large, la photo de l’avis (étape 11) est plus large que haute et le lecteur en couvre le bas : le cadrage fixe coupait
 le haut du visage. Dans un navigateur, `obTvCadrer` place le milieu du visage (`OB_TV_VISAGE`, 35 % de la hauteur de la photo) au
 milieu de ce qui reste visible au-dessus du lecteur, et recommence à chaque taille de la carte (ResizeObserver).
+
+## 13 décembre, 15 h 37 : le pseudo, la connexion, le paywall
+
+- **Le pseudo** : la ligne « Disponible » garde sa place sous le champ dès l’arrivée sur la page, et revient en vue après chaque
+  réponse de la base (`psAfficher` → `obChampEnVue`) ; elle ne tombe plus sous le bouton jaune.
+- **La connexion** : « Continuer sans compte » avant « Déjà inscrit·e sur l’application ? » ; plus de phrase dessous sur le web.
+- **Le paywall** plus aéré sur le web (plus d’espace entre le titre, les avantages, les offres, la frise et la preuve) ; un prénom
+  très long passe à la ligne.
+- Rappel : sur le web, s’abonner demande un compte (Apple ou Google) ; « Continuer sans compte » mène au paywall, et « Commencer »
+  ouvre la connexion. Un achat sans compte (identifiant anonyme de RevenueCat) est possible, mais l’abonnement ne tiendrait qu’à ce
+  navigateur.
