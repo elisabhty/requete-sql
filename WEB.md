@@ -258,3 +258,14 @@ Elisa : « le c'est bon Elisa, on récupère ta progression du site internet est
 (16 h 46) ont leur traduction dans `langue-en.js` : « All set, Elisa! », « Getting your subscription… », « Getting your offers
 ready… », « Your subscription is here, let’s go! », « Picking up where you left off… », « Getting your progress… ».
 Tests : `tests/retours-2257-passage-anglais.test.mjs`.
+
+## 13 décembre — accueil web en paysage et en fenêtre partagée
+
+La section 13 de `responsive.css` adapte les cinq onglets du menu à la hauteur disponible. Si le menu ne tient
+plus avec des boutons de 48 px, il défile indépendamment. Entre 720 et 899 px de large, la carte du cours et
+les statistiques se placent côte à côte dès que la largeur utile le permet. Sur les téléphones en paysage
+avec les onglets en bas, le module se place à côté du message de bienvenue.
+
+`node tools/vitrine/verifier-accueil.mjs` utilise le même environnement que le contrôle d’entrée. Il mesure le
+menu et la première leçon sur un rendu local isolé avec un parcours d’exemple, en français et en anglais.
+Les 17 vérifications par langue incluent une rotation dans les deux sens et une encoche simulée.

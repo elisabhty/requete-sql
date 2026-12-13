@@ -133,7 +133,14 @@ function monterWeb({google = false, apple = '', reponses = []} = {}) {
     fetch: (url, o) => { appels.push({url, corps: JSON.parse(o.body)}); const r = reponses.shift() || {status: 200, json: {}}; return Promise.resolve({ok: r.status < 400, status: r.status, json: () => Promise.resolve(r.json)}); },
     crypto: webcrypto, TextEncoder, Uint8Array, Promise, JSON, Math, Date, Number, String, Array, Error, Object, encodeURIComponent, setTimeout, clearTimeout, setInterval, clearInterval,
     screen: {width: 1280, height: 800},
-    open: u => { ouvertes.push(u); return {location: {}}; },
+    open: u => {
+      // Si le nonce est encore en préparation, la fenêtre s’ouvre immédiatement
+      // sur about:blank, puis connexion.js renseigne location.href.
+      let naviguer;
+      ouvertes.push(new Promise(ok => { naviguer = ok; }));
+      if (u !== 'about:blank') naviguer(u);
+      return {location: {set href(url) { naviguer(url); }}};
+    },
     addEventListener: (t, h) => { ecoutes[t] = h; }, removeEventListener: () => {},
     document: {createElement: () => ({}), head: {appendChild() {}}},
     CustomEvent: class { constructor(t) { this.type = t; } }, dispatchEvent: () => {},
@@ -150,10 +157,9 @@ test('connexion.js sur le web : éteint tant que Google et Apple ne sont pas ré
   assert.deepEqual([...monterWeb({apple: 'fr.requete.web'}).A.fournisseurs], ['apple']);
   const m = monterWeb({google: true, reponses: [{status: 200, json: {access_token: 'acces', refresh_token: 'renouv', expires_in: 3600, user: {id: 'u-1', email: 'e@exemple.fr', user_metadata: {full_name: 'Elisa B'}}}}]});
   assert.equal(m.A.web, true); assert.deepEqual([...m.A.fournisseurs], ['google']);
-  await new Promise(ok => setTimeout(ok, 20));   // le nonce se prépare au chargement
   const attente = m.A.signIn('google');
   assert.equal(m.ouvertes.length, 1, 'la fenêtre s’ouvre dans le geste même');
-  const u = new URL(m.ouvertes[0]);
+  const u = new URL(await m.ouvertes[0]);
   assert.equal(u.origin + u.pathname, 'https://accounts.google.com/o/oauth2/v2/auth');
   assert.equal(u.searchParams.get('client_id'), '473682844926-k354pnsj3g2i3goj23ifmeetgpe93vf7.apps.googleusercontent.com', 'le client « Web application »');
   assert.equal(u.searchParams.get('redirect_uri'), 'https://requeteapp.com/connexion-retour.html');
@@ -169,9 +175,8 @@ test('connexion.js sur le web : éteint tant que Google et Apple ne sont pas ré
   assert.ok(m.A.connecte() && !m.store.has('rq-connexion-retour'), 'la réponse est effacée une fois lue');
   /* Une autre réponse (un autre onglet) n’est pas prise */
   const m2 = monterWeb({google: true});
-  await new Promise(ok => setTimeout(ok, 20));
   const a2 = m2.A.signIn('google');
-  m2.store.set('rq-connexion-retour', JSON.stringify({state: new URL(m2.ouvertes[0]).searchParams.get('state'), error: 'access_denied'}));
+  m2.store.set('rq-connexion-retour', JSON.stringify({state: new URL(await m2.ouvertes[0]).searchParams.get('state'), error: 'access_denied'}));
   assert.equal(await a2, null, 'refusée chez Google : comme une feuille refermée');
   /* Une fenêtre bloquée se dit */
   const m3 = monterWeb({google: true}); m3.ctx.open = () => null;

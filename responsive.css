@@ -616,3 +616,72 @@ html.lq.rq-web #onboarding.ob-vitrine.ob-fit-defile .ob-screen.ob-account.is-feu
   html.lq.rq-web #onboarding.ob-vitrine .ob-account.is-feuille .ob-provider-list{grid-row:1/3;margin-top:0!important}
   html.lq.rq-web #onboarding.ob-vitrine .ob-acc-legal{margin-top:8px}
 }
+
+/* ---------- 13. Le menu et l’accueil web en fenêtre partagée et en paysage ---------- */
+/* Cinq onglets, avec leur libellé et une cible d’au moins 48 px. Quand la hauteur
+   devient insuffisante même sans le logo, le menu défile indépendamment. */
+@media (min-width:720px) and (max-height:459px){
+  html.lq.rq-web #app>.tabbar.tabbar{
+    padding-block:max(8px,var(--safe-top)) max(8px,var(--safe-bottom));gap:2px;
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  html.lq.rq-web #app>.tabbar.tabbar::before{width:34px;height:34px;margin-block:2px 10px}
+  html.lq.rq-web #app>.tabbar.tabbar::after{top:17px}
+  html.lq.rq-web #app>.tabbar .tab{flex-shrink:1!important;min-height:48px;padding-block:2px}
+}
+@media (min-width:720px) and (max-height:329px){
+  html.lq.rq-web #app>.tabbar.tabbar::before,html.lq.rq-web #app>.tabbar.tabbar::after{content:none}
+}
+@media (min-width:720px) and (max-width:1023px) and (max-height:459px){
+  html.lq.rq-web #app>.tabbar .tab{gap:3px}
+  html.lq.rq-web #app>.tabbar #badge-planning:not([hidden]){top:calc(50% - 24px)}
+}
+/* L’encoche ne doit pas recouvrir les onglets lorsque le téléphone est couché. */
+@media (min-width:720px) and (max-width:1023px){
+  html.lq.rq-web #app{--rq-side:calc(92px + var(--safe-left))}
+  html.lq.rq-web #app>.tabbar.tabbar{padding-left:calc(10px + var(--safe-left))}
+  html.lq.rq-web body:not(.in-lesson) #app>.stage{margin-right:max(0px,calc(var(--safe-right) - 16px))}
+}
+
+/* La largeur réellement disponible décide si la série tient à côté de la leçon.
+   Sur deux lignes, chaque carte reprend toute la largeur. */
+@media (min-width:720px) and (max-width:899px){
+  html.lq.rq-web #scr-learn>#home-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:start}
+  html.lq.rq-web #scr-learn #home-hero>.lq-hero{flex:2 1 320px;min-width:0;margin:0!important}
+  html.lq.rq-web #scr-learn #home-hero>.lq-rail{flex:1 1 280px;margin:0}
+}
+@media (min-width:720px) and (max-width:1179px) and (min-height:501px){
+  html.lq.rq-web #scr-learn #home-hero>.lq-rail{grid-row:1 / -1;align-self:stretch}
+  html.lq.rq-web #scr-learn .lq-rail>.lq-streak{flex-grow:1}
+}
+/* Trois chiffres et leur icône dans une colonne de 280 px. */
+@media (min-width:720px){
+  html.lq.rq-web .lq-rail .lq-stat{padding-inline:8px;column-gap:5px}
+  html.lq.rq-web .lq-rail .lq-stat-ic{width:25px;height:25px}
+  html.lq.rq-web .lq-rail .lq-stat>b{font-size:19px}
+  html.lq.rq-web .lq-rail .lq-stat>span:last-child{overflow-wrap:anywhere}
+}
+
+/* La leçon garde un grand bouton en paysage. La mascotte et les espacements
+   se réduisent en premier, le texte peut toujours passer à la ligne. */
+@media (min-width:540px) and (max-height:500px){
+  html.lq.rq-web #scr-learn>.lgtitle{min-height:0;padding-top:var(--safe-top)!important;padding-bottom:0}
+  html.lq.rq-web #scr-learn>.lgtitle .journey-brand{display:none!important}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon{padding:12px 16px 16px}
+  html.lq.rq-web #scr-learn .lq-hi-sub{margin-bottom:8px}
+  html.lq.rq-web #scr-learn .lq-hero>.lq-hi-sub+.lq-a-kick{margin-top:8px!important}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon .lq-a-main{margin-top:6px}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon .mascot-stk{width:clamp(54px,17dvh,78px)}
+  html.lq.rq-web #scr-learn .lq-a-titre{font-size:22px}
+  html.lq.rq-web #scr-learn .lq-a-prog{margin-top:7px}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon .lq-hero-cta{margin-top:10px;min-height:54px}
+}
+/* Avec les onglets en bas, placer le module à côté du bonjour libère une ligne. */
+@media (min-width:540px) and (max-width:719px) and (max-height:400px){
+  html.lq.rq-web #app{max-width:none}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon{
+    display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:12px}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon>:is(.lq-hero-hi,.lq-hi-sub){grid-column:1;min-width:0}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon>.lq-a-kick{
+    grid-column:2;grid-row:1/3;align-self:center;justify-content:end;margin-top:0!important;overflow-wrap:anywhere}
+  html.lq.rq-web #scr-learn .lq-hero.is-lecon>:is(.lq-a-main,.lq-hero-cta){grid-column:1/-1}
+}
