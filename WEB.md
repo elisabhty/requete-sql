@@ -187,9 +187,9 @@ milieu de ce qui reste visible au-dessus du lecteur, et recommence à chaque tai
 - **La connexion** : « Continuer sans compte » avant « Déjà inscrit·e sur l’application ? » ; plus de phrase dessous sur le web.
 - **Le paywall** plus aéré sur le web (plus d’espace entre le titre, les avantages, les offres, la frise et la preuve) ; un prénom
   très long passe à la ligne.
-- Rappel : sur le web, s’abonner demande un compte (Apple ou Google) ; « Continuer sans compte » mène au paywall, et « Commencer »
-  ouvre la connexion. Un achat sans compte (identifiant anonyme de RevenueCat) est possible, mais l’abonnement ne tiendrait qu’à ce
-  navigateur.
+- Sur le web, s’abonner demande un compte (Apple ou Google) ; « Continuer sans compte » mène au paywall, et « Commencer » ouvre la
+  connexion. Un achat sans compte (identifiant anonyme de RevenueCat) aurait été possible, mais l’abonnement n’aurait tenu qu’à ce
+  navigateur. **Décision d’Elisa, 13 décembre, 16 h 09 : « oui compte obligatoire ».** Pas d’achat anonyme.
 
 ## 13 décembre, 15 h 56 : le paywall dans une fenêtre basse
 
