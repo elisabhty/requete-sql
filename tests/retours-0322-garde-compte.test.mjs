@@ -178,6 +178,6 @@ test('réf. 5 : pendant le saut de joie, l’animation d’arrivée reste dans l
 });
 
 test('les feuilles de style et le cache changent de version', () => {
-  assert.ok(app.includes('ludique.css?v=397') && app.includes('onboarding-vitrine.css?v=87'));
+  assert.ok(app.includes('ludique.css?v=397') && app.includes('onboarding-vitrine.css?v=88'));
   assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3174';"));
 });

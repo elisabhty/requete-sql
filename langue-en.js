@@ -7857,6 +7857,9 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "Commencer pour {prix}": "Start for {prix}",
     "{zero} aujourd’hui · Résiliable à tout moment": "{zero} today · Cancel anytime",
     "Accès immédiat · Résiliable à tout moment": "Instant access · Cancel anytime",
-    "Résiliable": "Cancel anytime"
+    "Résiliable": "Cancel anytime",
+    /* 13 décembre, 11 h 40 : le compte dans le navigateur */
+    "<1>Déjà inscrit·e sur ton téléphone ?</1> Choisis le même compte que dans l’appli : ton parcours et ton abonnement te suivent.": "<1>Already signed up on your phone?</1> Pick the same account as in the app: your path and your subscription come with you.",
+    "Déjà inscrit·e sur ton téléphone ?": "Already signed up on your phone?"
   }
 });

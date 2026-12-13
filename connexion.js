@@ -68,7 +68,12 @@
      JavaScript) et https://requeteapp.com/connexion-retour.html (URI de redirection) : la connexion Google du web est ouverte. Apple
      sur le web attend toujours son identifiant de services (APPLE_WEB). */
   var WEB_GOOGLE = true;
-  var APPLE_WEB = '';
+  /* 13 décembre, 11 h 40 (Elisa : « pouvoir se connecter avec apple car sur mon appli comment les gens vont faire le lien et qu’est ce qu’on peut mettre d’autre comme connexion sur ordi de pratique ») : l’identifiant de
+     services « fr.requete.web » existe (Apple Developer : Sign in with Apple, App ID principal fr.requete.app, domaine requeteapp.com,
+     retour https://requeteapp.com/connexion-retour.html) et Supabase le connaît (Apple › Client IDs : fr.requete.app,fr.requete.web).
+     Rattaché à l’App ID de l’appli, il donne le même identifiant Apple que l’iPhone : qui s’est inscrit avec Apple sur son téléphone
+     retrouve sur l’ordinateur le même compte Requête, donc son parcours et son abonnement. */
+  var APPLE_WEB = 'fr.requete.web';
   var RETOUR = 'https://requeteapp.com/connexion-retour.html';
   if (!ACTIVE) return;
   var C = window.Capacitor;

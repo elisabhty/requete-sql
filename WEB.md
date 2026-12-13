@@ -30,7 +30,8 @@ aussi l’appli sur le téléphone, et inversement, pour le même compte Requêt
    - Origines JavaScript autorisées : `https://requeteapp.com` ;
    - URI de redirection autorisés : `https://requeteapp.com/connexion-retour.html` ;
    - puis `var WEB_GOOGLE = true;` dans `connexion.js`. ✅
-4. **Apple** (facultatif, pour « Continuer avec Apple » sur le web) :
+4. **Apple** (« Continuer avec Apple » sur le web) ✅ (13 décembre, 11 h 40 : Services ID `fr.requete.web`, App ID principal `fr.requete.app`,
+   retours `https://requeteapp.com/connexion-retour.html` et celui de Supabase ; Supabase › Apple › Client IDs : `fr.requete.app,fr.requete.web`) :
    - Certificates, Identifiers & Profiles › Identifiers › **Services IDs** : créer par exemple `fr.requete.web`, cocher « Sign in with Apple »,
      App ID principal `fr.requete.app`, domaine `requeteapp.com`, URL de retour `https://requeteapp.com/connexion-retour.html` ;
    - Supabase › Authentication › Providers › Apple › Client IDs : `fr.requete.app,fr.requete.web` ;
@@ -80,4 +81,15 @@ vérifier les études, met surtout l’accent sur les mots : essai / 0 euros auj
   (l’appli n’en délivre pas, voir les Conditions), le prix barré de 311,48 € (jamais pratiqué), 0,86 € par semaine écrit plus gros
   que 44,99 € par an (Apple refuse : le montant facturé doit rester le prix le plus visible), « annulable en 1 clic » (faux sur
   iPhone), les noms de marques.
+
+## Le lien entre le téléphone et l’ordinateur (13 décembre, 11 h 40)
+
+Elisa : « comment les gens vont faire le lien ». Le compte Requête est le lien : le même compte (Apple ou Google) sur le téléphone et
+sur l’ordinateur donne le même identifiant Supabase, donc le même parcours et le même abonnement (RevenueCat suit cet identifiant).
+Apple sur le web passe par un identifiant de services rattaché à l’App ID de l’appli : Apple donne alors le même identifiant d’utilisateur
+que sur l’iPhone, même avec « Masquer mon adresse e-mail ». La page du compte du navigateur le dit sous ses boutons ; Mon compte, dans
+l’appli, dit avec quoi on est connecté.
+
+Prochaine idée (pas faite) : « Se connecter avec ton téléphone », un QR code sur l’ordinateur, scanné avec l’appli déjà connectée
+(comme WhatsApp Web) ; il faut une publication de l’appli.
 

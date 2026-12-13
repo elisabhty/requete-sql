@@ -125,7 +125,8 @@ function monterWeb({google = false, apple = '', reponses = []} = {}) {
   /* 13 décembre, 11 h 05 (Elisa : « là c à toi ») : la connexion Google du web est ouverte (WEB_GOOGLE = true) ; le test règle
      l’interrupteur lui-même, pour essayer aussi le web sans fournisseur. */
   code = code.replace(/var WEB_GOOGLE = (true|false);/, `var WEB_GOOGLE = ${google};`);
-  if (apple) code = code.replace("var APPLE_WEB = '';", `var APPLE_WEB = '${apple}';`);
+  /* 13 décembre, 11 h 40 : Apple est branché sur le web (APPLE_WEB = 'fr.requete.web') ; le test règle l’identifiant lui-même */
+  code = code.replace(/var APPLE_WEB = '[^']*';/, `var APPLE_WEB = '${apple}';`);
   const store = new Map(), appels = [], ouvertes = [], ecoutes = {};
   const ctx = {
     __rqWeb: true,
@@ -232,6 +233,6 @@ test('achat-web.js : éteint sans clé ; sous l’identifiant du compte, les pri
   assert.equal(p.A.etat(), 'inconnu');
   /* Le moteur de RevenueCat n’entre pas dans l’app */
   assert.ok(lire('scripts/build-www.mjs').includes('const webSeulement = src => /[\\\\/]vendor[\\\\/]revenuecat([\\\\/]|$)/.test(src);'));
-  assert.ok(app.includes('<script src="connexion.js?v=7"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=2"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=8"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=2"></script>'));
   assert.ok(lire('vendor/revenuecat/LICENSE').startsWith('MIT License'));
 });
