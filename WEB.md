@@ -93,3 +93,28 @@ l’appli, dit avec quoi on est connecté.
 Prochaine idée (pas faite) : « Se connecter avec ton téléphone », un QR code sur l’ordinateur, scanné avec l’appli déjà connectée
 (comme WhatsApp Web) ; il faut une publication de l’appli.
 
+
+## La discussion du site (13 décembre)
+
+Elisa, 12 h 54 : « est-ce qu'on peut faire comme un chat mais avec le chat en bas avec une bulle on peut parler avec lui, mais comment
+je peux répondre à la personne ? » ; « oui » à la bulle faite maison, réponses depuis Telegram ; 13 h 01 : seulement sur le site, elle
+s'arrête au passage dans l'appli.
+
+- **La bulle** (`decouvrir/discussion.js`, `discussion.css`, `discussion-chat.webp`) : la mascotte en bas à droite des pages du site
+  (accueil, fiche d'un parcours, conditions, confidentialité, mentions légales ; en français et en anglais). Pas sur la vidéo de
+  « Commencer », ni la connexion, ni l'appli, ni une page ouverte depuis l'appli. Trois questions toutes prêtes, un e-mail facultatif
+  pour recevoir la réponse si l'on quitte le site.
+- **La base** (`supabase/migrations/20261213120643_discussion_site.sql`) : des tables privées ; le site n'appelle que
+  `discussion_envoyer`, `discussion_lire` et `discussion_email`, avec une clé tirée au hasard par le navigateur (la base n'en garde que
+  l'empreinte). Garde-fous contre les abus ; une discussion est effacée 12 mois après son dernier message.
+- **Telegram** (`supabase/functions/discussion-telegram`) : chaque message arrive chez Elisa par son bot ; « Répondre » sur le message
+  l'envoie dans la bulle (👍 sur sa réponse quand c'est arrivé) ; si la personne a quitté le site et laissé son e-mail, la réponse part
+  aussi par e-mail (Resend, avec `RESEND_API_KEY` et `ALERTE_MAIL_DE` déjà là pour les retours de l'appli ; tant que le domaine
+  requeteapp.com n'est pas vérifié chez Resend, l'e-mail ne peut pas partir et le bot le dit).
+
+**À faire une fois, par Elisa** :
+1. Telegram › @BotFather › `/newbot` : un nom (« Requête Aide ») et un identifiant finissant par `bot` ; copier la clé donnée.
+2. supabase.com › projet requete-sql › Edge Functions › Secrets › Add new secret : `TELEGRAM_BOT_TOKEN`, avec cette clé.
+3. Ouvrir https://ynuenrxozcpkrjdbeftc.supabase.co/functions/v1/discussion-telegram?installer=1 : la page donne un lien `t.me/…` ;
+   l'ouvrir sur le téléphone et toucher « Démarrer ». Le bot répond « C'est relié ✅ ».
+Pour relier un autre compte Telegram : vider `requete_private.discussion_telegram`, puis recommencer l'étape 3.

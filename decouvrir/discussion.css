@@ -1,0 +1,133 @@
+/* La bulle de discussion du site (decouvrir/discussion.js). Elisa, 13 décembre, 12 h 54 : « faire comme un chat mais avec le chat
+   en bas avec une bulle » ; seulement sur le site. La mascotte en bas à droite ; ouverte, une fenêtre de discussion (plein écran sur
+   un téléphone). Couleurs et polices de la vitrine (vitrine.css), avec des valeurs de secours. */
+.rqd{--rqd-accent:#6A4DF4;--rqd-accent-ink:#5335E0;--rqd-ink:#1B1640;--rqd-ink-2:#4E4872;--rqd-ink-3:#6A6490;--rqd-line:#E9E5F7;
+  --rqd-bg:#F7F6FD;--rqd-soft:#EEE9FF;--rqd-sun:#FFC83D;--rqd-ko:#D2434A;
+  --rqd-ui:var(--ui,'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif);
+  --rqd-display:var(--display,'Bricolage Grotesque','Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif);
+  position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:80;
+  font:500 15px/1.45 var(--rqd-ui);color:var(--rqd-ink);-webkit-font-smoothing:antialiased}
+.rqd *{box-sizing:border-box}
+.rqd [hidden]{display:none!important}
+.rqd-sr,.rqd-pot{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+
+/* Le chat */
+.rqd-bouton{position:relative;display:block;width:64px;height:64px;padding:0;border:3px solid #fff;border-radius:50%;cursor:pointer;
+  background:radial-gradient(circle at 50% 38%,#fff 0,#F3EFFF 58%,#E3DAFF 100%);
+  box-shadow:0 16px 32px -12px rgba(83,53,224,.6),0 3px 10px -4px rgba(27,22,64,.25),0 0 0 1px rgba(106,77,244,.16);
+  transform:translateY(16px) scale(.6);opacity:0;transition:transform .45s cubic-bezier(.3,1.5,.5,1),opacity .25s,box-shadow .2s;
+  -webkit-tap-highlight-color:transparent}
+.rqd.rqd-la .rqd-bouton{transform:none;opacity:1}
+.rqd.rqd-la .rqd-bouton:hover{transform:translateY(-2px) scale(1.04)}
+.rqd.rqd-la .rqd-bouton:active{transform:scale(.96)}
+.rqd-bouton:focus-visible,.rqd-fermer:focus-visible,.rqd-envoyer:focus-visible,.rqd-idee:focus-visible,.rqd-coucou-x:focus-visible{outline:3px solid var(--rqd-sun);outline-offset:3px}
+.rqd-tete{display:block;width:100%;height:100%;border-radius:50%;background:url(discussion-chat.webp) 50% 28%/112% no-repeat}
+.rqd-pastille{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--rqd-ko);
+  color:#fff;font:800 12px/22px var(--rqd-ui);text-align:center;box-shadow:0 0 0 2.5px #fff}
+.rqd[data-etat="ouvert"] .rqd-bouton{box-shadow:0 10px 24px -12px rgba(83,53,224,.55),0 0 0 1px rgba(106,77,244,.16)}
+
+/* Le petit mot à côté du chat */
+.rqd-coucou{position:absolute;right:4px;bottom:76px;width:max-content;max-width:min(260px,calc(100vw - 40px));padding:11px 34px 11px 14px;
+  border-radius:18px 18px 6px 18px;background:#fff;color:var(--rqd-ink);box-shadow:0 18px 40px -18px rgba(52,34,150,.45),0 0 0 1px var(--rqd-line);
+  animation:rqd-pop .35s cubic-bezier(.3,1.4,.5,1)}
+.rqd-coucou-t{margin:0;font:650 14.5px/1.35 var(--rqd-ui);cursor:pointer}
+.rqd-coucou-reponse .rqd-coucou-t{font-weight:550}
+.rqd-coucou-x{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:4px;border:0;border-radius:50%;background:transparent;color:var(--rqd-ink-3);cursor:pointer}
+.rqd-coucou-x svg{display:block;width:100%;height:100%}
+.rqd-coucou-x:hover{background:var(--rqd-soft)}
+@keyframes rqd-pop{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
+
+/* La fenêtre */
+.rqd-panneau{position:absolute;right:0;bottom:80px;display:flex;flex-direction:column;width:min(380px,calc(100vw - 36px));
+  height:min(620px,calc(100dvh - 120px));overflow:hidden;border-radius:26px;background:#fff;
+  box-shadow:0 30px 70px -24px rgba(36,22,120,.5),0 8px 24px -14px rgba(27,22,64,.3),0 0 0 1px rgba(106,77,244,.12);
+  transform-origin:100% 100%;animation:rqd-ouvre .26s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes rqd-ouvre{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.rqd-haut{display:flex;align-items:center;gap:12px;padding:16px 14px 16px 16px;color:#fff;
+  background:var(--deep,linear-gradient(170deg,#6E50F6 0%,#5538E6 48%,#4529CC 100%))}
+.rqd-haut .rqd-tete{flex:none;width:46px;height:46px;border:2.5px solid rgba(255,255,255,.9);background-color:#F3EFFF}
+.rqd-haut-t{flex:1;min-width:0}
+.rqd-haut h2{margin:0;font:800 19px/1.15 var(--rqd-display);letter-spacing:-.01em;color:#fff}
+.rqd-haut p{margin:3px 0 0;font:550 13px/1.3 var(--rqd-ui);color:rgba(255,255,255,.86);text-wrap:balance}
+.rqd-fermer{flex:none;width:38px;height:38px;padding:9px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
+.rqd-fermer:hover{background:rgba(255,255,255,.24)}
+.rqd-fermer svg{display:block;width:100%;height:100%}
+
+/* Le fil */
+.rqd-fil{flex:1;display:flex;flex-direction:column;gap:6px;padding:16px 14px 12px;overflow-y:auto;overscroll-behavior:contain;background:var(--rqd-bg)}
+.rqd-l{display:flex;align-items:flex-end;gap:8px;max-width:100%}
+.rqd-l-moi{justify-content:flex-end}
+.rqd-col{display:flex;flex-direction:column;min-width:0;max-width:82%}
+.rqd-l-moi .rqd-col{align-items:flex-end}
+.rqd-av{flex:none;width:30px;height:30px;border-radius:50%}
+.rqd-av-chat{background:#F3EFFF url(discussion-chat.webp) 50% 28%/112% no-repeat;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--rqd-line)}
+.rqd-av-elisa{display:grid;place-items:center;background:var(--rqd-sun);color:var(--rqd-ink);font:800 13px/1 var(--rqd-display)}
+.rqd-av-vide{visibility:hidden}
+.rqd-b{margin:0;padding:10px 13px;border-radius:19px;white-space:pre-wrap;overflow-wrap:anywhere;font:500 15px/1.45 var(--rqd-ui)}
+.rqd-b a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.rqd-l-chat .rqd-b,.rqd-l-elisa .rqd-b{background:#fff;border:1px solid var(--rqd-line);border-bottom-left-radius:7px;color:var(--rqd-ink)}
+.rqd-l-chat .rqd-b{max-width:calc(82% + 38px)}
+.rqd-l-elisa .rqd-b a{color:var(--rqd-accent-ink)}
+.rqd-l-moi .rqd-b{background:var(--rqd-accent);color:#fff;border-bottom-right-radius:7px}
+.rqd-l-recu .rqd-b{background:var(--rqd-soft);border-color:transparent;color:var(--rqd-ink-2);font-size:14px}
+.rqd-nom{margin:0 0 3px 4px;font:700 12px/1.2 var(--rqd-ui);color:var(--rqd-ink-3)}
+.rqd-h{margin:4px 6px 4px;font:550 11.5px/1.2 var(--rqd-ui);color:var(--rqd-ink-3)}
+.rqd-envoi .rqd-b{opacity:.65}
+.rqd-rate .rqd-b{background:#fff;color:var(--rqd-ink);border:1.5px dashed var(--rqd-ko)}
+.rqd-rate .rqd-h{color:var(--rqd-ko);text-align:right}
+.rqd-reessayer,.rqd-lien{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--rqd-accent-ink);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.rqd-rate .rqd-reessayer{color:var(--rqd-ko)}
+.rqd-idees{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 4px 38px}
+.rqd-idee{padding:8px 13px;border:1.5px solid #D8CFFB;border-radius:999px;background:#fff;color:var(--rqd-accent-ink);
+  font:650 13.5px/1.25 var(--rqd-ui);text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.rqd-idee:hover{background:var(--rqd-soft);border-color:var(--rqd-accent)}
+.rqd-idee:active{transform:scale(.97)}
+.rqd-erreur{margin:6px 4px 0;font:600 13px/1.35 var(--rqd-ui);color:var(--rqd-ko);text-align:center}
+
+/* L'e-mail facultatif */
+.rqd-mail{display:flex;flex-direction:column;gap:6px;margin:8px 0 2px 38px;padding:13px 14px;border-radius:18px;background:#fff;
+  border:1px solid var(--rqd-line);box-shadow:0 10px 24px -20px rgba(52,34,150,.5)}
+.rqd-mail b{font:750 14.5px/1.25 var(--rqd-ui)}
+.rqd-mail-t{font:500 13.5px/1.4 var(--rqd-ui);color:var(--rqd-ink-2)}
+.rqd-mail-l{display:flex;gap:7px;margin-top:3px}
+.rqd-mail input{flex:1;min-width:0;height:42px;padding:0 13px;border:1.5px solid #D8CFFB;border-radius:13px;background:var(--rqd-bg);
+  font:500 15px/1 var(--rqd-ui);color:var(--rqd-ink);outline:none}
+.rqd-mail input:focus{border-color:var(--rqd-accent);background:#fff;box-shadow:0 0 0 3px rgba(106,77,244,.15)}
+.rqd-mail-ok{flex:none;height:42px;padding:0 17px;border:0;border-radius:13px;background:var(--rqd-accent);color:#fff;font:750 14.5px/1 var(--rqd-ui);cursor:pointer}
+.rqd-mail-ok:disabled{opacity:.6;cursor:default}
+.rqd-mail-err:empty{display:none}
+.rqd-mail-err{font:600 12.5px/1.3 var(--rqd-ui);color:var(--rqd-ko)}
+.rqd-mail-tard{align-self:flex-start;font-size:13px;color:var(--rqd-ink-3)}
+.rqd-mail-note{margin:8px 6px 0 38px;font:550 12.5px/1.4 var(--rqd-ui);color:var(--rqd-ink-3)}
+.rqd-mail-note .rqd-lien{font-size:12.5px}
+
+/* Écrire */
+.rqd-ecrire{display:flex;align-items:flex-end;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--rqd-line);background:#fff}
+.rqd-ecrire textarea{flex:1;min-width:0;max-height:132px;padding:11px 15px;border:1.5px solid transparent;border-radius:22px;background:#F2EFFC;
+  font:500 16px/1.4 var(--rqd-ui);color:var(--rqd-ink);resize:none;outline:none;overflow-y:auto}
+.rqd-ecrire textarea::placeholder{color:#8C86AE}
+.rqd-ecrire textarea:focus{border-color:#CFC4FA;background:#fff}
+.rqd-envoyer{flex:none;width:46px;height:46px;padding:11px;border:0;border-radius:50%;background:var(--rqd-accent);color:#fff;cursor:pointer;
+  box-shadow:0 8px 18px -10px rgba(83,53,224,.8);transition:transform .15s,opacity .15s}
+.rqd-envoyer svg{display:block;width:100%;height:100%;transform:translateX(1px)}
+.rqd-envoyer:disabled{opacity:.35;box-shadow:none;cursor:default}
+.rqd-envoyer:not(:disabled):active{transform:scale(.93)}
+.rqd-pied{margin:0;padding:0 12px calc(9px + env(safe-area-inset-bottom));background:#fff;font:550 11.5px/1.3 var(--rqd-ui);color:var(--rqd-ink-3);text-align:center}
+.rqd-pied a{color:inherit;text-underline-offset:2px}
+
+/* Sur un téléphone : la fenêtre prend tout l’écran, la page ne défile plus derrière */
+@media (max-width:560px){
+  .rqd{right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
+  .rqd-bouton{width:58px;height:58px}
+  .rqd-coucou{bottom:70px}
+  .rqd[data-etat="ouvert"]{inset:0}
+  .rqd[data-etat="ouvert"] .rqd-bouton{display:none}
+  .rqd-panneau{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border-radius:0;animation-name:rqd-monte}
+  .rqd-haut{padding-top:max(14px,env(safe-area-inset-top))}
+  html.rqd-ouverte,html.rqd-ouverte body{overflow:hidden}
+}
+@keyframes rqd-monte{from{opacity:.4;transform:translateY(40px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .rqd-bouton,.rqd-panneau,.rqd-coucou{transition:none;animation:none}
+}
+@media print{.rqd{display:none}}

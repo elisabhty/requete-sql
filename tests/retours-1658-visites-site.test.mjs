@@ -93,8 +93,9 @@ test('chaque page du site le charge, avec l’empreinte de son contenu ; les pag
 });
 
 test('la page de confidentialité le dit, en français et en anglais', () => {
+  /* 13 décembre : la phrase des cookies dit aussi la clé de la discussion du site (retours-1254-discussion-site) */
   const fr = lire('decouvrir/confidentialite.html'), en = lire('decouvrir/en/confidentialite.html');
-  assert.ok(fr.includes('Ce site ne dépose aucun cookie et ne garde sur ton appareil que la langue choisie. Il compte lui-même ses visites, de façon anonyme&nbsp;: la page affichée, sa langue, le nom du site d’où tu arrives et le type d’appareil (téléphone ou ordinateur), sans adresse IP ni identifiant.'));
+  assert.ok(fr.includes('Ce site ne dépose aucun cookie et ne garde sur ton appareil que la langue choisie et, si tu écris dans la bulle de discussion, la clé qui retrouve ta discussion (le temps de ta visite, il retient aussi que tu as vu le petit mot de la bulle). Il compte lui-même ses visites, de façon anonyme&nbsp;: la page affichée, sa langue, le nom du site d’où tu arrives et le type d’appareil (téléphone ou ordinateur), sans adresse IP ni identifiant.'));
   assert.ok(fr.includes('<li><b>Les visites du site</b>&nbsp;: effacées automatiquement au bout de 13&nbsp;mois.</li>'));
   assert.ok(en.includes('It counts its own visits, anonymously') && en.includes('<b>Website visits</b>: automatically deleted after 13 months.'));
 });
