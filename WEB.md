@@ -190,6 +190,8 @@ milieu de ce qui reste visible au-dessus du lecteur, et recommence à chaque tai
 - Sur le web, s’abonner demande un compte (Apple ou Google) ; « Continuer sans compte » mène au paywall, et « Commencer » ouvre la
   connexion. Un achat sans compte (identifiant anonyme de RevenueCat) aurait été possible, mais l’abonnement n’aurait tenu qu’à ce
   navigateur. **Décision d’Elisa, 13 décembre, 16 h 09 : « oui compte obligatoire ».** Pas d’achat anonyme.
+  16 h 10 (« enlève du coup le continuer sans compte ») : la page de connexion du web ne propose plus « Continuer sans compte » (l’app
+  iPhone et Android le gardent ; depuis Mon compte, « Plus tard » reste).
 
 ## 13 décembre, 15 h 56 : le paywall dans une fenêtre basse
 

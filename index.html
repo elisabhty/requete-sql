@@ -50945,6 +50945,10 @@ function obSansCompteHTML(){
      Ouverte pour payer (obCompteRaison), la page propose de revenir aux offres. */
   if(typeof obCompteRaison!=='undefined'&&obCompteRaison)return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obCompteRetourOffres()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>Revenir aux offres</button></div>`;
   const depuisCompte=!!state.onboarded&&obEntry==='account';
+  /* 13 décembre, 16 h 10 (Elisa : « oui compte obligatoire », puis « enlève du coup le continuer sans compte ») : sur le web, le compte est
+     demandé pour s’abonner, et l’appli ne s’ouvre qu’abonné : « Continuer sans compte » menait au paywall, puis de nouveau à la
+     connexion. Il n’est plus proposé dans le navigateur (l’app iPhone et Android le gardent ; depuis Mon compte, « Plus tard » reste). */
+  if(!depuisCompte&&typeof appWeb==='function'&&appWeb())return '';
   return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obSansCompte()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>${depuisCompte?'Plus tard':'Continuer sans compte'}</button>`+
     /* 15 h 37 (Elisa : « enlève le bloc : ta progression reste sur l’appareil ») : sur le web, plus de phrase sous le bouton */
     (depuisCompte||typeof appWeb==='function'&&appWeb()?'':'<p class="ob-sans-compte-note">'+natifTexte('Ta progression reste sur cet iPhone. Tu pourras te connecter plus tard, dans Mon compte.')+'</p>')+'</div>';
