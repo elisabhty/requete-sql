@@ -60,7 +60,7 @@ test('sur l’appareil : rien avant le premier message, puis une clé au hasard 
 test('les textes : tutoiement, espaces insécables du français, et l’anglais', () => {
   const fr = js.slice(js.indexOf("  } : {\n    bouton: 'Une question"), js.indexOf('  };', js.indexOf("  } : {\n    bouton: 'Une question")));
   for (const m of fr.matchAll(/'([^'\n]*)'/g)) assert.ok(!/ [?!:]/.test(m[1]), `espace insécable avant ? ! : dans « ${m[1]} »`);
-  assert.ok(fr.includes('Appuie sur la bulle si tu as besoin d’aide 🐾'), '13 h 43 : le petit mot de la mascotte');
+  assert.ok(fr.includes('Tu as besoin d’aide\u00a0?'), '14 h 53 : le petit mot de la mascotte, après les trois points');
   assert.ok(fr.includes('Choisis une question fréquente ou écris la tienne : Requête te répond.'));
   /* 13 h 43 : les trois questions toutes prêtes laissent la place à celles de la FAQ (retours-1343-discussion-faq.test.mjs) */
   assert.ok(js.includes("var EN = /^en\\b/i.test(document.documentElement.lang || '');"), 'la langue de la page');

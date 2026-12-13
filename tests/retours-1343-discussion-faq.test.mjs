@@ -64,7 +64,7 @@ test('« Requête est en train d’écrire… » : avant une réponse de la FAQ,
   assert.equal(ctx.delai('x'.repeat(2000)), 2200);
   assert.ok(js.includes('}, delai(FAQ[i].a));'));
   /* Question tapée : les points 1,5 s, puis le message de réception (la vraie réponse vient d’Elisa, plus tard) */
-  assert.ok(js.includes("S.ecrit = true;\n        setTimeout(function () { S.ecrit = false; dessiner(); }, 1500);"));
+  assert.ok(js.includes("S.ecrit = true;\n        setTimeout(function () { S.ecrit = false; S.versReponse = true; dessiner(); }, 1500);"));   // 14 h 53 : le fil s’arrête sur la réponse
   assert.ok(js.includes("if (!repondu && !S.ecrit) items.push({de: 'recu', t: tder + 1});"));
   assert.ok(css.includes('@keyframes rqd-point{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}'));
 });
@@ -75,8 +75,9 @@ test('la mascotte entière, animée, avec sa bulle aux trois points ; « Appuie 
   assert.ok(css.includes('.rqd.rqd-anime .rqd-chat{background-image:url(discussion-presente.webp)}'), 'animée à l’arrivée et au survol');
   assert.ok(js.includes('animer(10080);') && js.includes("Q('.rqd-lanceur').addEventListener('mouseenter', function () { if (!S.ouvert) animer(5040); });"));
   assert.ok(js.includes("'<button type=\"button\" class=\"rqd-dire\" tabindex=\"-1\" aria-hidden=\"true\">' + POINTS + '<span class=\"rqd-dire-t\"></span></button>'"), 'la bulle et ses trois points');
-  assert.ok(js.includes("coucou: 'Appuie sur la bulle si tu as besoin d’aide 🐾'") && js.includes("coucou: 'Tap the bubble if you need help 🐾'"));
-  assert.ok(js.includes("parler(T.coucou); garder(VU, '1', true); } }, 3600);"), 'une fois par visite');
+  /* 14 h 53 : après les points, « Tu as besoin d’aide ? », qui reste (retours-1453-discussion-reponse) */
+  assert.ok(js.includes("coucou: 'Tu as besoin d’aide\u00a0?'") && js.includes("coucou: 'Need help?'"));
+  assert.ok(js.includes("else if (lireGarde(VU, true) !== '1') setTimeout(function () { if (!S.ouvert) parler(T.coucou, true); }, 3000);"), 'tant que la discussion n’a pas été ouverte');
   assert.ok(js.includes("dire.addEventListener('click', ouvrir);"), 'toucher la bulle ouvre la discussion');
   assert.ok(css.includes('@media (prefers-reduced-motion:reduce)') && css.includes('.rqd.rqd-anime .rqd-chat{background-image:url(discussion-presente-fixe.webp)}') && css.includes('.rqd-points i{animation:none;opacity:.6}'), 'mouvement réduit : immobile');
   assert.ok(!/rqd-coucou/.test(js + css), 'l’ancien petit mot est parti');

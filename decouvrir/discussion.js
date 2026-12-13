@@ -21,9 +21,9 @@
    - une question tapée : « Requête est en train d'écrire… », puis le message de réception (la vraie réponse arrive plus tard).
 
    Rien n'est gardé sur l'appareil avant le premier message : ensuite, une clé tirée au hasard (rq-discussion) retrouve la
-   discussion ; la base n'en garde que l'empreinte. Le temps de la visite seulement (sessionStorage) : le petit mot d'accueil déjà
-   vu (rq-discussion-coucou), « Plus tard » pour l'e-mail (rq-discussion-plus-tard), les questions de la FAQ déjà posées
-   (rq-discussion-faq). Voir confidentialite.html, « La discussion du site ».
+   discussion ; la base n'en garde que l'empreinte. Le temps de la visite seulement (sessionStorage) : la discussion déjà ouverte
+   (rq-discussion-coucou : « Tu as besoin d'aide ? » ne revient plus), « Plus tard » pour l'e-mail (rq-discussion-plus-tard), les
+   questions de la FAQ déjà posées (rq-discussion-faq). Voir confidentialite.html, « La discussion du site ».
    Rien dans la page ouverte depuis l'appli (?depuis=appli), ni dans un cadre, ni pour un navigateur piloté (la construction du
    site anglais), sauf ?discussion=essai (les essais). */
 (function () {
@@ -41,7 +41,7 @@
   var EN = /^en\b/i.test(document.documentElement.lang || '');
 
   var T = EN ? {
-    bouton: 'Got a question? Chat with us', coucou: 'Tap the bubble if you need help 🐾',
+    bouton: 'Got a question? Chat with us', coucou: 'Need help?',
     titre: 'Got a question?', sousTitre: 'Requête replies to you',
     fermer: 'Close the chat', accueil: 'Hi! 👋 A question about Requête, the lessons or the subscription? Pick a common question or write your own: Requête replies to you.',
     ecrit: 'Requête is typing…', autres: 'Other questions',
@@ -55,7 +55,7 @@
     mailNote: function (e) { return 'If you leave the site, the reply also goes to ' + e + '.'; }, mailChanger: 'Change',
     pied: 'Private chat with Requête', confidentialite: 'Privacy', apercu: 'Requête: ', nonlus: function (n) { return n + ' new ' + (n > 1 ? 'replies' : 'reply'); }
   } : {
-    bouton: 'Une question ? Écris-nous', coucou: 'Appuie sur la bulle si tu as besoin d’aide 🐾',
+    bouton: 'Une question ? Écris-nous', coucou: 'Tu as besoin d’aide ?',
     titre: 'Une question ?', sousTitre: 'Requête te répond',
     fermer: 'Fermer la discussion', accueil: 'Coucou ! 👋 Une question sur Requête, les cours ou l’abonnement ? Choisis une question fréquente ou écris la tienne : Requête te répond.',
     ecrit: 'Requête est en train d’écrire…', autres: 'D’autres questions',
@@ -235,13 +235,13 @@
     var bas = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60;
     fil.textContent = '';
     fil.appendChild(bulleChat(T.accueil));
-    var items = fils(), avant = null;
+    var items = fils(), avant = null, reponse = null;
     var posees = S.faq.map(function (x) { return x.i; });
     var restantes = FAQ.map(function (_, i) { return i; }).filter(function (i) { return posees.indexOf(i) < 0; });
     var tapees = S.messages.some(function (m) { return m.de === 'visiteur'; }) || S.envois.length > 0;
     if (!items.length && !tapees && !S.ecrit) fil.appendChild(idees(restantes.slice(0, 4)));
     items.forEach(function (m, n) {
-      if (m.de === 'recu') { fil.appendChild(bulleChat(T.recu, 'rqd-l-recu')); avant = null; return; }
+      if (m.de === 'recu') { reponse = fil.appendChild(bulleChat(T.recu, 'rqd-l-recu')); avant = null; return; }
       var moi = m.de === 'moi', suite = avant && avant.de === m.de;
       var l = el('div', 'rqd-l ' + (moi ? 'rqd-l-moi' : 'rqd-l-elisa'));
       if (!moi) l.appendChild(el('span', 'rqd-av rqd-av-chat' + (suite ? ' rqd-av-vide' : '')));
@@ -252,6 +252,8 @@
       if (!prochain || prochain.de !== m.de) col.appendChild(el('span', 'rqd-h', heure(m.cree)));
       l.appendChild(col);
       fil.appendChild(l);
+      if (!moi && !suite) reponse = l;
+      if (moi) reponse = null;
       avant = m;
     });
     S.envois.forEach(function (e) {
@@ -289,7 +291,19 @@
       }
     }
     if (S.erreur) fil.appendChild(el('p', 'rqd-erreur', S.erreur));
-    if (bas || !S.charge) fil.scrollTop = fil.scrollHeight;
+    /* Une réponse qui arrive (FAQ, réponse de Requête, message de réception) : le fil s'arrête sur elle, la question au-dessus si
+       les deux tiennent, au lieu de filer tout en bas (sous « D'autres questions » ou la carte de l'e-mail) */
+    if (S.versReponse && reponse) { S.versReponse = false; montrer(reponse); }
+    else if (bas || !S.charge) fil.scrollTop = fil.scrollHeight;
+  }
+  function montrer(rep) {
+    var hautFil = fil.getBoundingClientRect().top, y = function (e) { return e.getBoundingClientRect().top - hautFil + fil.scrollTop; };
+    var q = rep.previousElementSibling, cible = y(rep) - 12;
+    if (q && /rqd-l-moi/.test(q.className) && rep.getBoundingClientRect().bottom - q.getBoundingClientRect().top + 24 <= fil.clientHeight) cible = y(q) - 12;
+    cible = Math.max(0, Math.min(cible, fil.scrollHeight - fil.clientHeight));
+    var doux = true;
+    try { doux = !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (doux && fil.scrollTo) fil.scrollTo({top: cible, behavior: 'smooth'}); else fil.scrollTop = cible;
   }
   function carteMail() {
     var f = el('form', 'rqd-mail');
@@ -344,8 +358,8 @@
       x.r = Date.now();
       S.ecrit = false;
       garder(FAQ_VUES, JSON.stringify(S.faq), true);
+      S.versReponse = true;
       dessiner();
-      fil.scrollTop = fil.scrollHeight;
     }, delai(FAQ[i].a));
   }
 
@@ -374,6 +388,7 @@
       S.email = r.email || null;
       S.nonlus = +r.nonlus || 0;
       S.charge = true;
+      if (S.ouvert && neuves.some(function (m) { return m.de === 'elisa'; }) && !premier) S.versReponse = true;
       if (S.ouvert && (neuves.length || premier)) dessiner();
       majPastille();
       var deElisa = neuves.filter(function (m) { return m.de === 'elisa'; });
@@ -394,7 +409,7 @@
         S.messages.sort(function (a, b) { return a.id - b.id; });
         /* « Requête est en train d'écrire… », puis le message de réception */
         S.ecrit = true;
-        setTimeout(function () { S.ecrit = false; dessiner(); }, 1500);
+        setTimeout(function () { S.ecrit = false; S.versReponse = true; dessiner(); }, 1500);
       } else { e.etat = 'rate'; e.raison = r && r.raison in T ? r.raison : ''; }
       dessiner();
       planifier();
@@ -494,7 +509,9 @@
     animer(10080);
     if (S.cle) lire().then(planifier);
     if (/[?&]discussion=1(?:&|$)/.test(location.search)) ouvrir();
-    else if (lireGarde(VU, true) !== '1') setTimeout(function () { if (!S.ouvert && lireGarde(VU, true) !== '1') { parler(T.coucou); garder(VU, '1', true); } }, 3600);
+    /* 13 décembre, 14 h 53 (Elisa : « après les … mettre tu as besoin d'aide ? ») : les trois points d'abord, comme s'il écrivait,
+       puis « Tu as besoin d'aide ? », qui reste ; à chaque page, tant que la discussion n'a pas été ouverte pendant la visite */
+    else if (lireGarde(VU, true) !== '1') setTimeout(function () { if (!S.ouvert) parler(T.coucou, true); }, 3000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
 
