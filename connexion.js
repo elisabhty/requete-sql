@@ -64,7 +64,10 @@
      « Origines JavaScript autorisées » et https://requeteapp.com/connexion-retour.html en « URI de redirection autorisés » ;
      APPLE_WEB reçoit l'identifiant de services quand il existe (domaine requeteapp.com, retour https://requeteapp.com/connexion-retour.html).
      Sans eux, pas de compte sur le web : l'onboarding web saute la page de connexion et son paywall renvoie vers l'appli. */
-  var WEB_GOOGLE = false;
+  /* 13 décembre (Elisa : « là c à toi ») : le client « Web application » de Google Cloud a reçu https://requeteapp.com (origines
+     JavaScript) et https://requeteapp.com/connexion-retour.html (URI de redirection) : la connexion Google du web est ouverte. Apple
+     sur le web attend toujours son identifiant de services (APPLE_WEB). */
+  var WEB_GOOGLE = true;
   var APPLE_WEB = '';
   var RETOUR = 'https://requeteapp.com/connexion-retour.html';
   if (!ACTIVE) return;

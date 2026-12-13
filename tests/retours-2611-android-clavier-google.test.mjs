@@ -57,7 +57,7 @@ test('Google sur l’iPhone : inchangé (scopes e-mail et profil, client iOS, pa
   assert.deepEqual([...SL.logins[0].options.scopes], ['email', 'profile']);
   assert.equal(SL.init.google.skipAuthOnlyAuthorizationAfterSignIn, undefined);
   assert.equal(SL.init.google.iOSServerClientId, '473682844926-k354pnsj3g2i3goj23ifmeetgpe93vf7.apps.googleusercontent.com');
-  assert.ok(app.includes('<script src="connexion.js?v=6"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=7"></script>'));
 });
 
 /* ---------- Le clavier du prénom ---------- */
@@ -223,7 +223,7 @@ test('l’abonnement d’Android : sous le bouton, les phrases des deux offres o
   assert.ok(cssDepuis.includes('html.is-android #onboarding.ob-vitrine .pw-offre:active{transform:none;box-shadow:0 4px 0 var(--v-shadow-lip)}'));
   assert.ok(cssDepuis.includes('html.is-android #onboarding.ob-vitrine .pw-offre.is-on:active{box-shadow:0 4px 0 var(--v-sun-lip),0 0 0 4px rgba(255,200,61,.32),0 12px 28px rgba(27,22,64,.22)}'));
   assert.ok(css.includes('html #onboarding.ob-vitrine .pw-offre:active{transform:translateY(3px);box-shadow:0 1px 0 var(--v-shadow-lip)}'), 'l’iPhone garde son enfoncement');
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=85">'));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=86">'));
 });
 
 /* ---------- 12 h 35 : « les petites notifications comme ça qui partent […] il faut que tu descendes automatiquement, comme si tu

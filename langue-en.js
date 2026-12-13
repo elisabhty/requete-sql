@@ -7834,6 +7834,23 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour requeteapp.com, puis réessaie.": "Your browser blocked the sign-in window. Allow pop-ups for requeteapp.com, then try again.",
     "La connexion se prépare. Réessaie dans un instant.": "Sign-in is getting ready. Try again in a moment.",
     "Aucun abonnement à gérer": "No subscription to manage",
-    "Ton abonnement n’a pas été trouvé sur ce compte.": "Your subscription wasn’t found on this account."
+    "Ton abonnement n’a pas été trouvé sur ce compte.": "Your subscription wasn’t found on this account.",
+    /* 13 décembre : l’essai d’une semaine, la frise « Profite de ton essai sans pression » et le rappel de fin d’essai */
+    "Profite de ton essai <1>sans pression</1>": "Enjoy your trial <1>stress-free</1>",
+    "Sans engagement, <1>sans pression</1>": "No commitment, <1>no pressure</1>",
+    "Tout débloqué, {prix}": "Everything unlocked, {prix}",
+    "On te prévient avant la fin": "We’ll remind you before it ends",
+    "Pendant l’essai": "During the trial",
+    "Annule quand tu veux, sans frais": "Cancel anytime, free of charge",
+    "{prix} {par}, sauf annulation": "{prix} {par}, unless you cancel",
+    "Chaque semaine": "Every week",
+    "Renouvellement automatique": "Renews automatically",
+    "Quand tu veux": "Whenever you like",
+    "Tu arrêtes, sans frais": "Stop, free of charge",
+    "⏰ Ton essai se termine dans {n} jours": "⏰ Your trial ends in {n} days",
+    "⏰ Ton essai se termine demain": "⏰ Your trial ends tomorrow",
+    "Le {date}, ton abonnement annuel démarre ({prix}), sauf si tu l’annules avant.": "On {date}, your yearly subscription starts ({prix}), unless you cancel before then.",
+    "Le {date}, ton abonnement hebdomadaire démarre ({prix}), sauf si tu l’annules avant.": "On {date}, your weekly subscription starts ({prix}), unless you cancel before then.",
+    "Le {date}, ton abonnement démarre, sauf si tu l’annules avant.": "On {date}, your subscription starts, unless you cancel before then."
   }
 });

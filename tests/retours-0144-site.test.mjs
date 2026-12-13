@@ -155,7 +155,7 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
   const p = site['confidentialite.html'], t = corps('confidentialite.html');
   /* 14 novembre : le compte est facultatif (11 h 32) */
   assert.ok(p.includes('<p class="lead">Requête est une appli pour iPhone et Android&nbsp;: tu peux t’y connecter avec Apple ou Google (c’est facultatif), et ton compte sauvegarde alors ta progression. Ce site, lui, la présente. Voici précisément ce qui circule, et pourquoi.</p>'));
-  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 5 décembre 2026</p>'));
+  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));   // 13 décembre : le paiement par carte (retours-1105-essai-semaine)
   assert.ok(p.includes('sont enregistrés dans l’appli, sur ton téléphone. Si tu te connectes, ils sont aussi sauvegardés avec ton compte (voir «&nbsp;Ton compte&nbsp;»)&nbsp;; ce qui sort de ton téléphone est détaillé plus bas.</p>'));
   assert.ok(p.includes('sont lus et transformés en tables directement sur ton téléphone&nbsp;: le fichier lui-même ne quitte pas ton appareil.'));
   assert.ok(p.includes('<li><a href="#compte">Ton compte</a></li>') && p.includes('<li><a href="#abonnement">Abonnement Requête Premium</a></li>'), 'le sommaire suit les titres');
@@ -183,15 +183,18 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
 
 test('conditions : une appli pour iPhone et Android (4 décembre), un compte, l’abonnement Requête Premium ; aucun prix sur le site', () => {
   const p = site['conditions.html'], t = corps('conditions.html');
-  assert.ok(p.includes('<p class="lead">Les règles pour utiliser Requête, et celles de l’abonnement Requête Premium.</p>') && p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 4 décembre 2026</p>'));
-  assert.ok(p.includes('<p>Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play&nbsp;; ce site la présente. Pour l’utiliser, tu choisis un abonnement Requête Premium (voir plus bas)&nbsp;; te connecter avec Apple ou avec Google est facultatif et sauvegarde ta progression avec ton compte. Il faut une connexion internet pour t’abonner et pour te connecter&nbsp;; ensuite, les cours se suivent aussi hors ligne.</p>'));
+  assert.ok(p.includes('<p class="lead">Les règles pour utiliser Requête, et celles de l’abonnement Requête Premium.</p>') && p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));
+  /* 13 décembre, 11 h 05 (Elisa : « là c à toi […] ») : le paiement par carte dans le navigateur, les pages légales mises à jour le 13 décembre (retours-1105-essai-semaine) */
+  assert.ok(p.includes('<p>Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play, qui s’ouvre aussi dans un navigateur, sur requeteapp.com&nbsp;; ce site la présente. Pour l’utiliser, tu choisis un abonnement Requête Premium (voir plus bas)&nbsp;; dans l’appli, te connecter avec Apple ou avec Google est facultatif et sauvegarde ta progression avec ton compte. Dans le navigateur, un compte est nécessaire avant de t’abonner, pour retrouver ton abonnement sur ton téléphone. Il faut une connexion internet pour t’abonner et pour te connecter&nbsp;; ensuite, les cours se suivent aussi hors ligne.</p>'));
   assert.ok(p.includes('<p>Ta progression est enregistrée sur ton téléphone et, si tu te connectes (c’est facultatif), sauvegardée avec ton compte, avec tes projets de la Console et leurs bases. Les fichiers que tu importes restent à toi.'));
   assert.ok(p.includes('Tu peux aussi supprimer ton compte depuis l’appli (Mon compte, «&nbsp;Supprimer mon compte&nbsp;»).'));
   const abo = /<section id="premium">[\s\S]*?<\/section>/.exec(p)[0];
-  assert.ok(abo.includes('<h2>Abonnement Requête Premium</h2><p>L’accès aux cours et à la pratique demande un abonnement Requête Premium, vendu dans l’appli par l’intermédiaire de l’App Store sur iPhone, ou de Google Play sur Android. Avant tout achat, l’appli affiche le prix, la durée de l’abonnement et ses conditions de renouvellement.</p>'));
-  assert.ok(abo.includes('depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;», les réglages de ton identifiant Apple sur iPhone, ou Google Play › Abonnements sur Android.</li>') && abo.includes('<li>Supprimer ton compte Requête ne résilie pas l’abonnement.</li>'));
+  assert.ok(abo.includes('<h2>Abonnement Requête Premium</h2><p>L’accès aux cours et à la pratique demande un abonnement Requête Premium, vendu dans l’appli par l’intermédiaire de l’App Store sur iPhone, ou de Google Play sur Android, et dans le navigateur par carte bancaire. Avant tout achat, l’appli affiche le prix, la durée de l’abonnement et ses conditions de renouvellement.</p>'));
+  assert.ok(abo.includes('depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;», les réglages de ton identifiant Apple sur iPhone, ou Google Play › Abonnements sur Android. Un abonnement pris dans le navigateur se résilie depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;».</li>') && abo.includes('<li>Supprimer ton compte Requête ne résilie pas l’abonnement.</li>'));   // 13 décembre : et dans le navigateur
   assert.ok(app.includes('abonnementGerer()') && app.includes("startOnboarding('paywall');"), 'ce que fait l’app : « Gérer mon abonnement », et le paywall sans abonnement');
-  for (const vieux of ['dans un navigateur', 'Un compte n’est pas nécessaire', 'pourra être réservée', 'quand il arrivera', 'appli iOS', 'Effacer les données de ton navigateur']) assert.ok(!t.includes(vieux), vieux);
+  /* 13 décembre : « dans un navigateur » revient (l’appli s’y ouvre de nouveau, avec le paiement par carte) */
+  assert.ok(abo.includes('Dans le navigateur, le paiement par carte est traité par Stripe, par l’intermédiaire de RevenueCat') && abo.includes('droit de rétractation de 14&nbsp;jours'));
+  for (const vieux of ['Un compte n’est pas nécessaire', 'pourra être réservée', 'quand il arrivera', 'appli iOS', 'Effacer les données de ton navigateur']) assert.ok(!t.includes(vieux), vieux);
   /* Aucun prix, ni « bientôt », dans ce que le site dit de l’appli et de l’abonnement */
   for (const f of ['conditions.html', 'confidentialite.html', 'mentions-legales.html']) {
     assert.doesNotMatch(corps(f), /\d\s?€|44,99|5,99|[Bb]ientôt|[Pp]rochainement/, f);

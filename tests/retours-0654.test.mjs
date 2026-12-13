@@ -23,7 +23,9 @@ const cut = (a, b) => { const i = app.indexOf(a); assert.ok(i >= 0, a); const j 
 const regles = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) || [];
 
 test('rien ne disparaît pour tenir : aucun palier ne cache un élément', () => {
-  const cachees = regles.filter(r => /\.ob-fit-[1-5]\b/.test(r.split('{')[0]) && /display:\s*none|visibility:\s*hidden/.test(r.split('{')[1]));
+  /* 13 décembre : au dernier palier, le trait qui relie les étapes de la frise de l’essai s’efface (un décor, pas un élément : ses
+     trois étapes restent là, la pastille à côté de la date) */
+  const cachees = regles.filter(r => /\.ob-fit-[1-5]\b/.test(r.split('{')[0]) && /display:\s*none|visibility:\s*hidden/.test(r.split('{')[1]) && !/\.pw-fr-l::before$/.test(r.split('{')[0].trim()));
   assert.deepEqual(cachees, [], 'un palier cache encore quelque chose');
   /* Plus de règle d’écran (hauteur) qui cache le paywall ou l’accueil */
   assert.ok(!css.includes('@media (max-height:700px){html #onboarding.ob-vitrine .pw-chat{width:104px;') && !css.includes('.pw-ico{display:none}'));
@@ -53,7 +55,7 @@ test('la page se met à l’échelle de l’écran (--obz), par un transform ; l
   /* Le bandeau de notification de l’étape du rappel suit l’échelle de la page */
   assert.ok(app.includes('if(Math.abs(dy)>2)z.style.transform=`translateY(${Math.round(dy/obZ())}px)`;'));
   /* La feuille est rechargée (cache du service worker) */
-  assert.ok(app.includes('onboarding-vitrine.css?v=85') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('./onboarding-vitrine.css?v=85'));
+  assert.ok(app.includes('onboarding-vitrine.css?v=86') && fs.readFileSync(path.join(root, 'sw.js'), 'utf8').includes('./onboarding-vitrine.css?v=86'));
 });
 
 test('« Ton parcours est prêt » et « On construit ton parcours » se resserrent aussi sur l’iPhone SE', () => {

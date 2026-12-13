@@ -47,7 +47,7 @@ test('la section « mobile » : « Requête, dans ta poche », sur iPhone et And
   assert.ok(h.includes('<span>Connexion en un geste avec Apple ou Google&nbsp;: ta progression te suit.</span>'));
   assert.ok(!h.includes('En attendant, Requête'), 'plus d’« en attendant »');
   assert.ok(lire('decouvrir/module.html').includes(`+'<p class="label">L’appli mobile</p>'+document.querySelector('footer .stores').outerHTML`), 'la fiche d’un parcours');
-  assert.ok(lire('decouvrir/conditions.html').includes('Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play&nbsp;; ce site la présente.'))   // 4 décembre : les conditions aussi;
+  assert.ok(lire('decouvrir/conditions.html').includes('Requête est une application pour iPhone et Android, à télécharger dans l’App Store ou sur Google Play, qui s’ouvre aussi dans un navigateur, sur requeteapp.com&nbsp;; ce site la présente.'))   // 13 décembre : et dans le navigateur   // 4 décembre : les conditions aussi;
   const css = lire('decouvrir/vitrine.css');
   assert.ok(css.includes('a.store{cursor:pointer;color:#fff;text-decoration:none;') && css.includes('a.store:focus-visible{outline:3px solid var(--accent);outline-offset:3px}'), 'un lien qui se touche');
 });

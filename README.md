@@ -2,7 +2,7 @@
 
 Application iPhone (Capacitor) pour apprendre le SQL en pratiquant sur une **vraie base SQLite**. Le site requeteapp.com (`decouvrir/`) la présente.
 
-Depuis le 13 décembre 2026, l’appli s’ouvre aussi dans le navigateur : « Commencer », sur le site, ouvre l’onboarding (`./?depuis=site`). Un nouveau visiteur de l’adresse principale voit toujours le site ; qui a un parcours dans ce navigateur revient dans l’appli. Sur le web, le compte (Google ou Apple) et l’abonnement par carte (RevenueCat Web Billing, Stripe) se branchent avec quelques réglages : voir **[WEB.md](WEB.md)**. En attendant, le paywall du web propose l’appli du téléphone, jamais d’entrée gratuite. (Du 13 novembre au 13 décembre, l’appli ne s’ouvrait que dans l’app iPhone et Android.)
+Depuis le 13 décembre 2026, l’appli s’ouvre aussi dans le navigateur : « Commencer », sur le site, ouvre l’onboarding (`./?depuis=site`). Un nouveau visiteur de l’adresse principale voit toujours le site ; qui a un parcours dans ce navigateur revient dans l’appli. Sur le web, le compte (Google ; Apple quand son identifiant de services existera) et l’abonnement par carte (RevenueCat Web Billing, Stripe) sont branchés depuis le 13 décembre (11 h 05) : voir **[WEB.md](WEB.md)**. Jamais d’entrée gratuite sur le web. L’essai gratuit de l’annuel dure une semaine (Google Play, le web ; l’App Store à régler), expliqué sur le paywall par la frise « Profite de ton essai sans pression », avec un rappel deux jours avant la fin. (Du 13 novembre au 13 décembre, l’appli ne s’ouvrait que dans l’app iPhone et Android.)
 
 Pour essayer le web en local : `http://localhost:8080/?web=1&depuis=site`.
 

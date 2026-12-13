@@ -71,7 +71,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=cd16071f" data-defis></script>
+<script src="langues.js?v=91478bfc" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6876,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=85">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=86">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -47793,7 +47793,11 @@ function obDraftDepuisEtat(){
 /* 18 h 49 : « Oui » à l’essai gratuit de 3 jours sur l’annuel (les essais marchent bien dans les apps éducatives). Il se règle aussi
    dans App Store Connect (offre de lancement de l’abonnement annuel) ; quelqu’un qui l’a déjà eu ne le revoit pas
    (REQUETE_ACHAT.essaiDispo, une fois l’achat branché). */
-const OB_OFFRES={an:{prix:44.99,titre:'Annuel',par:'par an',semaines:52,essai:3},semaine:{prix:5.99,titre:'Hebdomadaire',par:'par semaine',semaines:1}};
+/* 13 décembre (Elisa : « là c à toi je veux une semaine d’essai plutot que 3 jour et bien expliqué comme on l’avait dit début : profitez de votre essai sans pression etc pour le paywall ») : l’essai passe à une semaine.
+   Réglé dans Google Play (l’offre de l’abonnement annuel : 7 jours), dans RevenueCat pour le paiement par carte (fr.requete.web.annuel :
+   1 semaine) et à régler dans App Store Connect (l’offre de lancement de fr.requete.app.annuel). Ici, l’essai d’une semaine quand
+   aucune boutique n’est branchée (la mise au point) : dans l’app, la durée est toujours celle que donne la boutique (obEssai). */
+const OB_OFFRES={an:{prix:44.99,titre:'Annuel',par:'par an',semaines:52,essai:7},semaine:{prix:5.99,titre:'Hebdomadaire',par:'par semaine',semaines:1}};
 /* 15 novembre (Elisa, l’onboarding en anglais : « bcp de phrases en français encore ») : les montants et les dates s’écrivent à la
    manière de la langue de l’appli (« 44,99 € » en français, « €44.99 » en anglais ; « 18 novembre », « November 18 »). Les phrases du
    paywall qui portent un montant ou une date se traduisent par leur gabarit (obPh : « {prix} aujourd’hui, puis {quand}. », dans
@@ -47827,8 +47831,12 @@ function obEssai(k){
   return j?{n:j,unite:'jour'}:null;
 }
 /* « 3 jours », « 1 semaine », « 2 mois » (l’espace insécable : jamais coupé) */
+/* 13 décembre (l’essai d’une semaine, Elisa : « je veux une semaine d’essai plutot que 3 jour ») : une semaine s’écrit « 7 jours »,
+   comme Google Play la donne (7 jours) et l’App Store une semaine : le même essai se dit pareil partout. Et le bouton tient sur une
+   ligne sur les petits iPhone (« Essayer gratuitement 1 semaine » passait à la ligne sur un iPhone SE, la flèche dessous). */
 function obEssaiTexte(e){
   if(!e||!(e.n>0))return '';
+  if(e.unite==='semaine')return `${7*e.n}\u00a0jours`;
   const n=e.n,u=e.unite==='semaine'?(n>1?'semaines':'semaine'):e.unite==='mois'?'mois':e.unite==='an'?(n>1?'ans':'an'):(n>1?'jours':'jour');
   return `${n}\u00a0${u}`;
 }
@@ -47905,6 +47913,54 @@ const PW_ICO={
   laurier:'<svg class="pw-laurier" viewBox="0 0 24 48" aria-hidden="true"><path d="M17 45C8 38 5 26 9 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="13" cy="38" rx="2.6" ry="5.2" transform="rotate(-55 13 38)"/><ellipse cx="9.5" cy="31" rx="2.5" ry="5" transform="rotate(-35 9.5 31)"/><ellipse cx="7.6" cy="23.5" rx="2.4" ry="4.8" transform="rotate(-15 7.6 23.5)"/><ellipse cx="7.6" cy="16" rx="2.3" ry="4.5" transform="rotate(5 7.6 16)"/><ellipse cx="9" cy="9" rx="2.1" ry="4" transform="rotate(22 9 9)"/><ellipse cx="15.5" cy="33" rx="2.2" ry="4.4" transform="rotate(40 15.5 33)"/><ellipse cx="13.2" cy="25.5" rx="2.1" ry="4.2" transform="rotate(30 13.2 25.5)"/><ellipse cx="12.6" cy="18" rx="2" ry="4" transform="rotate(35 12.6 18)"/></g></svg>'
 };
 let obPwBusy=false;
+/* ---------- « Profite de ton essai sans pression » (13 décembre) ----------
+   Elisa : « là c à toi je veux une semaine d’essai plutot que 3 jour et bien expliqué comme on l’avait dit début : profitez de votre essai sans pression etc pour le paywall ».
+   Sous les deux offres, ce qui va se passer, en trois étapes sur une ligne : aujourd’hui (tout débloqué, 0 €), le rappel deux jours
+   avant la fin, puis le jour du premier prélèvement et son montant (« sauf annulation »). Seulement quand la boutique confirme l’essai
+   (obEssai) : quelqu’un qui l’a déjà eu ne voit rien de plus. La promesse du rappel est tenue : l’app du téléphone pose une
+   notification deux jours avant la fin de l’essai (essaiRappelAuto) ; elle n’est promise que si l’app peut prévenir (notifications
+   acceptées à l’étape du rappel, obEssaiRappelPrevu). Sinon, et dans le navigateur (RevenueCat n’envoie pas de rappel pour un essai
+   d’une semaine), l’étape du milieu dit seulement « Annule quand tu veux, sans frais ». L’offre hebdomadaire choisie, la même frise dit
+   ce qu’elle engage (« Sans engagement, sans pression ») ; les deux sont posées l’une sur l’autre (la place de la plus haute) : la
+   page ne bouge pas quand on change d’offre. */
+function obEssaiJours(e){
+  if(!e||!(e.n>0))return 0;
+  const d=new Date(),f=new Date(d);
+  if(e.unite==='semaine')f.setDate(f.getDate()+7*e.n);else if(e.unite==='mois')f.setMonth(f.getMonth()+e.n);else if(e.unite==='an')f.setFullYear(f.getFullYear()+e.n);else f.setDate(f.getDate()+e.n);
+  return Math.round((f-d)/864e5);
+}
+/* « 18 déc. » ; « Dec 18 » en anglais */
+function obDateCourte(d){
+  try{return d.toLocaleDateString(obLoc(),{day:'numeric',month:'short'});}catch(e){return '';}
+}
+/* L’app du téléphone pourra prévenir avant la fin de l’essai : notifications locales, et l’autorisation donnée à l’étape du rappel. */
+function obEssaiRappelPrevu(){
+  try{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)&&typeof rappelOn==='function'&&rappelOn();}catch(e){return false;}
+}
+const PW_FRISE_ICO={
+  cle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="3"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></svg>',
+  cloche:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>',
+  libre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  carte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+  renouv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9A8 8 0 0 0 5.2 7.4M4.5 15a8 8 0 0 0 14.3 1.6"/><path d="M19.8 4v5h-5M4.2 20v-5h5"/></svg>'
+};
+function obPaywallFriseHTML(o,essaiAn){
+  const j=obEssaiJours(essaiAn);if(!j)return '';
+  const rappel=j>=3&&obEssaiRappelPrevu();
+  const jour=n=>{const d=new Date();d.setDate(d.getDate()+n);return obDateCourte(d);};
+  const {zero}=obOffreInfo(),I=PW_FRISE_ICO;
+  const etape=(ico,quand,quoi,cls)=>`<li${cls?` class="${cls}"`:''}><i class="pw-fr-p" aria-hidden="true">${ico}</i><span class="pw-fr-q"${obNt()}>${quand}</span><b${obNt()}>${quoi}</b></li>`;
+  const bloc=(k,titre,etapes)=>`<div class="pw-fr is-${k}"${o===k?'':' aria-hidden="true"'}><p class="pw-fr-t">${titre}</p><ol class="pw-fr-l">${etapes.join('')}</ol></div>`;
+  const an=bloc('an','Profite de ton essai <em>sans pression</em>',[
+    etape(I.cle,obPh('Aujourd’hui'),obPh('Tout débloqué, {prix}',{prix:zero}),'is-fait'),
+    rappel?etape(I.cloche,jour(j-2),obPh('On te prévient avant la fin')):etape(I.libre,obPh('Pendant l’essai'),obPh('Annule quand tu veux, sans frais')),
+    etape(I.carte,jour(j),obPh('{prix} {par}, sauf annulation',{prix:obPrixTexte('an'),par:obPh('par an')}))]);
+  const se=bloc('semaine','Sans engagement, <em>sans pression</em>',[
+    etape(I.cle,obPh('Aujourd’hui'),obPh('Tout débloqué, {prix}',{prix:obPrixTexte('semaine')}),'is-fait'),
+    etape(I.renouv,obPh('Chaque semaine'),obPh('Renouvellement automatique')),
+    etape(I.libre,obPh('Quand tu veux'),obPh('Tu arrêtes, sans frais'))]);
+  return `<div class="pw-frise" data-offre="${o}">${an}${se}</div>`;
+}
 function obPaywallHTML(){
   const o=draft.offre==='semaine'?'semaine':'an',b=typeof obPlanInfo==='function'?obPlanInfo():{goal:'Progresser en SQL',endLabel:'',minutes:20};
   const {parSemaineTexte,eco,economie,zero}=obOffreInfo(),nom=(draft.name||state.name||'').trim();
@@ -47961,7 +48017,7 @@ function obPaywallHTML(){
       <li>${PW_ICO.video}<span><b>${nLecons}&nbsp;leçons vidéo</b>et leurs exercices</span></li>
       <li>${PW_ICO.manette}<span><b>${nDefis}&nbsp;défis</b>en solo ou entre amis</span></li>
       <li>${PW_ICO.cartes}<span><b>Cartes mémo,</b>entretien et console SQL</span></li></ul>
-    ${etatPrix==='oui'?`<div class="pw-offres" role="radiogroup" aria-label="Choisis ton offre">${carteAn}${carteSe}</div>`
+    ${etatPrix==='oui'?`<div class="pw-offres" role="radiogroup" aria-label="Choisis ton offre">${carteAn}${carteSe}</div>${essaiAn&&obEssaiConnu('an')?obPaywallFriseHTML(o,essaiAn):''}`
       :etatPrix==='telephone'?obPaywallTelephoneHTML()
       :`<div class="pw-attente${etatPrix==='echec'?' is-echec':''}" role="status" aria-live="polite">${etatPrix==='echec'?'':'<i class="pw-att-rond" aria-hidden="true"></i>'}<p><b>${etatPrix==='echec'?'Les offres ne se chargent pas':'On récupère les offres…'}</b>${etatPrix==='echec'?'Vérifie ta connexion à Internet, puis réessaie.':natifTexte('Les prix sont ceux de l’App Store de ton pays.')}</p></div>`}
     ${preuve}<p class="ob-compte-msg" id="pw-live" role="status" aria-live="polite"></p></div>`;
@@ -48062,6 +48118,9 @@ function obPaywallChoisir(k){
   draft.offre=k;
   if(typeof stat==='function')stat('offre',null,{o:k});
   document.querySelectorAll('#ob-body .pw-offre').forEach(b=>{const on=b.dataset.offre===k;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});
+  /* 13 décembre : la frise de l’essai (« Profite de ton essai sans pression ») suit l’offre choisie ; l’autre reste posée dessous,
+     invisible, pour garder la hauteur. */
+  document.querySelectorAll('#ob-body .pw-frise').forEach(fr=>{fr.dataset.offre=k;fr.querySelectorAll('.pw-fr').forEach(x=>{if(x.classList.contains('is-'+k))x.removeAttribute('aria-hidden');else x.setAttribute('aria-hidden','true');});});
   if(typeof buzz==='function')buzz('light');
   obPaywallPied();
 }
@@ -53632,6 +53691,58 @@ function relanceAuto(){
   };
   relanceFile=(relanceFile||Promise.resolve()).then(go,go);
 }
+/* ---------- Le rappel de fin d’essai (13 décembre) ----------
+   Elisa : « là c à toi je veux une semaine d’essai plutot que 3 jour et bien expliqué comme on l’avait dit début : profitez de votre essai sans pression etc pour le paywall ». Le paywall promet « On te prévient avant la fin » (obPaywallFriseHTML) : c’est
+   cette notification. Abonné·e pendant l’essai (REQUETE_ACHAT.abonnement() : essai en cours, renouvellement prévu), avec l’autorisation
+   des notifications : une notification deux jours avant la fin de l’essai, à l’heure du rappel (la veille si c’est déjà passé). Elle dit
+   la date et le montant du premier prélèvement. Retirée dès que l’essai est annulé (renouvellement coupé), payé (fin de l’essai) ou
+   qu’il n’y a plus d’abonnement ; sans réponse de RevenueCat (hors ligne au lancement), on n’y touche pas. Rien sur le serveur. */
+const ESSAI_ID=600;
+let essaiSig='';
+function essaiRappelEtat(){
+  let a=null;try{a=window.REQUETE_ACHAT;}catch(e){}
+  if(!a||typeof a.abonnement!=='function')return null;
+  let ab=null;try{ab=a.abonnement();}catch(e){}
+  if(ab)return ab.essai&&ab.renouvele&&ab.fin>Date.now()?{fin:ab.fin,offre:ab.offre}:'non';
+  let e='inconnu';try{e=obGardeEtat();}catch(x){}
+  return e==='non'?'non':null;
+}
+/* Quand prévenir : deux jours avant la fin, à l’heure du rappel ; sinon la veille ; jamais dans les 10 minutes qui viennent. */
+function essaiRappelQuand(fin,maintenant,h,m){
+  for(const avant of [2,1]){
+    const at=new Date(fin);at.setDate(at.getDate()-avant);at.setHours(h,m,0,0);
+    if(+at>maintenant+10*6e4&&+at<fin)return {at,avant};
+  }
+  return null;
+}
+function essaiRappelTexte(e,avant){
+  const d=new Date(e.fin);
+  let date;if(obLangue()){try{date=d.toLocaleDateString(obLoc(),{day:'numeric',month:'long'});}catch(x){}}
+  if(!date)date=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'}).replace(/^1 /,'1er ');
+  const titre=avant>1?obPh('⏰ Ton essai se termine dans {n} jours',{n:avant}):obPh('⏰ Ton essai se termine demain');
+  const k=e.offre==='semaine'?'semaine':e.offre==='an'?'an':'';
+  const texte=k==='an'?obPh('Le {date}, ton abonnement annuel démarre ({prix}), sauf si tu l’annules avant.',{date,prix:obPrixTexte('an')})
+    :k==='semaine'?obPh('Le {date}, ton abonnement hebdomadaire démarre ({prix}), sauf si tu l’annules avant.',{date,prix:obPrixTexte('semaine')})
+    :obPh('Le {date}, ton abonnement démarre, sauf si tu l’annules avant.',{date});
+  return {titre,texte};
+}
+function essaiRappelAuto(){
+  const C=window.Capacitor,LN=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications;
+  if(!LN)return;
+  const e=essaiRappelEtat();if(e===null)return;
+  const H=rappelHeure(),sig=e==='non'?'non':[e.fin,e.offre,H,natifLangue()].join('|');
+  if(sig===essaiSig)return;
+  essaiSig=sig;
+  const go=async()=>{
+    try{await LN.cancel({notifications:[{id:ESSAI_ID}]});}catch(x){}
+    if(e==='non')return;
+    try{const p=await LN.checkPermissions();if(!p||p.display!=='granted')return;}catch(x){return;}
+    const [h,m]=H.split(':').map(Number),q=essaiRappelQuand(e.fin,Date.now(),h,m);if(!q)return;
+    const n=essaiRappelTexte(e,q.avant),liste=[{id:ESSAI_ID,title:n.titre,body:n.texte,schedule:{at:q.at,allowWhileIdle:true},extra:{rq:'essai'}}];
+    try{await LN.schedule({notifications:typeof lnSansExact==='function'?lnSansExact(liste):liste});}catch(x){}
+  };
+  relanceFile=(relanceFile||Promise.resolve()).then(go,go);
+}
 function rappelTousAnnuler(){
   try{
     const C=window.Capacitor,LN=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications;
@@ -53644,6 +53755,7 @@ function rappelAuto(ms){
     clearTimeout(rappelAutoT);
     rappelAutoT=setTimeout(()=>{
       try{if(typeof relanceAuto==='function')relanceAuto();}catch(e){}   // les relances et l’absence (21 novembre)
+      try{if(typeof essaiRappelAuto==='function')essaiRappelAuto();}catch(e){}   // le rappel de fin d’essai (13 décembre)
       try{
         const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications))return;
         const ob=document.getElementById('onboarding');
@@ -55452,8 +55564,8 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 <script src="multiplayer-security.js?v=12"></script>
 <script src="achat.js?v=15"></script>
 <script src="compte-moteurs.js?v=3"></script>
-<script src="connexion.js?v=6"></script>
+<script src="connexion.js?v=7"></script>
 <!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->
-<script src="achat-web.js?v=1"></script>
+<script src="achat-web.js?v=2"></script>
 </body>
 </html>

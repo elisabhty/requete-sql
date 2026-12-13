@@ -39,7 +39,10 @@
 (function(){
   'use strict';
   /* La clé publique Web Billing de RevenueCat (Projet Requête › Apps & providers › Web › Public API key). Pas un secret. */
-  var RC_CLE_WEB = '';
+  /* 13 décembre (Elisa : « là c à toi ») : RevenueCat relié à Stripe (compte HORMEND AI LABS), l’appli « Requête Web » créée, ses
+     deux produits (fr.requete.web.annuel : 44,99 € par an, 1 semaine d’essai ; fr.requete.web.hebdo : 5,99 € par semaine) dans
+     l’offre « default » ($rc_annual, $rc_weekly) et rattachés au droit « premium » : le paiement par carte est branché. */
+  var RC_CLE_WEB = 'rcb_FRDImVlTIYYEKBYBpaWGkjREJMaq';
   var MOTEUR = 'vendor/revenuecat/purchases.umd.js?v=1.82.0';
   var DROIT = 'premium';
   var GARDE = 'requete-premium-web';          /* {uid, etat: 'oui' | 'non', vu} : la dernière réponse, pour ce compte */

@@ -77,10 +77,10 @@ test('13 novembre, 2 h 20 : un seul format de prix, quel que soit le texte de la
   assert.deepEqual([nb(d(0.76, 'USD')), nb(d(22.5, 'EUR')), nb(d(266, 'EUR', true)), nb(d(3000, 'JPY')), d(1, '')], ['0,76 $US', '22,50 €', '266 €', '3 000 JPY', '']);
   assert.equal(nb(m.ctx.obPrixEcrit(39.99, '', '39,99 $')), '39,99 $');
   assert.ok(!/ /.test(m.ctx.obPrixTexte('an')), 'un prix ne se coupe pas entre le nombre et la devise');
-  /* Les deux pastilles, rangées ensemble */
-  assert.ok(h.includes('<span class="pw-o-l is-long"><span class="pw-o-e"><i class="pw-essai">3 jours d’essai</i></span><span class="pw-o-s"><span class="pw-soit">Soit </span><b>0,76 $US</b> par semaine</span></span>'), 'un montant long : resserrées');
+  /* Les deux pastilles, rangées ensemble (13 décembre (Elisa : « je veux une semaine d’essai plutot que 3 jour ») : l’essai d’une semaine, écrit « 7 jours ») */
+  assert.ok(h.includes('<span class="pw-o-l is-long"><span class="pw-o-e"><i class="pw-essai">7 jours d’essai</i></span><span class="pw-o-s"><span class="pw-soit">Soit </span><b>0,76 $US</b> par semaine</span></span>'), 'un montant long : resserrées');
   const f = nb(monter({ achat: { acheter: async () => true, prix: eur } }).ctx.obPaywallHTML());
-  assert.ok(f.includes('<span class="pw-o-l"><span class="pw-o-e"><i class="pw-essai">3 jours d’essai</i></span><span class="pw-o-s"><span class="pw-soit">Soit </span><b>0,86 €</b> par semaine</span></span>'), 'en euros : comme avant');
+  assert.ok(f.includes('<span class="pw-o-l"><span class="pw-o-e"><i class="pw-essai">7 jours d’essai</i></span><span class="pw-o-s"><span class="pw-soit">Soit </span><b>0,86 €</b> par semaine</span></span>'), 'en euros : comme avant');
   const deja = nb(monter({ achat: { acheter: async () => true, prix: anglais, essaiDispo: () => false } }).ctx.obPaywallHTML());
   assert.ok(deja.includes('<span class="pw-o-l"><span class="pw-o-s">'), 'sans essai : une seule pastille, rien à resserrer');
   const css = readFileSync(new URL('../onboarding-vitrine.css', import.meta.url), 'utf8');
@@ -89,5 +89,5 @@ test('13 novembre, 2 h 20 : un seul format de prix, quel que soit le texte de la
     'html #onboarding.ob-vitrine .pw-o-l.is-long :is(.pw-o-s,.pw-essai){padding-left:7px;padding-right:7px}', 'html #onboarding.ob-vitrine .pw-o-l.is-long .pw-o-s{font-size:12px}'])
     assert.ok(css.includes(r), r);
   assert.ok(!css.includes('.pw-soit{display:none}'), '« Soit » reste écrit');
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=85">') && readFileSync(new URL('../sw.js', import.meta.url), 'utf8').includes("'./onboarding-vitrine.css?v=85',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=86">') && readFileSync(new URL('../sw.js', import.meta.url), 'utf8').includes("'./onboarding-vitrine.css?v=86',"));
 });

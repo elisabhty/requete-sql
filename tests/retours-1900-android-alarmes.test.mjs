@@ -22,7 +22,7 @@ test('Android : les notifications ne demandent pas d’alarme exacte ; iPhone : 
 
 test('toutes les programmations passent par lnSansExact', () => {
   const appels = app.match(/LN\.schedule\(\{notifications[^\n]*?\}\)/g) || [];
-  assert.equal(appels.length, 3);
+  assert.equal(appels.length, 4);   // 13 décembre : plus le rappel de fin d’essai (essaiRappelAuto)
   for (const a of appels) assert.ok(a.includes("typeof lnSansExact==='function'?lnSansExact("), a);
   assert.ok(manifeste.includes('<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />'));
 });

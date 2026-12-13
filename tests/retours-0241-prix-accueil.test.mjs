@@ -147,7 +147,7 @@ test('le paywall de l’app n’affiche jamais les prix écrits dans le code à 
   /* Les prix arrivés : ceux de la boutique, dans sa devise */
   const ok = paywall({etatPrix: 'oui', prix: usd}), h = nb(ok.ctx.obPaywallHTML());
   assert.ok(h.includes('<b>39,99 $US</b> / an') && h.includes('<b>4,99 $US</b> / semaine') && !h.includes('pw-attente') && !h.includes('€'));
-  ok.ctx.obPaywallPied(); assert.equal(nb(ok.pieds.at(-1)[0]), 'Essayer gratuitement 3 jours');
+  ok.ctx.obPaywallPied(); assert.equal(nb(ok.pieds.at(-1)[0]), 'Essayer gratuitement 7 jours');   // 13 décembre (Elisa : « je veux une semaine d’essai plutot que 3 jour ») : l’essai d’une semaine, écrit « 7 jours »
   /* Sans boutique branchée (le site, la mise au point) ou avec un ancien crochet : les prix d’Elisa en euros, comme avant */
   const site = paywall(), hs = nb(site.ctx.obPaywallHTML());
   assert.ok(hs.includes('<b>44,99 €</b> / an') && !hs.includes('pw-attente'));
@@ -183,9 +183,9 @@ test('la carte d’attente a son style, son anneau ne tourne pas en mouvement r�
     assert.ok(css.includes(r), r);
   const i = css.indexOf('html:not([data-motion="reduce"]) #onboarding.ob-vitrine .pw-att-rond{animation:obvSpin .9s linear infinite}');
   assert.ok(i > css.indexOf('@media (prefers-reduced-motion:no-preference){') && i < css.indexOf('@keyframes obvSpin{'), 'dans le média « no-preference »');
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=85">') && app.includes('<script src="achat.js?v=15"></script>'));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=86">') && app.includes('<script src="achat.js?v=15"></script>'));
   const sw = lire('sw.js');
-  assert.ok(sw.includes("'./onboarding-vitrine.css?v=85',") && sw.includes("'./achat.js?v=15',"));
+  assert.ok(sw.includes("'./onboarding-vitrine.css?v=86',") && sw.includes("'./achat.js?v=15',"));
 });
 
 /* ---------- La connexion mène à l’accueil ---------- */

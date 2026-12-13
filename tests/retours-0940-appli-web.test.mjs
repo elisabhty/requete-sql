@@ -122,7 +122,9 @@ test('les phrases du paiement disent la carte sur le web', () => {
 /* connexion.js dans un navigateur simulé */
 function monterWeb({google = false, apple = '', reponses = []} = {}) {
   let code = lire('connexion.js');
-  if (google) code = code.replace('var WEB_GOOGLE = false;', 'var WEB_GOOGLE = true;');
+  /* 13 décembre, 11 h 05 (Elisa : « là c à toi ») : la connexion Google du web est ouverte (WEB_GOOGLE = true) ; le test règle
+     l’interrupteur lui-même, pour essayer aussi le web sans fournisseur. */
+  code = code.replace(/var WEB_GOOGLE = (true|false);/, `var WEB_GOOGLE = ${google};`);
   if (apple) code = code.replace("var APPLE_WEB = '';", `var APPLE_WEB = '${apple}';`);
   const store = new Map(), appels = [], ouvertes = [], ecoutes = {};
   const ctx = {
@@ -187,7 +189,8 @@ test('connexion-retour.html : le jeton passe à l’appli (même site), l’adre
 /* achat-web.js avec un RevenueCat simulé */
 async function monterAchat({cle = 'rcb_test', connecte = true, actif = false, essai = true} = {}) {
   let code = lire('achat-web.js');
-  if (cle) code = code.replace("var RC_CLE_WEB = '';", `var RC_CLE_WEB = '${cle}';`);
+  /* 13 décembre, 11 h 05 : la vraie clé rcb_ est collée ; le test pose la sienne (ou aucune) */
+  code = code.replace(/var RC_CLE_WEB = '[^']*';/, `var RC_CLE_WEB = '${cle}';`);
   const store = new Map(), vu = {achats: [], configure: null};
   let estActif = actif;
   const ci = () => ({entitlements: {active: estActif ? {premium: {isActive: true, productIdentifier: 'fr.requete.web.annuel', periodType: 'trial', expirationDate: new Date(Date.now() + 864e5), willRenew: true}} : {}, all: {}}, managementURL: estActif ? 'https://pay.rev.cat/gerer' : null});
@@ -229,6 +232,6 @@ test('achat-web.js : éteint sans clé ; sous l’identifiant du compte, les pri
   assert.equal(p.A.etat(), 'inconnu');
   /* Le moteur de RevenueCat n’entre pas dans l’app */
   assert.ok(lire('scripts/build-www.mjs').includes('const webSeulement = src => /[\\\\/]vendor[\\\\/]revenuecat([\\\\/]|$)/.test(src);'));
-  assert.ok(app.includes('<script src="connexion.js?v=6"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=1"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=7"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=2"></script>'));
   assert.ok(lire('vendor/revenuecat/LICENSE').startsWith('MIT License'));
 });

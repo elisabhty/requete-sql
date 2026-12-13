@@ -126,7 +126,7 @@ test('le paywall : l’essai, sa durée et la date du premier prélèvement vien
   assert.deepEqual({...ctx.obEssai('an')}, {n: 1, unite: 'semaine'}, 'dans l’app : la boutique décide');
   ctx.window.REQUETE_ACHAT = {essai: () => null, essaiConnu: () => false};
   assert.equal(ctx.obEssai('an'), null); assert.equal(ctx.obEssaiConnu('an'), false);
-  assert.equal(ctx.obEssaiTexte({n: 3, unite: 'jour'}), '3 jours'); assert.equal(ctx.obEssaiTexte({n: 1, unite: 'semaine'}), '1 semaine');
+  assert.equal(ctx.obEssaiTexte({n: 3, unite: 'jour'}), '3 jours'); assert.equal(ctx.obEssaiTexte({n: 1, unite: 'semaine'}), '7 jours');   // 13 décembre (Elisa : « je veux une semaine d’essai plutot que 3 jour ») : l’essai d’une semaine, écrit « 7 jours »
   assert.equal(ctx.obEssaiTexte({n: 1, unite: 'mois'}), '1 mois'); assert.equal(ctx.obEssaiTexte(null), '');
   /* La date du premier prélèvement suit la durée */
   const dans = jours => { const d = new Date(); d.setDate(d.getDate() + jours); return d.toLocaleDateString('fr-FR', {day: 'numeric', month: 'long'}).replace(/^1 /, '1er '); };
