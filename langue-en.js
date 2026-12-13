@@ -3060,6 +3060,16 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "Compte connecté": "Account connected",
     "Ta progression peut maintenant être synchronisée.": "Your progress can now be synced.",
     "C’est bon ! On récupère ta progression…": "All set! Getting your progress…",
+    /* 13 décembre, 22 h 57 (Elisa : « le c'est bon Elisa, on récupère ta progression du site internet est pas traduit en anglais ») :
+       le passage après la connexion, dans le navigateur (index.html, obConnexionPassage) */
+    "C’est bon, {prenom} !": "All set, {prenom}!",
+    "C’est bon, {x1} !": "All set, {x1}!",
+    "C’est bon !": "All set!",
+    "On récupère ta progression…": "Getting your progress…",
+    "On récupère ton abonnement…": "Getting your subscription…",
+    "On prépare tes offres…": "Getting your offers ready…",
+    "Ton abonnement est là, on y va !": "Your subscription is here, let’s go!",
+    "On reprend là où tu en étais…": "Picking up where you left off…",
     "Connexion impossible pour le moment. Réessaie dans un instant.": "Can’t sign in right now. Try again in a moment.",
     "J’ai décroché mon premier poste dans la data 🥹 ! Requête m’a énormément aidée à apprendre SQL mais surtout à pratiquer. J’ai beaucoup utilisé les entraînements aux entretiens avant mes candidatures et certaines questions étaient très proches de ce qu’on m’a demandé en entretien. Aujourd’hui je suis Data Analyst, donc forcément je recommande !": "I landed my first job in data 🥹! Requête helped me so much to learn SQL, and above all to practice. I used the interview practice a lot before applying, and some questions were very close to what I was asked in my interviews. Today I’m a Data Analyst, so of course I recommend it!",
     "J’avais déjà essayé d’apprendre SQL avec des vidéos youtube mais je finissais toujours par décrocher. Ici le côté gamifié donne vraiment envie d’avancer et de pratiquer. Gros plus pour les entraînements aux entretiens, ça permet de voir rapidement ce qu’on maîtrise et ce qu’il faut retravailler.": "I had already tried to learn SQL with YouTube videos, but I always ended up giving up. Here, the gamified side really makes you want to move forward and practice. Big plus for the interview practice: it quickly shows what you’ve mastered and what you need to work on.",

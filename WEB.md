@@ -251,3 +251,10 @@ scripts de fin de page pour que le lien « J’ai déjà un compte » soit dispo
 Avec Playwright et Chromium installés, lancer `node tools/vitrine/verifier-entree.mjs` depuis la racine du dépôt.
 La variable facultative `CHROMIUM_PATH` désigne un exécutable local. Ce contrôle parcourt dix tailles de fenêtre en
 français et en anglais, avec un objectif présélectionné en anglais. Le navigateur de test bloque les appels externes.
+
+## 13 décembre, 22 h 57 — le passage après la connexion, en anglais
+
+Elisa : « le c'est bon Elisa, on récupère ta progression du site internet est pas traduit en anglais ». Les textes du passage
+(16 h 46) ont leur traduction dans `langue-en.js` : « All set, Elisa! », « Getting your subscription… », « Getting your offers
+ready… », « Your subscription is here, let’s go! », « Picking up where you left off… », « Getting your progress… ».
+Tests : `tests/retours-2257-passage-anglais.test.mjs`.
