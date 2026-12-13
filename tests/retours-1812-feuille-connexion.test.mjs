@@ -14,10 +14,10 @@ const feuille = page.slice(page.indexOf('if(!masquee){'), page.indexOf('}else\n 
 test('les textes : la réf. 4 dans la feuille, « Connecte-toi en un geste, et c’est parti. » au-dessus', () => {
   assert.ok(feuille.includes('<h1 class="ob-title" id="ob-title">Ton parcours, <em>partout avec toi</em>.</h1>'));
   assert.ok(feuille.includes('<p class="ob-compte-sub">Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.</p>'));
-  assert.ok(feuille.includes('<b>${haut}</b><small>Connecte-toi en un geste, et c’est parti.</small>'));
+  assert.ok(feuille.includes("${haut?`<b>${haut}</b>`:''}<small${haut?'':' class=\"is-seul\"'}>Connecte-toi en un geste, et c’est parti.</small>"));   // 13 décembre, 11 h 55 : sans titre depuis Mon compte
   assert.ok(!/Garde-le|Garde ta|Sauvegarde ton/.test(feuille), 'plus de « Garde-le » ni de second titre selon l’arrivée');
   /* Le haut ne dit « Ton parcours est prêt » qu’à qui vient de le construire */
-  assert.ok(page.includes("const haut=finale?`Ton parcours est prêt${prenom?', '+esc(prenom):''}.`:typeof obEntry!=='undefined'&&obEntry==='account'&&state.onboarded?'Ton compte Requête':'Bon retour&nbsp;!';"));
+  assert.ok(page.includes("const haut=finale?`Ton parcours est prêt${prenom?', '+esc(prenom):''}.`:typeof obEntry!=='undefined'&&obEntry==='account'&&state.onboarded?'':'Bon retour&nbsp;!';"));   // 13 décembre, 11 h 55 : plus de « Ton compte Requête » (retours-1155-compte-titre)
 });
 
 test('un seul bloc : la phrase des conditions est dans la feuille, le pied est caché', () => {

@@ -112,7 +112,7 @@ test('réf. 2 : rien ne sort de la page gardée (ni « Retour », ni le haut de 
   const page = cut("}else if(slide==='account'){", "}else if(slide==='paywall'){");
   assert.ok(page.includes("const fige=typeof obCompteBloque==='function'&&obCompteBloque();"));
   assert.ok(page.includes("${fige?'<div class=\"ob-acc-fond is-fige\">':`<button type=\"button\" class=\"ob-acc-fond\" onclick=\"obBack()\" aria-label=\"${finale?'Revenir à mon parcours':'Revenir en arrière'}\">`}"));
-  assert.ok(page.includes("<b>${haut}</b><small>Connecte-toi en un geste, et c’est parti.</small>${fige?'</div>':'</button>'}"));
+  assert.ok(page.includes("${haut?`<b>${haut}</b>`:''}<small${haut?'':' class=\"is-seul\"'}>Connecte-toi en un geste, et c’est parti.</small>${fige?'</div>':'</button>'}"));   // 13 décembre, 11 h 55 : sans titre depuis Mon compte
   assert.ok(obv.includes('html #onboarding.ob-vitrine .ob-acc-fond.is-fige{cursor:default}'));
 });
 
@@ -178,6 +178,6 @@ test('réf. 5 : pendant le saut de joie, l’animation d’arrivée reste dans l
 });
 
 test('les feuilles de style et le cache changent de version', () => {
-  assert.ok(app.includes('ludique.css?v=397') && app.includes('onboarding-vitrine.css?v=88'));
+  assert.ok(app.includes('ludique.css?v=397') && app.includes('onboarding-vitrine.css?v=89'));
   assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3174';"));
 });

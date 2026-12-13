@@ -47,9 +47,10 @@ test('le lien avec le téléphone, dit sous les boutons (navigateur seulement)',
   const ctx = vm.createContext({});
   const i = app.indexOf('function obCompteWebAstuceHTML('), j = app.indexOf('\n}\n', i);
   vm.runInContext(app.slice(i, j + 3), ctx);
-  assert.equal(ctx.obCompteWebAstuceHTML(), '<p class="ob-acc-astuce"><i aria-hidden="true">📱</i><span><b>Déjà inscrit·e sur ton téléphone&nbsp;?</b> Choisis le même compte que dans l’appli&nbsp;: ton parcours et ton abonnement te suivent.</span></p>');
+  /* 11 h 55 : « sur l’application » (retours-1155-compte-titre) */
+  assert.equal(ctx.obCompteWebAstuceHTML(), '<p class="ob-acc-astuce"><i aria-hidden="true">📱</i><span><b>Déjà inscrit·e sur l’application&nbsp;?</b> Choisis le même compte&nbsp;: ton parcours et ton abonnement te suivent.</span></p>');
   assert.ok(app.includes('Compte connecté avec ${four}.'), 'Mon compte, dans l’appli, dit avec quoi on est connecté');
   const css = lire('onboarding-vitrine.css');
   assert.ok(css.includes('html #onboarding.ob-vitrine .ob-acc-astuce{display:flex;align-items:flex-start;gap:9px;max-width:360px;margin:12px auto 0;'));
-  assert.ok(lire('langue-en.js').includes('"<1>Déjà inscrit·e sur ton téléphone ?</1> Choisis le même compte que dans l’appli : ton parcours et ton abonnement te suivent.": "<1>Already signed up on your phone?</1> Pick the same account as in the app: your path and your subscription come with you."'));
+  assert.ok(lire('langue-en.js').includes('"<1>Déjà inscrit·e sur l’application ?</1> Choisis le même compte : ton parcours et ton abonnement te suivent.": "<1>Already signed up in the app?</1> Pick the same account: your path and your subscription come with you."'));
 });

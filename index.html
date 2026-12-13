@@ -71,7 +71,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=2048e7e1" data-defis></script>
+<script src="langues.js?v=ff00c0ca" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6876,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=88">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=89">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -51671,9 +51671,10 @@ if(typeof window!=='undefined'&&typeof window.addEventListener==='function'){
 }
 /* 13 décembre, 11 h 40 (Elisa : « pouvoir se connecter avec apple car sur mon appli comment les gens vont faire le lien et qu’est ce qu’on peut mettre d’autre comme connexion sur ordi de pratique ») : dans le navigateur, sous les boutons, le
    lien avec le téléphone dit en clair : le même compte (Apple ou Google) que dans l’appli, et le parcours et l’abonnement suivent. Mon
-   compte, dans l’appli, dit avec quoi on est connecté (« Compte connecté avec Apple »). */
+   compte, dans l’appli, dit avec quoi on est connecté (« Compte connecté avec Apple »). 11 h 55 (« déjà inscrit.e sur l’application ? … enlève “Ton compte requete” pour mettre le sous texte en un peu plus gand ») :
+   « Déjà inscrit·e sur l’application ? Choisis le même compte : … » (« que dans l’appli » ne se redit plus). */
 function obCompteWebAstuceHTML(){
-  return `<p class="ob-acc-astuce"><i aria-hidden="true">📱</i><span><b>Déjà inscrit·e sur ton téléphone&nbsp;?</b> Choisis le même compte que dans l’appli&nbsp;: ton parcours et ton abonnement te suivent.</span></p>`;
+  return `<p class="ob-acc-astuce"><i aria-hidden="true">📱</i><span><b>Déjà inscrit·e sur l’application&nbsp;?</b> Choisis le même compte&nbsp;: ton parcours et ton abonnement te suivent.</span></p>`;
 }
 function obFournisseurOk(f){const a=typeof window!=='undefined'&&window.REQUETE_AUTH;return !a||!Array.isArray(a.fournisseurs)||a.fournisseurs.includes(f);}
 /* La pomme en dessin : le caractère d’Apple (U+F8FF) ne s’affichait que sur ses appareils. */
@@ -52610,7 +52611,9 @@ function paintOb(){
        - les textes : « Ton parcours, partout avec toi. » et sa phrase (réf. 4) ; au-dessus, « Connecte-toi en un geste, et c’est
          parti. ». Le haut ne dit « Ton parcours est prêt » qu’à qui vient de le construire. */
     const legalHtml=`En continuant, tu acceptes nos <a class="ob-legal-link" href="${escAttr(legalUrl('terms'))}" target="_blank" rel="noopener">Conditions d’utilisation</a> et reconnais avoir pris connaissance de notre <a class="ob-legal-link" href="${escAttr(legalUrl('privacy'))}" target="_blank" rel="noopener">Politique de confidentialité</a>.`;
-    const haut=finale?`Ton parcours est prêt${prenom?', '+esc(prenom):''}.`:typeof obEntry!=='undefined'&&obEntry==='account'&&state.onboarded?'Ton compte Requête':'Bon retour&nbsp;!';
+    /* 13 décembre, 11 h 55 (Elisa : « déjà inscrit.e sur l’application ? … enlève “Ton compte requete” pour mettre le sous texte en un peu plus gand ») : depuis Mon compte, plus de titre « Ton
+       compte Requête » ; la phrase « Connecte-toi en un geste, et c’est parti. » reste seule, un peu plus grande (is-seul). */
+    const haut=finale?`Ton parcours est prêt${prenom?', '+esc(prenom):''}.`:typeof obEntry!=='undefined'&&obEntry==='account'&&state.onboarded?'':'Bon retour&nbsp;!';
     const qui=typeof obAuthQui==='string'?obAuthQui:'',fait=typeof obAuthFait!=='undefined'&&!!obAuthFait;
     const bouton=([provider,label],i)=>{
       const moi=obAuthBusy&&qui===provider,fin=moi&&fait;
@@ -52623,7 +52626,7 @@ function paintOb(){
     const fige=typeof obCompteBloque==='function'&&obCompteBloque();
     if(!masquee){
     html=`<div class="ob-screen ob-profile ob-account is-feuille">${obFlowHeader(slide)}
-      ${fige?'<div class="ob-acc-fond is-fige">':`<button type="button" class="ob-acc-fond" onclick="obBack()" aria-label="${finale?'Revenir à mon parcours':'Revenir en arrière'}">`}${finale?'<span class="ob-success" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}<b>${haut}</b><small>Connecte-toi en un geste, et c’est parti.</small>${fige?'</div>':'</button>'}
+      ${fige?'<div class="ob-acc-fond is-fige">':`<button type="button" class="ob-acc-fond" onclick="obBack()" aria-label="${finale?'Revenir à mon parcours':'Revenir en arrière'}">`}${finale?'<span class="ob-success" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}${haut?`<b>${haut}</b>`:''}<small${haut?'':' class="is-seul"'}>Connecte-toi en un geste, et c’est parti.</small>${fige?'</div>':'</button>'}
       <div class="ob-acc-feuille"><i class="ob-acc-poignee" aria-hidden="true"></i><img class="ob-acc-chat" src="assets/chat-cle${chatFixe?'-fixe':''}.webp" alt="" aria-hidden="true" draggable="false">
       <h1 class="ob-title" id="ob-title">Ton parcours, <em>partout avec toi</em>.</h1>
       <p class="ob-compte-sub">Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.</p>
