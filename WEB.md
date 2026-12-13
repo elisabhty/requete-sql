@@ -269,3 +269,13 @@ avec les onglets en bas, le module se place à côté du message de bienvenue.
 `node tools/vitrine/verifier-accueil.mjs` utilise le même environnement que le contrôle d’entrée. Il mesure le
 menu et la première leçon sur un rendu local isolé avec un parcours d’exemple, en français et en anglais.
 Les 17 vérifications par langue incluent une rotation dans les deux sens et une encoche simulée.
+
+## 13 décembre — les offres après la connexion
+
+La section 14 de `responsive.css` place le récapitulatif du cours à gauche des tarifs en paysage quand la hauteur
+est limitée. Sur les petits écrans où les deux offres ne tiennent pas avec le bouton, la page défile d’un seul
+tenant, des liens « Retour » et « Restaurer » jusqu’aux conditions de renouvellement. Sur ordinateur, le panneau
+de gauche reprend uniquement les réponses renseignées pendant le parcours.
+
+`node tools/vitrine/verifier-entree.mjs` vérifie aussi la sélection annuelle et hebdomadaire sur treize tailles de
+fenêtre en français et en anglais. Le test simule les prix et l’essai en local, sans compte ni transaction.

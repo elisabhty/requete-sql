@@ -39,6 +39,62 @@ async function verifier(page, etape, cibles) {
   }
 }
 
+async function verifierOffres(page, langue) {
+  await page.waitForFunction(() => !obLock);
+  // Afficher le vrai écran avec un parcours fictif. Aucun compte ni service de paiement.
+  await page.evaluate(() => {
+    Object.assign(draft, {name:'Élise', pays:'FR', genre:'f', niveau:'debutant', rythme:'regulier', freq:7, offre:'an'});
+    window.REQUETE_ACHAT = {
+      acheter() { throw Error('Achat interdit dans le test'); },
+      prixEtat: () => 'oui', essaiConnu: () => true,
+      essai: k => k === 'an' ? {n:7, unite:'jour'} : null,
+      prix: k => ({prix:k === 'an' ? 44.99 : 5.99, devise:'EUR', texte:k === 'an' ? '44,99 €' : '5,99 €'})
+    };
+    obStep = OB_SLIDES.indexOf('paywall');
+    paintOb();
+  });
+  await page.locator('.pw-offre.is-an').waitFor();
+  await page.waitForTimeout(1200);
+  for (const [width, height] of [[1180,757], [900,360], [540,360], ...tailles]) {
+    await page.setViewportSize({width, height});
+    await page.waitForTimeout(180);
+    for (const offre of ['an','semaine']) {
+      await page.locator('.pw-offre.is-' + offre).click();
+      const problemes = await page.evaluate(async offre => {
+        const root = document.querySelector('#onboarding'), soucis = [];
+        const rect = sel => root.querySelector(sel).getBoundingClientRect();
+        const defiler = async y => {
+          root.scrollTop = y;
+          await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)));
+        };
+        await defiler(0);
+        if (root.querySelector('.pw-offre[aria-checked="true"]')?.dataset.offre !== offre) soucis.push('sélection');
+        const cadre = root.querySelector('.ob-slides'), pied = rect('.ob-foot');
+        if ([root,cadre].some(el => el.scrollWidth > el.clientWidth + 1)) soucis.push('défilement horizontal');
+        const plus = rect('.pw-plus'), badge = rect('.pw-reco');
+        if (plus.right > rect('.pw-offres').left && badge.top < plus.bottom + 5) soucis.push('badge sur les avantages');
+        for (const el of root.querySelectorAll('.pw-top button, .pw-offre, .pw-reco, .pw-frise, .pw-of-q')) {
+          const r = el.getBoundingClientRect();
+          if (r.width && (r.top < -1 || r.bottom > pied.top + 1 || r.left < -1 || r.right > innerWidth + 1 ||
+              el.scrollWidth > el.clientWidth + 1)) soucis.push(el.className + ' hors cadre');
+        }
+        await defiler(root.scrollHeight);
+        for (const sel of ['#ob-next','#ob-foot-note']) {
+          // Mesurer le texte, sans le reflet animé ni la zone tactile élargie des liens.
+          const r = rect(sel), contenu = document.createRange();
+          contenu.selectNodeContents(root.querySelector(sel));
+          if (!r.height || r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1 ||
+              [...contenu.getClientRects()].some(t => t.width && (t.left < r.left - 1 || t.right > r.right + 1)))
+            soucis.push(sel + ' tronqué');
+        }
+        root.scrollTop = 0;
+        return soucis;
+      }, offre);
+      if (problemes.length) erreurs.push([langue, offre, width, height, ...problemes]);
+    }
+  }
+}
+
 async function parcours(browser, base, langue) {
   const ctx = await contexte(browser, langue);
   try {
@@ -79,7 +135,8 @@ async function parcours(browser, base, langue) {
     await verifier(page, 'name', ['.ob-chat', '#ob-prenom', '#ob-next']);
     await page.locator('#ob-next').click();
     await page.locator('#onboarding[data-ob-slide="pays"]').waitFor();
-    console.log(langue, tailles.length, 'tailles vérifiées');
+    await verifierOffres(page, langue);
+    console.log(langue, tailles.length, 'tailles pour l’entrée,', tailles.length + 3, 'pour les deux offres');
   } finally { await ctx.close(); }
 }
 
