@@ -152,13 +152,64 @@
     var R = window.Purchases;
     return !!(e && R && R.ErrorCode && e.errorCode === R.ErrorCode.UserCancelledError) || (e && e.errorCode === 1);
   }
+  /* 13 décembre, Elisa (capture de la fenêtre de paiement) : « on peut améliorer l'ui ux de cette page ? ».
+     La mise en page appartient à RevenueCat ; on change tout ce qui est à nous :
+     - les couleurs de l'appli : fond lavande, bouton jaune comme « Commencer », texte encre, accent violet, pilules
+       (les mêmes réglages sont enregistrés dans le tableau de bord RevenueCat, Apparence) ;
+     - la description du produit, affichée sous son nom ;
+     - les textes, au tutoiement de l'appli, qui mettent en avant l'essai, le 0 € et la résiliation
+       (« 1 semaine essai gratuit » devient « 1 semaine d'essai gratuit », « Total dû » devient « À payer aujourd'hui ») ;
+     - plus d'écran « Paiement effectué » (faux pour un essai à 0 €) : l'appli prend le relais tout de suite. */
+  var APPARENCE = {color_page_bg: '#EEEAFF', color_product_info_bg: '#EEEAFF', color_form_bg: '#FFFFFF',
+    color_buttons_primary: '#FFC83D', color_buttons_primary_text: '#1B1640', color_accent: '#6A4DF4',
+    shapes: 'pill', show_product_description: true};
+  var TEXTES = {
+    fr: {
+      'product_info.free_trial_duration': '{{trialDuration}} d’essai gratuit',
+      'product_info.price_after_free_trial': 'Après l’essai, le {{renewalDate}}',
+      'pricing_table.trial_ends': 'Après l’essai, le {{formattedTrialEndDate}}',
+      'product_info.total_due_today': 'À payer aujourd’hui',
+      'pricing_table.total_due_today': 'À payer aujourd’hui',
+      'product_info.after_trial': 'après l’essai',
+      'product_info.cancel_anytime': 'Résiliable à tout moment',
+      'product_info.continues_until_cancelled': 'Jusqu’à ce que tu résilies',
+      'pricing_dropdown.show_details': 'Voir le détail',
+      'pricing_dropdown.hide_details': 'Masquer le détail',
+      'pricing_table.enter_billing_address_to_calculate': 'Saisis ton adresse de facturation pour le calcul',
+      'pricing_table.enter_state_or_postal_code_to_calculate': 'Saisis ton code postal pour le calcul',
+      'pricing_table.enter_postal_code_to_calculate': 'Saisis ton code postal pour le calcul',
+      'payment_entry_page.payment_step_title': 'Paiement sécurisé',
+      'payment_entry_page.express_checkout_divider': 'OU PAR CARTE',
+      'payment_entry_page.button_start_trial': 'Commencer mon essai gratuit',
+      'payment_entry_page.trial_subscription_terms_info': 'Gratuit jusqu’au {{renewalDate}}, puis {{price}} {{perFrequency}}, renouvelé automatiquement. Résilie avant cette date et tu ne paies rien.',
+      'payment_entry_page.subscription_info': 'L’abonnement se renouvelle automatiquement. Résiliable à tout moment.',
+      'payment_entry_page.subscription_terms_info': 'En t’abonnant, tu autorises {{appName}} à te facturer selon ses conditions, jusqu’à ce que tu résilies.',
+      'payment_entry_page.subscription_terms_info_without_app_name': 'En t’abonnant, tu acceptes d’être facturé·e selon les conditions applicables, jusqu’à ce que tu résilies.',
+      'payment_entry_page.payment_method_error': 'Ce moyen de paiement ne passe pas. Vérifie tes informations ou essaies-en un autre.',
+      'payment_entry_page.payment_method_error_card_not_supported': 'Cette carte n’est pas acceptée. Essaie avec une autre carte.',
+      'loading_page.processing_payment': 'Validation en cours',
+      'loading_page.keep_page_open': 'C’est presque fini : garde cette page ouverte.',
+      'error_page.error_message_missing_email_error': 'Ton adresse e-mail est nécessaire pour continuer.',
+      'error_page.error_message_invalid_email_error': 'Impossible de vérifier l’adresse {{email}}. Vérifie-la et réessaie.',
+      'price_update.trial_message': 'Le prix tient maintenant compte des taxes de ton adresse de facturation. Ton essai gratuit reste valable. Vérifie et réessaie.',
+      'price_update.base_message': 'Le prix total tient maintenant compte des taxes de ton adresse de facturation. Vérifie et réessaie.'
+    },
+    en: {
+      'product_info.total_due_today': 'Due today',
+      'pricing_table.total_due_today': 'Due today',
+      'payment_entry_page.payment_step_title': 'Secure payment',
+      'payment_entry_page.express_checkout_divider': 'OR BY CARD',
+      'payment_entry_page.button_start_trial': 'Start my free trial',
+      'payment_entry_page.trial_subscription_terms_info': 'Free until {{renewalDate}}, then {{price}} {{perFrequency}}, renewing automatically. Cancel before then and you pay nothing.',
+      'loading_page.processing_payment': 'Confirming'
+    }
+  };
   function acheter(offre){
     return pret().then(function(){ return paquets[offre] ? null : chargerOffres(); }).then(function(){
       var pq = paquets[offre];
       if (!pq) throw new Error('offre indisponible');
       var u = utilisateur() || {}, o = {rcPackage: pq, selectedLocale: langue(), defaultLocale: 'fr',
-        /* La fenêtre de paiement aux couleurs de l'appli (le violet du site, des boutons en pilule) */
-        brandingAppearanceOverride: {color_buttons_primary: '#6A4DF4', color_buttons_primary_text: '#FFFFFF', color_accent: '#6A4DF4', shapes: 'pill'}};
+        brandingAppearanceOverride: APPARENCE, labelsOverride: TEXTES, skipSuccessPage: true};
       if (u.email && /@/.test(u.email)) o.customerEmail = u.email;
       return P.purchase(o).then(function(r){
         if (noterClient(r && r.customerInfo)) return true;

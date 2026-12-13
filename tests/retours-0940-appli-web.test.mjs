@@ -233,6 +233,6 @@ test('achat-web.js : éteint sans clé ; sous l’identifiant du compte, les pri
   assert.equal(p.A.etat(), 'inconnu');
   /* Le moteur de RevenueCat n’entre pas dans l’app */
   assert.ok(lire('scripts/build-www.mjs').includes('const webSeulement = src => /[\\\\/]vendor[\\\\/]revenuecat([\\\\/]|$)/.test(src);'));
-  assert.ok(app.includes('<script src="connexion.js?v=8"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=2"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=8"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=3"></script>'));
   assert.ok(lire('vendor/revenuecat/LICENSE').startsWith('MIT License'));
 });
