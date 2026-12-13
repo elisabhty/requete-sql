@@ -87,7 +87,7 @@ test('le paywall du web : jamais de « Continuer » ; sans paiement branché, l�
   assert.ok(app.includes(":etatPrix==='telephone'?obPaywallTelephoneHTML()") && app.includes("obSetFooter('Télécharger l’appli',obPaywallTelephone,'','',{html:liens},false);"));
 });
 
-test('la garde du web : l’appli ne s’ouvre qu’avec un abonnement confirmé ; le compte avant de payer', () => {
+test('la garde du web : l’appli ne s’ouvre qu’avec un abonnement confirmé ; le compte au moment de payer', () => {
   const garde = (web, achat) => {
     const ctx = vm.createContext({window: {REQUETE_ACHAT: achat}, appWeb: () => web});
     vm.runInContext(ligne('obAchatPret') + '\n' + fn('obGardeEtat'), ctx);
@@ -101,10 +101,10 @@ test('la garde du web : l’appli ne s’ouvre qu’avec un abonnement confirmé
   assert.equal(garde(false, achat('inconnu')), 'inconnu', 'l’iPhone ne change pas');
   const c2 = vm.createContext({window: {REQUETE_AUTH: {signIn() {}}, REQUETE_ACHAT: {acheter() {}}}, appWeb: () => true, state: {onboarded: true, accountMode: 'guest'}, obApercu: false});
   vm.runInContext([ligne('obAuthReady'), ligne('obAchatPret'), ligne('obCompteWeb'), ligne('obCompteBloque')].join('\n'), c2);
-  assert.equal(c2.obCompteBloque(), true, 'sans compte sur le web : la page de connexion devant l’appli');
-  c2.state.accountMode = 'connected'; assert.equal(c2.obCompteBloque(), false);
-  c2.appWeb = () => false; c2.state.accountMode = 'guest'; assert.equal(c2.obCompteBloque(), false, 'l’iPhone : le compte reste facultatif');
-  assert.ok(fn('obSansCompteHTML').includes("if(typeof obCompteWeb==='function'&&obCompteWeb())return '';"), 'plus de « Continuer sans compte » sur le web');
+  /* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : plus de page de connexion devant l’appli ; le
+     compte est demandé au paiement (retours-1343-sans-compte-web.test.mjs) */
+  assert.equal(c2.obCompteBloque(), false, 'sans compte sur le web : le paywall, le compte au moment de payer');
+  assert.ok(!fn('obSansCompteHTML').includes("if(typeof obCompteWeb==='function'&&obCompteWeb())return '';"), '« Continuer sans compte » aussi sur le web');
 });
 
 test('les phrases du paiement disent la carte sur le web', () => {
@@ -233,6 +233,6 @@ test('achat-web.js : éteint sans clé ; sous l’identifiant du compte, les pri
   assert.equal(p.A.etat(), 'inconnu');
   /* Le moteur de RevenueCat n’entre pas dans l’app */
   assert.ok(lire('scripts/build-www.mjs').includes('const webSeulement = src => /[\\\\/]vendor[\\\\/]revenuecat([\\\\/]|$)/.test(src);'));
-  assert.ok(app.includes('<script src="connexion.js?v=8"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=5"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=8"></script>\n<!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->\n<script src="achat-web.js?v=6"></script>'));
   assert.ok(lire('vendor/revenuecat/LICENSE').startsWith('MIT License'));
 });

@@ -7831,6 +7831,11 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "<1>On récupère les offres…</1>Paiement par carte, sécurisé par Stripe.": "<1>Getting the offers…</1>Card payment, secured by Stripe.",
     "Aucun abonnement trouvé sur ce compte.": "No subscription found on this account.",
     "Ta progression reste sur cet appareil. Tu pourras te connecter plus tard, dans Mon compte.": "Your progress stays on this device. You can sign in later, in My account.",
+    /* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : le web, sans compte jusqu’au paiement */
+    "Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.": "Your progress stays on this device. You’ll only be asked to sign in to subscribe.",
+    "Revenir aux offres": "Back to the offers",
+    "Pour t’abonner, connecte-toi : ton abonnement te suivra aussi sur ton téléphone.": "To subscribe, sign in: your subscription will follow you on your phone too.",
+    "Connecte-toi avec le compte de ton abonnement pour le retrouver ici.": "Sign in with the account of your subscription to get it back here.",
     "Ton navigateur a bloqué la fenêtre de connexion. Autorise les fenêtres pour requeteapp.com, puis réessaie.": "Your browser blocked the sign-in window. Allow pop-ups for requeteapp.com, then try again.",
     "La connexion se prépare. Réessaie dans un instant.": "Sign-in is getting ready. Try again in a moment.",
     "Aucun abonnement à gérer": "No subscription to manage",

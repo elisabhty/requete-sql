@@ -118,3 +118,16 @@ s'arrête au passage dans l'appli.
 3. Ouvrir https://ynuenrxozcpkrjdbeftc.supabase.co/functions/v1/discussion-telegram?installer=1 : la page donne un lien `t.me/…` ;
    l'ouvrir sur le téléphone et toucher « Démarrer ». Le bot répond « C'est relié ✅ ».
 Pour relier un autre compte Telegram : vider `requete_private.discussion_telegram`, puis recommencer l'étape 3.
+
+## 13 décembre, 13 h 43 : la mascotte de la bulle, la FAQ, et le web sans compte
+
+- **La bulle du site** : la mascotte entière (« Il présente »), animée à l'arrivée et au survol, avec sa bulle aux trois points ;
+  au premier passage, « Appuie sur la bulle si tu as besoin d'aide ». Les onze questions de la FAQ de l'accueil en boutons, avec
+  leur réponse mot pour mot après « Requête est en train d'écrire… » (rien ne part sur Telegram) ; une question tapée : les trois
+  points, puis « Message bien reçu ». L'e-mail : « même si tu quittes le site, tu recevras la réponse directement dans ta boîte
+  mail » (vrai seulement une fois le domaine requeteapp.com vérifié chez Resend, voir plus haut).
+- **Le web sans compte** : « Continuer sans compte » revient dans le navigateur. Le paywall montre les prix (RevenueCat sous un
+  identifiant anonyme, pour lire les prix seulement) ; « Commencer » ou « Restaurer » ouvre la page du compte (« Pour t'abonner,
+  connecte-toi : ton abonnement te suivra aussi sur ton téléphone », « Revenir aux offres ») ; une fois connecté, la fenêtre de
+  paiement s'ouvre toute seule. Un achat ne se fait jamais sans compte.
+- **L'avis de Sofia B.** (étape 11) : sur une carte large, la photo descend sur le visage (le lecteur cachait la bouche).

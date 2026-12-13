@@ -142,7 +142,7 @@ test('la frise à l’écran : la carte translucide, l’autre offre invisible m
     'html #onboarding.ob-vitrine.ob-fit-5 .ob-paywall:has(.pw-frise) .pw-ico{width:20px;height:20px}',
     'html:not([data-motion="reduce"]) #onboarding.ob-vitrine.ob-enter .pw-frise{animation:pwMonte .45s var(--v-pop) .68s both}'])
     assert.ok(css.includes(r), r);
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=91">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=91',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=92">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=92',"));
 });
 
 test('en anglais : la frise et le rappel', () => {
@@ -156,9 +156,9 @@ test('en anglais : la frise et le rappel', () => {
 test('le paiement par carte branché : la clé de RevenueCat Web Billing, la connexion Google du web', () => {
   assert.ok(lire('achat-web.js').includes("  var RC_CLE_WEB = 'rcb_FRDImVlTIYYEKBYBpaWGkjREJMaq';"));
   assert.ok(lire('connexion.js').includes('  var WEB_GOOGLE = true;'));   // 11 h 40 : Apple aussi, depuis (retours-1140-apple-web)
-  assert.ok(app.includes('<script src="connexion.js?v=8"></script>') && app.includes('<script src="achat-web.js?v=5"></script>'));
+  assert.ok(app.includes('<script src="connexion.js?v=8"></script>') && app.includes('<script src="achat-web.js?v=6"></script>'));
   const sw = lire('sw.js');
-  assert.ok(sw.includes("'./connexion.js?v=8',") && sw.includes("'./achat-web.js?v=5',"));
+  assert.ok(sw.includes("'./connexion.js?v=8',") && sw.includes("'./achat-web.js?v=6',"));
   const web = lire('WEB.md');
   assert.ok(web.includes('## L’essai d’une semaine (13 décembre)') && web.includes('durée **1 semaine**'), 'l’App Store : la marche à suivre pour Elisa');
 });

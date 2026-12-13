@@ -15,7 +15,13 @@
      inversement, pour le même compte Requête (Apple ou Google) ;
    - c'est pourquoi le compte est obligatoire sur le web avant de payer :
      RevenueCat connaît la personne sous l'identifiant de son compte
-     (comme lierCompte dans achat.js), jamais sous un identifiant anonyme.
+     (comme lierCompte dans achat.js) ; un achat ne se fait jamais sous un
+     identifiant anonyme.
+   13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») :
+   sans compte, le paywall montre quand même les prix : RevenueCat les donne
+   sous un identifiant anonyme gardé dans ce navigateur (requete-rc-anonyme),
+   seulement pour les lire. « Commencer » demande alors le compte (index.html,
+   obCompteDemander) ; acheter() refuse sans compte (code COMPTE).
 
    Le bouton du paywall ouvre la fenêtre de paiement de RevenueCat (carte,
    Apple Pay ou Google Pay selon le navigateur), par-dessus l'appli. Les prix
@@ -46,6 +52,7 @@
   var MOTEUR = 'vendor/revenuecat/purchases.umd.js?v=1.82.0';
   var DROIT = 'premium';
   var GARDE = 'requete-premium-web';          /* {uid, etat: 'oui' | 'non', vu} : la dernière réponse, pour ce compte */
+  var ANONYME = 'requete-rc-anonyme';         /* l'identifiant anonyme qui lit les prix sans compte (jamais pour acheter) */
   if (!window.__rqWeb || !RC_CLE_WEB) return;
   var A = window.REQUETE_AUTH;
   if (!A || !A.web || typeof A.utilisateur !== 'function') return;
@@ -101,13 +108,27 @@
     });
     return moteur;
   }
-  /* RevenueCat se règle une seule fois, sous l'identifiant du compte ; un autre compte : changeUser. */
-  function pret(){
+  /* L'identifiant anonyme de ce navigateur, au format de RevenueCat ($RCAnonymousID: et 32 signes hexadécimaux) */
+  function anonyme(){
+    var a = '';
+    try { a = localStorage.getItem(ANONYME) || ''; } catch (e) {}
+    if (!/^\$RCAnonymousID:[0-9a-f]{32}$/.test(a)) {
+      var o = new Uint8Array(16);
+      try { crypto.getRandomValues(o); } catch (e) { for (var i = 0; i < 16; i++) o[i] = Math.floor(Math.random() * 256); }
+      a = '$RCAnonymousID:' + Array.prototype.map.call(o, function(x){ return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+      try { localStorage.setItem(ANONYME, a); } catch (e) {}
+    }
+    return a;
+  }
+  /* RevenueCat se règle une seule fois, sous l'identifiant du compte (sans compte : l'identifiant anonyme, pour les prix
+     seulement) ; un autre identifiant : changeUser. achat : le compte est exigé. */
+  function pret(achat){
     var u = utilisateur();
-    if (!u) return Promise.reject(new Error('compte'));
+    if (!u && achat) { var e = new Error('compte'); e.code = 'COMPTE'; return Promise.reject(e); }
+    var id = u ? u.id : anonyme();
     return charger().then(function(R){
-      if (!P) { P = R.Purchases.configure({apiKey: RC_CLE_WEB, appUserId: u.id}); uid = u.id; return P; }
-      if (uid !== u.id) { uid = u.id; su = null; return P.changeUser(u.id).then(function(ci){ noterClient(ci); return P; }); }
+      if (!P) { P = R.Purchases.configure({apiKey: RC_CLE_WEB, appUserId: id}); uid = id; return P; }
+      if (uid !== id) { uid = id; su = null; return P.changeUser(id).then(function(ci){ if (u) noterClient(ci); return P; }); }
       return P;
     });
   }
@@ -211,7 +232,7 @@
     }
   };
   function acheter(offre){
-    return pret().then(function(){ return paquets[offre] ? null : chargerOffres(); }).then(function(){
+    return pret(true).then(function(){ return paquets[offre] ? null : chargerOffres(); }).then(function(){
       var pq = paquets[offre];
       if (!pq) throw new Error('offre indisponible');
       var u = utilisateur() || {}, o = {rcPackage: pq, selectedLocale: langue(), defaultLocale: 'fr',
@@ -264,7 +285,8 @@
     },
     sortieDispo: function(){ return false; },
     prixConnus: prixConnus,
-    prixEtat: function(){ return utilisateur() ? prixEtat() : 'attente'; },
+    /* Les prix se chargent à la première demande (le paywall), avec ou sans compte */
+    prixEtat: function(){ if (!prixConnus() && !prixCharge && !prixRate) chargerOffres(); return prixEtat(); },
     suivrePrix: function(fn){ if (typeof fn === 'function') suiveursPrix.push(fn); },
     rechargerPrix: function(){ if (!prixConnus()) prixRate = false; return chargerOffres().then(prixEtat, prixEtat); },
     gerer: function(){ return gestion; },

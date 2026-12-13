@@ -37,7 +37,7 @@ test('sur Android, Apple et l’iPhone deviennent Google Play et le téléphone 
 
 test('les textes passent par natifTexte ; la boutique, l’abonnement et la note mènent à Google Play', () => {
   for (const k of ["obPh(natifTexte('Paiement Apple'))", "natifTexte('Les prix sont ceux de l’App Store de ton pays.')", "dire(natifTexte('Aucun abonnement à restaurer sur ce compte Apple.'))",
-    "['store',natifTexte('App Store'),'store']", "'<p class=\"ob-sans-compte-note\">'+natifTexte('Ta progression reste sur cet iPhone.", "${natifTexte('Sur ton iPhone')}",
+    "['store',natifTexte('App Store'),'store']", "natifTexte('Ta progression reste sur cet iPhone.", "${natifTexte('Sur ton iPhone')}",
     "${natifTexte('Ton avis sur l’App Store aide d’autres à nous trouver')}", '<div class="legal-copy">${natifTexte(privacy',
     'privacy:natifTexte(`<div class="legal-copy">', 'terms:natifTexte(`<div class="legal-copy">', 'lqSay(natifTexte(dUnCompte?'])
     assert.ok(app.includes(k), k);

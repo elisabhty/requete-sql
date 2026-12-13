@@ -49,7 +49,7 @@ test('à l’écran : sur un téléphone, la frise dans la carte et plus sous le
   for (const r of ['html #onboarding.ob-vitrine .pw-of-q{overflow:hidden;color:var(--v-ink-2);font:600 12px/1.2 var(--v-ui);white-space:nowrap;text-overflow:ellipsis}',
     'html #onboarding.ob-vitrine .pw-of-e b{color:var(--v-ink);font:800 13.5px/1.2 var(--v-ui);white-space:nowrap}', 'html #onboarding.ob-vitrine .pw-of-e.is-fait b{color:#0E8A4F}'])
     assert.ok(css.includes(r), r);
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=91">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=91',"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=92">') && lire('sw.js').includes("'./onboarding-vitrine.css?v=92',"));
   const en = lire('langue-en.js');
   assert.ok(en.includes('"On te prévient": "We remind you"') && en.includes('"{prix} / an": "{prix} / year"'));
 });

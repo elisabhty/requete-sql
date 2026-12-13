@@ -71,7 +71,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=9d71aecb" data-defis></script>
+<script src="langues.js?v=fbf0bdf1" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6876,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=91">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=92">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -47746,7 +47746,10 @@ let obCompteGardePrete=false,obCompteGardeT=0;
    personne sur son téléphone (achat-web.js le rattache au compte). Une fois l’onboarding fait, sans compte connecté, la page de
    connexion reste devant l’appli ; dans l’onboarding, plus de « Continuer sans compte ». L’iPhone et Android ne changent pas. */
 function obCompteWeb(){return typeof appWeb==='function'&&appWeb()&&obAuthReady()&&obAchatPret();}
-function obCompteBloque(){return obCompteWeb()&&!!state.onboarded&&!obApercu&&state.accountMode!=='connected';}
+/* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : sur le web aussi, on peut continuer sans compte ; le
+   compte n’est demandé qu’au moment de payer (ou de « Restaurer »), pour que l’abonnement suive la personne sur son téléphone
+   (obCompteDemander). Plus de page de connexion devant l’appli. */
+function obCompteBloque(){return false;}
 function obCompteGardeVoir(){
   clearTimeout(obCompteGardeT);
   if(!obCompteGardePrete||!obCompteBloque())return false;
@@ -48164,12 +48167,40 @@ function obPaywallAbonneEntrer(){
   obPaywallEntrer();
   return true;
 }
+/* 13 décembre, 13 h 43 : sur le web, sans compte connecté, « Commencer » (ou « Restaurer ») ouvre d’abord la page du compte, avec la
+   raison ; une fois connecté, l’achat reprend tout seul (obAchatReprendre). « Revenir aux offres » ramène au paywall. */
+let obCompteRaison='',obAchatApresCompte=false;
+function obWebSansCompte(){return typeof appWeb==='function'&&appWeb()&&obAchatPret()&&obAuthReady()&&!(window.REQUETE_AUTH&&typeof window.REQUETE_AUTH.connecte==='function'&&window.REQUETE_AUTH.connecte());}
+function obCompteDemander(raison){
+  obCompteRaison=raison;obAchatApresCompte=raison==='achat';obAuthMessage='';
+  if(typeof buzz==='function')buzz('light');
+  if(state.onboarded&&obGarde)obEntry='account';
+  obGoto('account');
+}
+function obCompteRetourOffres(){
+  if(typeof obAuthBusy!=='undefined'&&obAuthBusy)return;
+  obCompteRaison='';obAchatApresCompte=false;
+  if(state.onboarded&&obGarde)obEntry='paywall';
+  obGoto('paywall');
+}
+function obAchatReprendre(){
+  if(!obAchatApresCompte)return;
+  obAchatApresCompte=false;obCompteRaison='';
+  let n=0;
+  const essayer=()=>{
+    if(OB_SLIDES[obStep]!=='paywall')return;
+    if(obPrixEtat()==='oui'&&!obPwBusy){obPaywallAcheter();return;}
+    if(++n<40)setTimeout(essayer,250);   // les prix du compte arrivent (10 s au plus)
+  };
+  setTimeout(essayer,500);
+}
 function obPaywallEntrer(){obPwEntreeA=Date.now();obPwSortie=false;if(typeof buzz==='function')buzz('success');
   /* La garde de l’abonnement : l’appli est derrière, telle qu’on l’avait laissée ; surtout pas finishOnboard, qui referait le planning */
   if(typeof obEntry!=='undefined'&&obEntry==='paywall'&&state.onboarded){if(typeof obGardeFermer==='function')obGardeFermer();return;}
   finishOnboard(draft.finVoulue||draft.finConnexion||'home');}
 async function obPaywallAcheter(){
   if(obPrixEtat()!=='oui')return;   // pas d’achat sans les prix de la boutique sous les yeux
+  if(typeof obWebSansCompte==='function'&&obWebSansCompte()){obCompteDemander('achat');return;}
   if(!obAchatPret()){if(!obPaywallOuvert())return;if(typeof stat==='function'&&!obEssaiAndroid())stat('paywall_passe',null,{o:draft.offre==='semaine'?'semaine':'an',par:'bouton'});obPaywallEntrer();return;}
   if(obPwBusy)return;
   const live=document.getElementById('pw-live');obPwBusy=true;obPaywallPied();if(live)live.textContent='';
@@ -48332,6 +48363,7 @@ function pwMessage(t,duree){
 async function obPaywallRestaurer(){
   const live=document.getElementById('pw-live');
   if(!window.REQUETE_ACHAT||typeof window.REQUETE_ACHAT.restaurer!=='function')return;
+  if(typeof obWebSansCompte==='function'&&obWebSansCompte()){obCompteDemander('restaurer');return;}   // 13 décembre, 13 h 43 : le compte de l’abonnement d’abord
   /* 11 novembre, 19 h 02 : la réponse de « Restaurer » restait sous les offres jusqu’à la fin, comme si elle faisait partie de la
      page ; elle s’efface au bout de 6 secondes. */
   const dire=t=>{if(live)pwMessage(t,6000);};
@@ -50116,6 +50148,7 @@ function obBack(){
   if(typeof obGarde!=='undefined'&&obGarde&&OB_SLIDES[obStep]==='paywall'){if(obPwSortie)obSortieRefuser();return;}
   /* La garde du compte (13 novembre, 3 h 22) : pareil pour la page de connexion, tant que personne n’est connecté */
   if(OB_SLIDES[obStep]==='account'&&typeof obCompteBloque==='function'&&obCompteBloque())return;
+  if(OB_SLIDES[obStep]==='account'&&typeof obCompteRaison!=='undefined'&&obCompteRaison){obCompteRetourOffres();return;}   // ouverte pour payer : retour aux offres
   if(OB_SLIDES[obStep]==='rappel'&&draft&&draft.rappelSeul)return;   // le rappel seul : « Plus tard » ou « Me rappeler »
   if(state.onboarded&&OB_SLIDES[obStep]===obEntry&&obEntry!=='welcome'){closeOnboardingAuth();return;}
   if(OB_SLIDES[obStep]==='paywall'&&obPwSortie){obSortieRefuser();return;}   /* de l’offre de bienvenue, « Retour » ramène aux offres */
@@ -50881,10 +50914,12 @@ function obSansCompte(){
   obApresCompte();
 }
 function obSansCompteHTML(){
-  if(typeof obCompteWeb==='function'&&obCompteWeb())return '';   // 13 décembre : sur le web, le compte avant de payer
+  /* 13 décembre, 13 h 43 (« pouvoir continuer sans compte également ») : aussi sur le web, où le compte n’est demandé que pour payer.
+     Ouverte pour payer (obCompteRaison), la page propose de revenir aux offres. */
+  if(typeof obCompteRaison!=='undefined'&&obCompteRaison)return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obCompteRetourOffres()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>Revenir aux offres</button></div>`;
   const depuisCompte=!!state.onboarded&&obEntry==='account';
   return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obSansCompte()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>${depuisCompte?'Plus tard':'Continuer sans compte'}</button>`+
-    (depuisCompte?'':'<p class="ob-sans-compte-note">'+natifTexte('Ta progression reste sur cet iPhone. Tu pourras te connecter plus tard, dans Mon compte.')+'</p>')+'</div>';
+    (depuisCompte?'':'<p class="ob-sans-compte-note">'+(typeof appWeb==='function'&&appWeb()?'Ta progression reste sur cet appareil. Le compte te sera demandé seulement pour t’abonner.':natifTexte('Ta progression reste sur cet iPhone. Tu pourras te connecter plus tard, dans Mon compte.'))+'</p>')+'</div>';
 }
 function obPasserConnexion(){
   if(obAuthReady())return;
@@ -51969,6 +52004,8 @@ async function obStartAuth(provider,btn){
       }
     }
     else obApresCompte();
+    if(obAchatApresCompte)obAchatReprendre();   // 13 décembre, 13 h 43 : connecté pour payer, l’achat reprend
+    else obCompteRaison='';
   }catch(e){
     obAuthBusy=false;
     /* 13 décembre, le navigateur : une fenêtre de connexion bloquée se dit, avec quoi faire */
@@ -52649,7 +52686,7 @@ function paintOb(){
       ${fige?'<div class="ob-acc-fond is-fige">':`<button type="button" class="ob-acc-fond" onclick="obBack()" aria-label="${finale?'Revenir à mon parcours':'Revenir en arrière'}">`}${finale?'<span class="ob-success" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.3 4.3L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':''}${haut?`<b>${haut}</b>`:''}<small${haut?'':' class="is-seul"'}>Connecte-toi en un geste, et c’est parti.</small>${fige?'</div>':'</button>'}
       <div class="ob-acc-feuille"><i class="ob-acc-poignee" aria-hidden="true"></i><img class="ob-acc-chat" src="assets/chat-cle${chatFixe?'-fixe':''}.webp" alt="" aria-hidden="true" draggable="false">
       <h1 class="ob-title" id="ob-title">Ton parcours, <em>partout avec toi</em>.</h1>
-      <p class="ob-compte-sub">Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.</p>
+      <p class="ob-compte-sub">${typeof obCompteRaison==='undefined'?'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.':obCompteRaison==='achat'?'Pour t’abonner, connecte-toi&nbsp;: ton abonnement te suivra aussi sur ton téléphone.':obCompteRaison==='restaurer'?'Connecte-toi avec le compte de ton abonnement pour le retrouver ici.':'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.'}</p>
       ${authReady?obCompteAtoutsHTML():''}
       <div class="ob-provider-list">
         ${OB_PROVIDERS.filter(([provider])=>provider!=='email'&&obFournisseurOk(provider)).map(bouton).join('')}
@@ -55605,6 +55642,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 <script src="compte-moteurs.js?v=3"></script>
 <script src="connexion.js?v=8"></script>
 <!-- 13 décembre : l’abonnement par carte, dans le navigateur seulement (ne fait rien dans l’app iPhone ni sur Android) -->
-<script src="achat-web.js?v=5"></script>
+<script src="achat-web.js?v=6"></script>
 </body>
 </html>

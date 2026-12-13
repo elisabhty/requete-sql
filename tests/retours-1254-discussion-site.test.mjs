@@ -60,10 +60,9 @@ test('sur l’appareil : rien avant le premier message, puis une clé au hasard 
 test('les textes : tutoiement, espaces insécables du français, et l’anglais', () => {
   const fr = js.slice(js.indexOf("  } : {\n    bouton: 'Une question"), js.indexOf('  };', js.indexOf("  } : {\n    bouton: 'Une question")));
   for (const m of fr.matchAll(/'([^'\n]*)'/g)) assert.ok(!/ [?!:]/.test(m[1]), `espace insécable avant ? ! : dans « ${m[1]} »`);
-  assert.ok(fr.includes('Une question ? Je suis là 🐾'));
-  assert.ok(fr.includes('Écris-la ici : Requête te répond directement.'));
-  assert.ok(fr.includes("idees: ['Comment marche l’essai gratuit ?', 'Je débute en SQL, c’est pour moi ?', 'Ça marche sur Android ?']"));
-  assert.ok(js.includes("idees: ['How does the free trial work?', 'I’m new to SQL, is it for me?', 'Does it work on Android?']"));
+  assert.ok(fr.includes('Appuie sur la bulle si tu as besoin d’aide 🐾'), '13 h 43 : le petit mot de la mascotte');
+  assert.ok(fr.includes('Choisis une question fréquente ou écris la tienne : Requête te répond.'));
+  /* 13 h 43 : les trois questions toutes prêtes laissent la place à celles de la FAQ (retours-1343-discussion-faq.test.mjs) */
   assert.ok(js.includes("var EN = /^en\\b/i.test(document.documentElement.lang || '');"), 'la langue de la page');
   /* 13 h 35, Elisa : « Ne pas mettre Elisa, mais Requete te répond » : aucun texte visible ne dit « Elisa » */
   const textes = js.slice(js.indexOf('  var T = EN ? {'), js.indexOf('  /* ---------- Petits outils'));

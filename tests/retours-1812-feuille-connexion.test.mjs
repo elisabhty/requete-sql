@@ -13,7 +13,9 @@ const feuille = page.slice(page.indexOf('if(!masquee){'), page.indexOf('}else\n 
 
 test('les textes : la réf. 4 dans la feuille, « Connecte-toi en un geste, et c’est parti. » au-dessus', () => {
   assert.ok(feuille.includes('<h1 class="ob-title" id="ob-title">Ton parcours, <em>partout avec toi</em>.</h1>'));
-  assert.ok(feuille.includes('<p class="ob-compte-sub">Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.</p>'));
+  /* 13 décembre, 13 h 43 : ouverte pour payer sur le web, la phrase dit pourquoi (retours-1343-discussion-faq) ; sinon, la même */
+  assert.ok(feuille.includes("<p class=\"ob-compte-sub\">${typeof obCompteRaison==='undefined'?'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.':obCompteRaison==='achat'?"));
+  assert.ok(feuille.includes(":'Connecte-toi pour retrouver tes cours, tes défis et tes réussites sur tous tes appareils.'}</p>"));
   assert.ok(feuille.includes("${haut?`<b>${haut}</b>`:''}<small${haut?'':' class=\"is-seul\"'}>Connecte-toi en un geste, et c’est parti.</small>"));   // 13 décembre, 11 h 55 : sans titre depuis Mon compte
   assert.ok(!/Garde-le|Garde ta|Sauvegarde ton/.test(feuille), 'plus de « Garde-le » ni de second titre selon l’arrivée');
   /* Le haut ne dit « Ton parcours est prêt » qu’à qui vient de le construire */

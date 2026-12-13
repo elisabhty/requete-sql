@@ -115,7 +115,7 @@ test('les textes : ceux de RevenueCat, mêmes variables, au tutoiement, l’essa
 });
 
 test('la nouvelle version du fichier part sur le site', () => {
-  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=5"></script>'));
-  assert.ok(lire('sw.js').includes("'./achat-web.js?v=5',"));
+  assert.ok(lire('index.html').includes('<script src="achat-web.js?v=6"></script>'));
+  assert.ok(lire('sw.js').includes("'./achat-web.js?v=6',"));
   assert.ok(lire('achat-web.js').includes("13 décembre, Elisa (capture de la fenêtre de paiement) : « on peut améliorer l'ui ux de cette page ? »"));
 });
