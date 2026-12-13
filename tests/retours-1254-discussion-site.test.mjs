@@ -61,10 +61,15 @@ test('les textes : tutoiement, espaces insécables du français, et l’anglais'
   const fr = js.slice(js.indexOf("  } : {\n    bouton: 'Une question"), js.indexOf('  };', js.indexOf("  } : {\n    bouton: 'Une question")));
   for (const m of fr.matchAll(/'([^'\n]*)'/g)) assert.ok(!/ [?!:]/.test(m[1]), `espace insécable avant ? ! : dans « ${m[1]} »`);
   assert.ok(fr.includes('Une question ? Je suis là 🐾'));
-  assert.ok(fr.includes('Écris-la ici : c’est Elisa, la créatrice de l’appli, qui te répond.'));
+  assert.ok(fr.includes('Écris-la ici : Requête te répond directement.'));
   assert.ok(fr.includes("idees: ['Comment marche l’essai gratuit ?', 'Je débute en SQL, c’est pour moi ?', 'Ça marche sur Android ?']"));
   assert.ok(js.includes("idees: ['How does the free trial work?', 'I’m new to SQL, is it for me?', 'Does it work on Android?']"));
   assert.ok(js.includes("var EN = /^en\\b/i.test(document.documentElement.lang || '');"), 'la langue de la page');
+  /* 13 h 35, Elisa : « Ne pas mettre Elisa, mais Requete te répond » : aucun texte visible ne dit « Elisa » */
+  const textes = js.slice(js.indexOf('  var T = EN ? {'), js.indexOf('  /* ---------- Petits outils'));
+  assert.ok(!/Elisa/.test(textes), 'pas « Elisa » dans les textes');
+  assert.ok(fr.includes("sousTitre: 'Requête te répond'") && js.includes("sousTitre: 'Requête replies to you'"));
+  assert.ok(fr.includes("elisa: 'Requête'") && js.includes("l.appendChild(el('span', 'rqd-av rqd-av-chat' + (suite ? ' rqd-av-vide' : '')));"), 'ses réponses signées Requête, avec la mascotte');
 });
 
 test('les liens d’Elisa sont cliquables, le reste n’est que du texte', () => {

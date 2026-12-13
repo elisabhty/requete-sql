@@ -106,7 +106,7 @@ test('la réponse d’Elisa : un 👍 si la personne est sur le site ; sinon, pa
   await partie.h(await deTelegram(message('Oui, 7 jours gratuits !', {id: 61, reponseA: 901})));
   const [corps, unique] = partie.appels.mails[0];
   assert.equal(unique, 'requete-discussion-32');
-  assert.deepEqual({...corps, text: undefined}, {from: 'Requête <retours@requeteapp.com>', to: ['lea@exemple.fr'], reply_to: 'contact@requeteapp.com', subject: 'Elisa, de Requête, t’a répondu', text: undefined});
+  assert.deepEqual({...corps, text: undefined}, {from: 'Requête <retours@requeteapp.com>', to: ['lea@exemple.fr'], reply_to: 'contact@requeteapp.com', subject: 'Requête t’a répondu', text: undefined});
   assert.ok(corps.text.includes('\nOui, 7 jours gratuits !\n') && corps.text.includes('Ton message : « L’essai est gratuit ? »') && corps.text.includes('https://requeteapp.com/decouvrir/?discussion=1'));
   assert.ok(partie.appels.rpc.some(([n, a]) => n === 'discussion_mail_note' && a.p_message === 32));
   assert.match(partie.appels.tg.at(-1)[1].text, /aussi partie par e-mail \(lea@exemple\.fr\)/);
@@ -117,7 +117,7 @@ test('la réponse d’Elisa : un 👍 si la personne est sur le site ; sinon, pa
 
   const rate = monter({mail: {ok: false, raison: 'validation_error : You can only send testing emails to your own email address'}, repondre: () => ({ok: true, id: 34, absente: true, email: 'lea@exemple.fr', langue: 'en'})});
   await rate.h(await deTelegram(message('Re', {reponseA: 901})));
-  assert.equal(rate.appels.mails[0][0].subject, 'Elisa from Requête replied to you', 'en anglais pour le site anglais');
+  assert.equal(rate.appels.mails[0][0].subject, 'Requête replied to you', 'en anglais pour le site anglais');
   assert.match(rate.appels.tg.at(-1)[1].text, /l’e-mail n’est pas parti \(validation_error/);
 
   const deux = monter({repondre: () => ({ok: true, deja: true})});
@@ -128,9 +128,11 @@ test('la réponse d’Elisa : un 👍 si la personne est sur le site ; sinon, pa
 test('l’e-mail de la réponse, en français et en anglais', () => {
   const fr = mailReponse({texte: 'Bonjour !', question: null, langue: 'fr'});
   assert.ok(!fr.texte.includes('Ton message'));
-  assert.ok(fr.texte.startsWith('Bonjour,\n\nElisa, la créatrice de Requête, a répondu à ton message sur le site :\n\nBonjour !\n'));
+  assert.ok(fr.texte.startsWith('Bonjour,\n\nRequête a répondu à ton message sur le site :\n\nBonjour !\n'));
   const en = mailReponse({texte: 'Hi!', question: 'x'.repeat(400), langue: 'en'});
   assert.ok(en.texte.includes('https://requeteapp.com/decouvrir/en/?discussion=1') && en.texte.includes('…”'), 'la question coupée à 300 signes');
+  /* 13 h 35, Elisa : « Ne pas mettre Elisa, mais Requete te répond » */
+  assert.ok(!/Elisa/.test(fr.texte + fr.sujet + en.texte + en.sujet), 'jamais « Elisa » chez le visiteur');
 });
 
 test('la base : des tables privées, trois fonctions ouvertes au site, la clé jamais gardée, les garde-fous', () => {

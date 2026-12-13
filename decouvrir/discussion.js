@@ -7,6 +7,8 @@
    (public.discussion_envoyer) ; chacun est copié sur le Telegram d'Elisa, qui fait « Répondre » ; sa réponse revient ici (la
    bulle relit la discussion toutes les 4 s quand elle est ouverte, toutes les minutes sinon, seulement si la page est visible),
    et par e-mail si la personne a quitté le site en laissant son adresse (supabase/functions/discussion-telegram).
+   13 h 35, Elisa : « Ne pas mettre Elisa, mais Requete te répond » : la bulle ne dit jamais « Elisa » ; ses réponses sont signées
+   « Requête », avec la mascotte.
 
    Rien n'est gardé sur l'appareil avant le premier message : ensuite, une clé tirée au hasard (rq-discussion) retrouve la
    discussion ; la base n'en garde que l'empreinte. Le temps de la visite seulement (sessionStorage) : le petit mot d'accueil déjà
@@ -29,32 +31,32 @@
 
   var T = EN ? {
     bouton: 'Got a question? Chat with us', coucou: 'Got a question? I’m here 🐾', fermerCoucou: 'Close',
-    titre: 'Got a question?', sousTitre: 'Elisa, who created Requête, replies to you',
-    fermer: 'Close the chat', accueil: 'Hi! 👋 A question about Requête, the lessons or the subscription? Ask it here: Elisa, who created the app, replies to you herself.',
+    titre: 'Got a question?', sousTitre: 'Requête replies to you',
+    fermer: 'Close the chat', accueil: 'Hi! 👋 A question about Requête, the lessons or the subscription? Ask it here: Requête replies to you directly.',
     idees: ['How does the free trial work?', 'I’m new to SQL, is it for me?', 'Does it work on Android?'],
-    recu: 'Got it! 📬 Elisa will reply right here as soon as she can.',
-    placeholder: 'Write your message…', libelle: 'Your message', envoyer: 'Send', elisa: 'Elisa',
+    recu: 'Got it! 📬 Requête will reply right here as soon as possible.',
+    placeholder: 'Write your message…', libelle: 'Your message', envoyer: 'Send', elisa: 'Requête',
     envoi: 'Sending…', rate: 'Not sent.', reessayer: 'Try again',
     occupe: 'Lots of messages right now: try again in a moment.', vite: 'Easy 🙂 Wait a little before sending another message.',
     long: 'This message is too long (2,000 characters max).', reseau: 'No connection: check your network and try again.',
-    mailTitre: 'So you don’t miss the reply', mailTexte: 'Leave your email: if you’ve left the site, Elisa’s reply reaches you there too.',
+    mailTitre: 'So you don’t miss the reply', mailTexte: 'Leave your email: if you’ve left the site, the reply reaches you there too.',
     mailPlaceholder: 'you@email.com', mailOk: 'OK', mailPlusTard: 'Later', mailMauvais: 'This email address doesn’t look right.',
     mailNote: function (e) { return 'If you leave the site, the reply also goes to ' + e + '.'; }, mailChanger: 'Change',
-    pied: 'Your messages are read by Elisa', confidentialite: 'Privacy', apercu: 'Elisa: ', nonlus: function (n) { return n + ' new ' + (n > 1 ? 'replies' : 'reply'); }
+    pied: 'Private chat with Requête', confidentialite: 'Privacy', apercu: 'Requête: ', nonlus: function (n) { return n + ' new ' + (n > 1 ? 'replies' : 'reply'); }
   } : {
     bouton: 'Une question ? Écris-nous', coucou: 'Une question ? Je suis là 🐾', fermerCoucou: 'Fermer',
-    titre: 'Une question ?', sousTitre: 'Elisa, la créatrice de Requête, te répond',
-    fermer: 'Fermer la discussion', accueil: 'Coucou ! 👋 Une question sur Requête, les cours ou l’abonnement ? Écris-la ici : c’est Elisa, la créatrice de l’appli, qui te répond.',
+    titre: 'Une question ?', sousTitre: 'Requête te répond',
+    fermer: 'Fermer la discussion', accueil: 'Coucou ! 👋 Une question sur Requête, les cours ou l’abonnement ? Écris-la ici : Requête te répond directement.',
     idees: ['Comment marche l’essai gratuit ?', 'Je débute en SQL, c’est pour moi ?', 'Ça marche sur Android ?'],
-    recu: 'Message bien reçu ! 📬 Elisa te répond ici dès que possible.',
-    placeholder: 'Écris ton message…', libelle: 'Ton message', envoyer: 'Envoyer', elisa: 'Elisa',
+    recu: 'Message bien reçu ! 📬 Requête te répond ici dès que possible.',
+    placeholder: 'Écris ton message…', libelle: 'Ton message', envoyer: 'Envoyer', elisa: 'Requête',
     envoi: 'Envoi…', rate: 'Pas envoyé.', reessayer: 'Réessayer',
     occupe: 'Beaucoup de messages en ce moment : réessaie dans un instant.', vite: 'Doucement 🙂 Attends un peu avant d’envoyer un autre message.',
     long: 'Ce message est trop long (2 000 signes au plus).', reseau: 'Pas de connexion : vérifie ton réseau et réessaie.',
-    mailTitre: 'Pour ne pas rater la réponse', mailTexte: 'Laisse ton e-mail : si tu as quitté le site, la réponse d’Elisa t’y arrive aussi.',
+    mailTitre: 'Pour ne pas rater la réponse', mailTexte: 'Laisse ton e-mail : si tu as quitté le site, la réponse t’y arrive aussi.',
     mailPlaceholder: 'ton@email.fr', mailOk: 'OK', mailPlusTard: 'Plus tard', mailMauvais: 'Cette adresse e-mail ne semble pas juste.',
     mailNote: function (e) { return 'Si tu quittes le site, la réponse part aussi à ' + e + '.'; }, mailChanger: 'Modifier',
-    pied: 'Tes messages sont lus par Elisa', confidentialite: 'Confidentialité', apercu: 'Elisa : ', nonlus: function (n) { return n + (n > 1 ? ' nouvelles réponses' : ' nouvelle réponse'); }
+    pied: 'Discussion privée avec Requête', confidentialite: 'Confidentialité', apercu: 'Requête : ', nonlus: function (n) { return n + (n > 1 ? ' nouvelles réponses' : ' nouvelle réponse'); }
   };
 
   /* ---------- Petits outils ---------- */
@@ -166,7 +168,7 @@
       var l = el('div', 'rqd-l ' + (m.de === 'elisa' ? 'rqd-l-elisa' : 'rqd-l-moi'));
       var suite = avant && avant.de === m.de;
       if (m.de === 'elisa') {
-        l.appendChild(el('span', 'rqd-av rqd-av-elisa' + (suite ? ' rqd-av-vide' : ''), suite ? '' : 'E'));
+        l.appendChild(el('span', 'rqd-av rqd-av-chat' + (suite ? ' rqd-av-vide' : '')));
       }
       var col = el('div', 'rqd-col');
       if (m.de === 'elisa' && !suite) col.appendChild(el('span', 'rqd-nom', T.elisa));

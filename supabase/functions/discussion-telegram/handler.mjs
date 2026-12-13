@@ -54,13 +54,14 @@ export function copie(m) {
   return lignes.join('\n');
 }
 
-/* L'e-mail de la réponse, pour qui a quitté le site : le texte d'Elisa, son message à elle, et comment continuer */
+/* L'e-mail de la réponse, pour qui a quitté le site : le texte d'Elisa, son message à elle, et comment continuer. Signé « Requête »,
+   jamais « Elisa » (13 h 35, Elisa : « Ne pas mettre Elisa, mais Requete te répond ») */
 export function mailReponse({texte, question, langue}) {
   const en = langue === 'en';
   const q = question ? court(question, 300) : '';
   const lignes = en ? [
     'Hi,', '',
-    'Elisa, who created Requête, replied to your message on the website:', '',
+    'Requête replied to your message on the website:', '',
     propre(texte), '',
     ...(q ? [`Your message: “${q}”`, ''] : []),
     'To keep talking, just reply to this email, or come back to the website on the same device: the bubble at the bottom right keeps your conversation.',
@@ -68,14 +69,14 @@ export function mailReponse({texte, question, langue}) {
     '— Requête · Learn SQL'
   ] : [
     'Bonjour,', '',
-    'Elisa, la créatrice de Requête, a répondu à ton message sur le site :', '',
+    'Requête a répondu à ton message sur le site :', '',
     propre(texte), '',
     ...(q ? [`Ton message : « ${q} »`, ''] : []),
-    'Pour continuer, réponds simplement à cet e-mail, ou reviens sur le site depuis le même appareil : la bulle en bas à droite garde votre discussion.',
+    'Pour continuer, réponds simplement à cet e-mail, ou reviens sur le site depuis le même appareil : la bulle en bas à droite garde ta discussion.',
     SITE.fr, '',
     '— Requête · Apprends le SQL'
   ];
-  return {sujet: en ? 'Elisa from Requête replied to you' : 'Elisa, de Requête, t’a répondu', texte: lignes.join('\n') + '\n'};
+  return {sujet: en ? 'Requête replied to you' : 'Requête t’a répondu', texte: lignes.join('\n') + '\n'};
 }
 
 export function createDiscussionHandler({jeton, rpc, telegram, envoyerMail, url, mailDe, mailRepondreA, journal = () => {}}) {
