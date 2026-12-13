@@ -199,3 +199,11 @@ Dans une fenêtre d’environ 1 210 × 565, le paywall ne tenait plus, même à 
 passaient sous le bouton jaune. Le panneau de gauche ne s’affiche plus qu’à partir de 620 px de haut (en dessous, la page seule, et
 le paywall sur deux colonnes dès 900 px de large) ; l’espace ajouté à 15 h 37 ne s’applique que si la page a la place ; à côté du
 panneau, la preuve n’est plus répétée sous les offres ; le bouton jaune à hauteur fixe seulement dès 720 px de haut.
+
+## 13 décembre, 16 h 31 : rentrer dans l’appli depuis le site
+
+De retour sur le site sans être connectée (l’onboarding déjà fait), on tombait sur le paywall de la garde, et le temps que le
+paiement se charge, sur « Continue sur ton téléphone » ; la connexion n’y était qu’un petit lien, « Mon compte ». Avec le compte
+obligatoire : la page de connexion d’abord (`obCompteBloque`, comme avant 13 h 43), sans « Retour » ni « Plus tard » ; connectée,
+l’appli si l’abonnement suit le compte (celui pris sur l’iPhone aussi, avec le même compte Apple ou Google), sinon le paywall.
+Pendant que le paiement se charge, le paywall attend (`obPrixEtat` → « attente ») au lieu de proposer le téléphone.

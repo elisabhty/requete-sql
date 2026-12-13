@@ -98,7 +98,8 @@ test('l’avis de Sofia B. : sur une carte large, la photo descend sur le visage
 });
 
 test('le web : continuer sans compte ; le compte au moment de payer, puis l’achat reprend tout seul', () => {
-  assert.ok(app.includes('function obCompteBloque(){return false;}'), 'plus de page de connexion devant l’appli');
+  /* 16 h 31 (« compte obligatoire ») : la page de connexion revient devant l’appli dans le navigateur (retours-1631) */
+  assert.ok(app.includes("function obCompteBloque(){return obCompteWeb()&&!!state.onboarded&&!obApercu&&state.accountMode!=='connected';}"));
   assert.ok(app.includes("function obWebSansCompte(){return typeof appWeb==='function'&&appWeb()&&obAchatPret()&&obAuthReady()&&!(window.REQUETE_AUTH&&typeof window.REQUETE_AUTH.connecte==='function'&&window.REQUETE_AUTH.connecte());}"));
   assert.ok(app.includes("  if(obPrixEtat()!=='oui')return;   // pas d’achat sans les prix de la boutique sous les yeux\n  if(typeof obWebSansCompte==='function'&&obWebSansCompte()){obCompteDemander('achat');return;}"));
   assert.ok(app.includes("if(typeof obWebSansCompte==='function'&&obWebSansCompte()){obCompteDemander('restaurer');return;}"));

@@ -47674,6 +47674,8 @@ function obGardeDemarrer(lancee){
   const a=window.REQUETE_ACHAT,voir=()=>{try{obGardeVoir();}catch(e){}};
   /* Les prix de la boutique, dès qu’elle les donne : le paywall ouvert entre-temps se repeint (13 novembre, 2 h 41) */
   if(!obPrixSuivis&&typeof a.suivrePrix==='function'){obPrixSuivis=true;try{a.suivrePrix(()=>{try{obPaywallPrix();}catch(e){}});}catch(e){}}
+  /* Le web : le paiement arrive après le démarrage ; le paywall déjà ouvert (en attente) se repeint et demande les prix */
+  if(typeof appWeb==='function'&&appWeb())try{obPaywallPrix();}catch(e){}
   if(!obGardeSuivie){
     obGardeSuivie=true;
     try{if(typeof a.suivre==='function')a.suivre(voir);}catch(e){}
@@ -47772,10 +47774,12 @@ let obCompteGardePrete=false,obCompteGardeT=0;
    personne sur son téléphone (achat-web.js le rattache au compte). Une fois l’onboarding fait, sans compte connecté, la page de
    connexion reste devant l’appli ; dans l’onboarding, plus de « Continuer sans compte ». L’iPhone et Android ne changent pas. */
 function obCompteWeb(){return typeof appWeb==='function'&&appWeb()&&obAuthReady()&&obAchatPret();}
-/* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : sur le web aussi, on peut continuer sans compte ; le
-   compte n’est demandé qu’au moment de payer (ou de « Restaurer »), pour que l’abonnement suive la personne sur son téléphone
-   (obCompteDemander). Plus de page de connexion devant l’appli. */
-function obCompteBloque(){return false;}
+/* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : le compte n’était plus demandé qu’au moment de payer.
+   16 h 09 (« oui compte obligatoire »), 16 h 31 (« tu peux rentrer dans l’appli ? ») : de retour sur le site sans être connectée, elle
+   tombait sur le paywall de la garde (et, le temps que le paiement se charge, sur « Continue sur ton téléphone ») ; la connexion
+   n’y était qu’un petit lien, « Mon compte ». Comme avant 13 h 43 : sur le web, une fois l’onboarding fait, sans compte connecté, la
+   page de connexion d’abord ; connectée, l’appli si l’abonnement suit le compte (celui de l’iPhone aussi), sinon le paywall. */
+function obCompteBloque(){return obCompteWeb()&&!!state.onboarded&&!obApercu&&state.accountMode!=='connected';}
 function obCompteGardeVoir(){
   clearTimeout(obCompteGardeT);
   if(!obCompteGardePrete||!obCompteBloque())return false;
@@ -47887,7 +47891,9 @@ function obPrixBoutique(k){try{const a=window.REQUETE_ACHAT,p=a&&typeof a.prix==
    ses prix (REQUETE_ACHAT.prixEtat : 'attente', puis 'echec' sans réponse), le paywall le dit à la place des offres, et se repeint
    dès qu’ils arrivent (obPaywallPrix, suivi par obGardeDemarrer). Sans boutique branchée (le site, la mise au point), 'oui' : les
    prix d’Elisa en euros, comme avant. */
-function obPrixEtat(){try{const a=window.REQUETE_ACHAT;if(!a||typeof a.acheter!=='function')return typeof appWeb==='function'&&appWeb()?'telephone':obAppIphone()&&!obEssaiAndroid()?'echec':'oui';if(typeof a.prixEtat!=='function')return 'oui';const e=a.prixEtat();return e==='attente'||e==='echec'?e:'oui';}catch(e){return 'oui';}}
+/* 16 h 31 : sur le web, tant que la page finit de se charger (achat-web.js arrive après le démarrage), les offres se chargent : plus
+   d’éclair de « Continue sur ton téléphone » avant elles. */
+function obPrixEtat(){try{const a=window.REQUETE_ACHAT;if(!a||typeof a.acheter!=='function')return typeof appWeb==='function'&&appWeb()?(typeof document!=='undefined'&&document.readyState!=='complete'?'attente':'telephone'):obAppIphone()&&!obEssaiAndroid()?'echec':'oui';if(typeof a.prixEtat!=='function')return 'oui';const e=a.prixEtat();return e==='attente'||e==='echec'?e:'oui';}catch(e){return 'oui';}}
 function obPrixEcrit(prix,devise,texte){return obDevise(prix,devise)||String(texte||'').replace(/ /g,'\u00a0');}
 function obPrixTexte(k){const b=obPrixBoutique(k);return b?obPrixEcrit(b.prix,b.devise,b.texte):obEuros(OB_OFFRES[k].prix);}
 /* Un montant dans la devise de la boutique, écrit à la française (« 0,76 $US », « 0,86 € ») ; '' si la devise est inconnue.
@@ -48137,6 +48143,8 @@ function obPaywallPrix(){
   if(!root||!root.classList.contains('on')||OB_SLIDES[obStep]!=='paywall'||obPwBusy||obLock)return;
   obJustEntered=false;paintOb();
 }
+/* Le web, la page chargée sans module de paiement (clé absente, connexion indisponible) : le paywall en attente propose le téléphone */
+if(typeof window!=='undefined'&&typeof appWeb==='function'&&appWeb())window.addEventListener('load',()=>{try{if(!obAchatPret())obPaywallPrix();}catch(e){}});
 /* ---------- Le paywall du web sans paiement branché (13 décembre) ----------
    Elisa : « faire une version web de requete (l’app) pour que quand on clique sur commencer on est l’onboarding » ; son choix pour la
    fin : « Paiement par carte (Stripe) ». Tant que le paiement par carte n’est pas branché (achat-web.js : la clé de RevenueCat Web
@@ -50944,6 +50952,8 @@ function obSansCompteHTML(){
   /* 13 décembre, 13 h 43 (« pouvoir continuer sans compte également ») : aussi sur le web, où le compte n’est demandé que pour payer.
      Ouverte pour payer (obCompteRaison), la page propose de revenir aux offres. */
   if(typeof obCompteRaison!=='undefined'&&obCompteRaison)return `<div class="ob-sans-compte"><button type="button" class="ob-sans-compte-btn" onclick="obCompteRetourOffres()"${typeof obAuthBusy!=='undefined'&&obAuthBusy?' disabled':''}>Revenir aux offres</button></div>`;
+  /* 16 h 31 : la connexion devant l’appli (obCompteBloque, le web) : ni « Plus tard » ni « Continuer sans compte » */
+  if(typeof obCompteBloque==='function'&&obCompteBloque())return '';
   const depuisCompte=!!state.onboarded&&obEntry==='account';
   /* 13 décembre, 16 h 10 (Elisa : « oui compte obligatoire », puis « enlève du coup le continuer sans compte ») : sur le web, le compte est
      demandé pour s’abonner, et l’appli ne s’ouvre qu’abonné : « Continuer sans compte » menait au paywall, puis de nouveau à la

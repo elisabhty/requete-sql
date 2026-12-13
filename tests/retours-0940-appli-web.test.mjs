@@ -101,10 +101,9 @@ test('la garde du web : l’appli ne s’ouvre qu’avec un abonnement confirmé
   assert.equal(garde(false, achat('inconnu')), 'inconnu', 'l’iPhone ne change pas');
   const c2 = vm.createContext({window: {REQUETE_AUTH: {signIn() {}}, REQUETE_ACHAT: {acheter() {}}}, appWeb: () => true, state: {onboarded: true, accountMode: 'guest'}, obApercu: false});
   vm.runInContext([ligne('obAuthReady'), ligne('obAchatPret'), ligne('obCompteWeb'), ligne('obCompteBloque')].join('\n'), c2);
-  /* 13 décembre, 13 h 43 (Elisa : « pouvoir continuer sans compte également ») : plus de page de connexion devant l’appli ; le
-     compte est demandé au paiement (retours-1343-sans-compte-web.test.mjs) */
-  assert.equal(c2.obCompteBloque(), false, 'sans compte sur le web : le paywall, le compte au moment de payer');
-  assert.ok(!fn('obSansCompteHTML').includes("if(typeof obCompteWeb==='function'&&obCompteWeb())return '';"), '« Continuer sans compte » aussi sur le web');
+  /* 13 décembre, 13 h 43 : plus de page de connexion devant l’appli ; 16 h 09 (« oui compte obligatoire ») et 16 h 31 : elle revient
+     dans le navigateur, une fois l’onboarding fait, sans compte connecté (retours-1631) ; plus de « Continuer sans compte » (retours-1610) */
+  assert.equal(c2.obCompteBloque(), true, 'sans compte sur le web, l’onboarding fait : la page de connexion d’abord');
 });
 
 test('les phrases du paiement disent la carte sur le web', () => {
