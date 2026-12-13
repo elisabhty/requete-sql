@@ -131,3 +131,23 @@ Pour relier un autre compte Telegram : vider `requete_private.discussion_telegra
   connecte-toi : ton abonnement te suivra aussi sur ton téléphone », « Revenir aux offres ») ; une fois connecté, la fenêtre de
   paiement s'ouvre toute seule. Un achat ne se fait jamais sans compte.
 - **L'avis de Sofia B.** (étape 11) : sur une carte large, la photo descend sur le visage (le lecteur cachait la bouche).
+
+## 13 décembre, 14 h 11 : l’appli sur un ordinateur, et des passages sans à-coup
+
+Elisa, avec des captures de Preply et d’Uxcel : « regarde ces pages, elles s’adaptent bien au format écran d’ordi par rapport à mon
+site / appli […] vérifie qu’on est bien fluide quand on passe de page en page (pas de petit grand flash, saut, etc.) ».
+
+- **html.rq-web** (posée par le script de tête, jamais dans l’app iPhone ni Android) : la mise en page du navigateur, dans
+  `responsive.css`, section 10.
+- **Plus de cadre arrondi** avec sa marge de 14 px : l’appli occupe la fenêtre. En venant du site (violet d’un bord à l’autre),
+  l’onboarding arrive au même endroit.
+- **Le menu à gauche dès 900 px** (au lieu de 1 180) : la fenêtre d’un navigateur sur un portable fait souvent 1 000 à 1 150 px.
+- **L’onboarding en deux moitiés dès 1 024 × 560** (`obCote`, `#ob-cote`) : à gauche, un panneau lavande. Avant les questions, ce qui
+  t’attend (les premiers modules, les leçons vidéo, les défis) ; à partir du prénom, ton parcours sur mesure, une ligne par réponse
+  qui se remplit, la question en cours surlignée, la date de fin estimée avec les jours. Le paywall garde alors sa colonne, à
+  droite. Le panneau est posé une fois, puis seuls ses textes changent.
+- **Le bouton jaune ne bouge plus** d’une page à l’autre (il montait de 50 px quand « Passer » apparaissait dessous).
+- **Le chargement** : sur le web, il part dès que l’appli est prête, et son logo n’apparaît qu’au bout de 700 ms (le plus souvent,
+  jamais) : du site, on passe du violet au violet, puis à l’onboarding en fondu.
+- **L’onboarding refermé** (abonnement, pseudo) s’efface en 0,45 s sur l’appli (`obVoileWeb`), au lieu d’un passage sec du violet
+  au clair.

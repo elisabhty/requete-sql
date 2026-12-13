@@ -144,3 +144,155 @@
   html.lq .lv{top:0;bottom:0;width:100%;border-radius:0;box-shadow:none}
   html.lq .kbar{bottom:0;width:100%;border-radius:0}
 }
+
+/* ---------- 10. L’appli dans un navigateur d’ordinateur (html.rq-web) ---------- */
+/* Elisa, 13 décembre, 14 h 11, avec des captures de Preply et d’Uxcel : « regarde ces pages, elles s’adaptent bien au format écran
+   d’ordi par rapport à mon site / appli que je trouve pas assez responsive quand il s’agit de switch vers un Mac ou ordi […] vérifie
+   qu’on est bien fluide quand on passe de page en page (pas de petit grand flash, saut, etc.) ». html.rq-web : l’appli ouverte dans
+   un navigateur (le script de tête, jamais dans l’app iPhone ni Android, qui ne changent pas).
+   - Plus de cadre arrondi posé sur un fond, avec sa marge de 14 px : l’appli occupe la fenêtre, comme une application web. En
+     venant du site (violet, d’un bord à l’autre), l’onboarding arrive au même endroit, sans cadre qui apparaît.
+   - Le menu à gauche dès 900 px (au lieu de 1 180) : sur un ordinateur portable, la fenêtre d’un navigateur fait souvent 1 000 à
+     1 150 px ; la barre d’onglets du téléphone, posée en bas d’un écran large, n’y avait pas sa place.
+   - L’onboarding en deux moitiés dès 1 024 px (index.html, obCote) : à gauche, le panneau de ton parcours ; à droite, la page.
+   - L’écran de chargement ne montre son logo qu’au bout de 700 ms (#loader.rq-lent) : le plus souvent, l’appli est prête avant. */
+#onboarding>.ob-cote{display:none}
+html.lq.rq-web #loader:not(.fatal):not(.rq-lent)>*{opacity:0!important}
+@media (min-width:600px){
+  html.lq.rq-web body{padding:0}
+  html.lq.rq-web #app{height:100dvh;min-height:100dvh;max-width:none;border-radius:0;box-shadow:none}
+  html.lq.rq-web .kbar{bottom:0;width:100%;border-radius:0}
+}
+/* Le menu à gauche, de 900 à 1 179 px (au-delà, la section 2 s’en charge) : un peu plus étroit. */
+@media (min-width:900px) and (max-width:1179px){
+  html.lq.rq-web{--rq-side:216px;--tabbar-h:0px;--tabbar-total-h:var(--safe-bottom)}
+  html.lq.rq-web #app>.stage{margin-left:var(--rq-side)}
+  html.lq.rq-web #app>.tabbar.tabbar{
+    top:0;bottom:0;left:0;right:auto;width:var(--rq-side);min-height:0;height:auto;
+    flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;
+    padding:20px 14px 24px;overflow:visible;
+    border-radius:0;border-top:0;border-right:2px solid var(--line);background:#fff;box-shadow:none;
+  }
+  html.lq.rq-web #app>.tabbar.tabbar::before{
+    content:">_";order:-1;flex:none;display:grid;place-items:center;width:36px;height:36px;margin:4px 0 28px 10px;
+    border-radius:11px;background:var(--accent);box-shadow:0 3px 0 var(--accent-lip);color:#fff;font:700 13px/1 var(--mono);
+  }
+  html.lq.rq-web #app>.tabbar.tabbar::after{
+    content:"Requête";position:absolute;top:31px;left:70px;pointer-events:none;
+    font:700 21px/1 var(--display);letter-spacing:-.01em;color:var(--ink);
+  }
+  html.lq.rq-web #app>.tabbar .tab{
+    flex:none!important;flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;
+    width:auto;min-width:0!important;min-height:50px;height:50px;padding:0 14px;border-radius:16px;
+    font-size:15px!important;letter-spacing:0!important;
+  }
+  html.lq.rq-web #app>.tabbar .tab>svg{width:25px;height:25px;flex:none}
+  html.lq.rq-web #app>.tabbar .tab-avatar{width:25px;height:25px;font-size:12px}
+  html.lq.rq-web #app>.tabbar .tab-label{display:block;max-width:none;height:auto!important;min-height:0!important;line-height:1.2;text-align:left}
+  html.lq.rq-web #app>.tabbar .tab::before{left:0;top:0;width:100%;height:100%;border-radius:16px;transform:scaleX(.7);transform-origin:left center}
+  html.lq.rq-web #app>.tabbar .tab.active::before{transform:none}
+  html.lq.rq-web #app>.tabbar #badge-planning:not([hidden]){top:50%;left:auto;right:14px;transform:translateY(-50%);box-shadow:none}
+  html.lq.rq-web #app>.tabbar #badge-planning.is-bump{animation:none}
+  html.lq.rq-web #app>.stage>.screen:not(#scr-lesson){padding-bottom:calc(40px + var(--safe-bottom) + var(--kbar-offset))}
+  html.lq.rq-web #scr-learn>.lgtitle .journey-brand{display:none!important}
+  html.lq.rq-web #scr-learn>.lgtitle{min-height:0;padding-top:12px;padding-bottom:0}
+  html.lq.rq-web body.in-lesson #app>.stage{margin-left:0}
+  html.lq.rq-web body:not(.in-lesson) #app>.toast{left:calc(var(--rq-side) + 16px)}
+}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){
+  html.lq.rq-web #app>.tabbar .tab:not(.active):hover{background:#F6F4FE!important;color:var(--accent-ink)}
+}
+/* La barre de touches SQL : en bas de la fenêtre, après le menu */
+@media (min-width:900px){
+  html.lq.rq-web body:not(.in-lesson) .kbar{left:var(--rq-side);right:auto;width:calc(100% - var(--rq-side));margin:0;border-radius:0}
+}
+
+/* L’onboarding en deux moitiés (dès 1 024 px de large et 560 px de haut ; index.html, OB_COTE_MQ) */
+@media (min-width:1024px) and (min-height:560px){
+  html.lq.rq-web{--ob-cote:clamp(360px,40vw,620px)}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on{padding-left:var(--ob-cote)}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on>.ob-cote{display:flex}
+  /* Le bouton jaune ne monte ni ne descend d’une page à l’autre : le pied garde la place d’un lien sous le bouton (« Passer »,
+     « J’ai déjà un compte »), qu’il y en ait un ou non. */
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-foot:not(.is-sans-bouton){min-height:calc(clamp(34px,6.6vh,58px) + 160px);padding-top:12px!important;justify-content:flex-start}
+}
+html.lq.rq-web #onboarding.ob-vitrine>.ob-cote{position:absolute;left:0;top:0;bottom:0;z-index:3;width:var(--ob-cote);box-sizing:border-box;
+  flex-direction:column;gap:clamp(14px,2.4vh,24px);padding:clamp(20px,3.6vh,36px) clamp(28px,3.2vw,52px) clamp(18px,3.2vh,32px);overflow:hidden;
+  background:radial-gradient(420px 320px at 0% 100%,rgba(159,240,198,.28),transparent 70%),radial-gradient(460px 360px at 100% 0%,rgba(255,216,107,.22),transparent 70%),linear-gradient(180deg,#F7F4FF 0%,#ECE6FF 100%);
+  color:var(--v-ink);font-family:var(--v-ui);border-right:1px solid rgba(255,255,255,.5)}
+html.lq.rq-web #onboarding.ob-vitrine>.ob-cote::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(rgba(106,77,244,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(106,77,244,.06) 1px,transparent 1px);background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 30% 40%,#000 15%,transparent 75%);mask-image:radial-gradient(ellipse 90% 60% at 30% 40%,#000 15%,transparent 75%)}
+html.lq.rq-web .ob-cote>*{position:relative}
+html.lq.rq-web .ob-cote .obc-marque{display:flex;align-items:center;gap:12px;font:800 22px/1 var(--v-display);letter-spacing:-.01em;color:var(--v-ink)}
+html.lq.rq-web .ob-cote .obc-marque code{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--v-accent);box-shadow:0 3px 0 var(--v-accent-lip);color:#fff;font:800 14px/1 var(--v-mono)}
+html.lq.rq-web .ob-cote .obc-centre{flex:1;min-height:0;display:grid;align-items:center;justify-items:center}
+html.lq.rq-web .ob-cote .obc-carte{grid-area:1/1;position:relative;box-sizing:border-box;width:100%;max-width:450px;padding:clamp(16px,2.6vh,24px) 24px clamp(14px,2.2vh,22px);
+  border:2px solid #E4DEFA;border-radius:26px;background:#fff;box-shadow:0 5px 0 #DCD5F2,0 26px 50px -30px rgba(27,22,64,.4);
+  transition:opacity .38s ease,transform .38s var(--v-press),visibility 0s}
+html.lq.rq-web .ob-cote[data-phase="decouverte"] .obc-b,html.lq.rq-web .ob-cote[data-phase="parcours"] .obc-a{opacity:0;transform:translateY(12px) scale(.985);visibility:hidden;
+  transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+html.lq.rq-web .ob-cote .obc-chat{--chat-w:clamp(72px,9.4vh,96px);position:absolute;right:20px;top:calc(var(--chat-w) * -1.16 + 16px);width:var(--chat-w);height:auto;pointer-events:none;
+  filter:drop-shadow(0 6px 10px rgba(27,22,64,.18));transition:opacity .35s ease,transform .45s var(--v-pop)}
+html.lq.rq-web .ob-cote .obc-chat-diplome,html.lq.rq-web .ob-cote[data-pret="1"] .obc-chat-loupe{opacity:0;transform:translateY(8px) scale(.9)}
+html.lq.rq-web .ob-cote[data-pret="1"] .obc-chat-diplome{opacity:1;transform:none}
+html.lq.rq-web .ob-cote .obc-k{margin:0 0 7px;color:var(--v-accent-ink);font:800 11.5px/1.2 var(--v-ui);letter-spacing:.12em;text-transform:uppercase}
+html.lq.rq-web .ob-cote .obc-t{min-height:2.28em;margin:0 96px clamp(10px,1.8vh,16px) 0;color:var(--v-ink);font:800 clamp(20px,2.7vh,26px)/1.14 var(--v-display);letter-spacing:-.02em;text-wrap:balance}
+html.lq.rq-web .ob-cote .obc-t b{color:var(--v-accent-ink)}
+/* Ce qui t’attend : les premiers modules */
+html.lq.rq-web .ob-cote .obc-mods{display:grid;gap:0;margin:0;padding:0;list-style:none}
+html.lq.rq-web .ob-cote .obc-mods li{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:12px;padding:clamp(4px,.9vh,8px) 0}
+html.lq.rq-web .ob-cote .obc-mods li:not(:last-child)::after{content:'';position:absolute;left:16px;top:calc(50% + 19px);height:calc(100% - 38px);width:2px;border-radius:2px;background:#E7E1FB}
+html.lq.rq-web .ob-cote .obc-n{display:grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid #E1DAFA;border-radius:50%;background:#F6F3FF;color:var(--v-accent-ink);font:800 14px/1 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-mods li:first-child .obc-n{border-color:var(--v-accent-lip);background:var(--v-accent);color:#fff;box-shadow:0 0 0 4px #EEE9FF}
+html.lq.rq-web .ob-cote .obc-m{display:grid;gap:2px;min-width:0}
+html.lq.rq-web .ob-cote .obc-m b{color:var(--v-ink);font:700 15px/1.25 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-m small{overflow:hidden;color:var(--v-ink-3);font:500 12.5px/1.35 var(--v-ui);white-space:nowrap;text-overflow:ellipsis}
+html.lq.rq-web .ob-cote .obc-plus{margin:4px 0 0 46px;color:var(--v-accent-ink);font:700 13px/1.3 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-chiffres{display:flex;flex-wrap:wrap;gap:8px;margin-top:clamp(10px,1.8vh,16px);padding-top:clamp(10px,1.8vh,16px);border-top:2px dashed #EEE9FB}
+html.lq.rq-web .ob-cote .obc-chiffres span{padding:7px 12px;border-radius:99px;background:#F4F1FF;color:var(--v-ink-2);font:600 12.5px/1.2 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-chiffres b{color:var(--v-ink);font-weight:800}
+/* Ton parcours sur mesure : une ligne par réponse */
+html.lq.rq-web .ob-cote .obc-barre{height:8px;margin:0 0 clamp(8px,1.4vh,12px);border-radius:99px;background:#EEEAFB;overflow:hidden}
+html.lq.rq-web .ob-cote .obc-barre i{display:block;width:calc(var(--obc-p,0) * 100%);height:100%;border-radius:inherit;background:linear-gradient(90deg,#8B6CFF,#6A4DF4);transition:width .5s var(--v-press)}
+html.lq.rq-web .ob-cote .obc-lignes{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+html.lq.rq-web .ob-cote .obc-lignes li{display:grid;grid-template-columns:clamp(30px,4vh,36px) minmax(0,1fr) 22px;align-items:center;gap:12px;padding:clamp(3px,.75vh,7px) 10px;border-radius:14px;transition:background-color .3s ease,box-shadow .3s ease}
+html.lq.rq-web .ob-cote .obc-ico{display:grid;place-items:center;width:clamp(30px,4vh,36px);aspect-ratio:1;border-radius:12px;background:#F4F1FF;color:var(--v-accent-ink);transition:background-color .3s ease,color .3s ease}
+html.lq.rq-web .ob-cote .obc-ico svg{width:19px;height:19px}
+html.lq.rq-web .ob-cote .obc-l{display:grid;gap:1px;min-width:0}
+html.lq.rq-web .ob-cote .obc-lib{color:var(--v-ink-3);font:600 12px/1.25 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-val{min-height:18px;overflow:hidden;color:var(--v-ink);font:800 14.5px/1.25 var(--v-ui);white-space:nowrap;text-overflow:ellipsis}
+html.lq.rq-web .ob-cote .obc-val:empty::before{content:'';display:block;width:min(130px,70%);height:9px;margin:5px 0 4px;border-radius:99px;background:#EEEAFB}
+html.lq.rq-web .ob-cote .obc-drapeau{font-size:15px}
+html.lq.rq-web .ob-cote .obc-lignes li.is-cours{background:#F6F3FF;box-shadow:inset 0 0 0 2px #E2DAFB}
+html.lq.rq-web .ob-cote .obc-lignes li.is-cours .obc-ico{background:var(--v-accent);color:#fff}
+html.lq.rq-web .ob-cote .obc-lignes li.is-cours .obc-val:empty::before{background:linear-gradient(90deg,#ECE7FB 0%,#DCD2FB 50%,#ECE7FB 100%);background-size:200% 100%;animation:obcLueur 1.4s linear infinite}
+html.lq.rq-web .ob-cote .obc-lignes li.is-passe .obc-val{color:var(--v-ink-3);font-weight:600}
+html.lq.rq-web .ob-cote .obc-lignes li.is-neuf .obc-val{animation:obcVal .45s var(--v-pop) both}
+html.lq.rq-web .ob-cote .obc-ok{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E3F6EC;color:#14955A;transform:scale(0);transition:transform .35s var(--v-pop)}
+html.lq.rq-web .ob-cote .obc-ok svg{width:13px;height:13px}
+html.lq.rq-web .ob-cote .obc-lignes li.is-fait .obc-ok{transform:scale(1)}
+html.lq.rq-web .ob-cote .obc-fin{display:flex;align-items:center;gap:10px;margin:clamp(8px,1.4vh,12px) 0 0;padding:11px 14px;border-radius:14px;background:#E3F6EC;color:#0E6E40;font:700 14px/1.3 var(--v-ui);transition:opacity .4s ease,transform .45s var(--v-pop)}
+/* La place de la date reste prise avant qu’elle arrive : la carte ne grandit pas sous les yeux */
+html.lq.rq-web .ob-cote .obc-fin[hidden]{display:flex;visibility:hidden;opacity:0;transform:translateY(6px)}
+html.lq.rq-web .ob-cote .obc-fin svg{flex:none;width:19px;height:19px}
+/* La preuve, en bas du panneau */
+html.lq.rq-web .ob-cote .obc-pied{display:flex;align-items:center;gap:14px}
+html.lq.rq-web .ob-cote .obc-avis{display:flex;flex:none}
+html.lq.rq-web .ob-cote .obc-avis img{width:40px;height:40px;box-sizing:border-box;border:3px solid #fff;border-radius:50%;object-fit:cover;box-shadow:0 3px 8px rgba(27,22,64,.16)}
+html.lq.rq-web .ob-cote .obc-avis img+img{margin-left:-12px}
+html.lq.rq-web .ob-cote .obc-pied-t{display:grid;gap:2px;color:var(--v-ink-2);font:500 13.5px/1.35 var(--v-ui)}
+html.lq.rq-web .ob-cote .obc-pied-t b{color:var(--v-ink);font-weight:800}
+html.lq.rq-web .ob-cote .obc-etoiles{color:#F5A800;font-size:14px;letter-spacing:2px;line-height:1}
+@keyframes obcVal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes obcLueur{from{background-position:100% 0}to{background-position:-100% 0}}
+/* Fenêtre basse : le panneau se resserre (la mascotte, puis la preuve, s’en vont) */
+@media (max-height:700px){html.lq.rq-web .ob-cote .obc-chat{display:none}html.lq.rq-web .ob-cote .obc-t{margin-right:0}}
+@media (max-height:640px){html.lq.rq-web .ob-cote .obc-pied{display:none}html.lq.rq-web .ob-cote .obc-mods small{display:none}}
+@media (prefers-reduced-motion:reduce){
+  html.lq.rq-web .ob-cote *,html.lq.rq-web .ob-cote .obc-carte{animation:none!important;transition:none!important}
+}
+html[data-motion="reduce"].lq.rq-web .ob-cote *{animation:none!important;transition:none!important}
+/* L’onboarding refermé : son violet s’efface sur l’appli (index.html, obVoileWeb) */
+.rq-voile-ob{position:absolute;inset:0;z-index:179;pointer-events:none;background:linear-gradient(170deg,#6E50F6 0%,#5538E6 48%,#4529CC 100%);animation:rqVoileOb .45s ease .02s forwards}
+@keyframes rqVoileOb{to{opacity:0}}

@@ -13,7 +13,8 @@ const css = readFileSync(new URL('../onboarding-vitrine.css', import.meta.url), 
 const app = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 test('écran large : deux colonnes (ce qu’on obtient, ce qu’on choisit), le bouton dessous', () => {
-  const i = css.indexOf('@media (min-width:900px){\n  html #onboarding.ob-vitrine .ob-screen.ob-paywall:not(.is-sortie){');
+  /* 13 décembre, 14 h 11 : sauf dans un navigateur d’ordinateur, où le panneau de gauche est là (ob-cote-on, retours-1411) */
+  const i = css.indexOf('@media (min-width:900px){\n  html #onboarding.ob-vitrine:not(.ob-cote-on) .ob-screen.ob-paywall:not(.is-sortie){');
   assert.ok(i > 0, 'à partir de 900 px, hors offre de bienvenue');
   const bloc = css.slice(i, css.indexOf('\n}', i));
   assert.ok(bloc.includes('display:grid;max-width:900px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-content:center;'));
@@ -24,5 +25,5 @@ test('écran large : deux colonnes (ce qu’on obtient, ce qu’on choisit), le 
     assert.ok(bloc.includes(r), r);
   /* La page elle-même ne change pas : ses blocs, dans le même ordre (le téléphone les empile toujours) */
   assert.ok(app.includes('<ul class="pw-plus">') && app.includes('<div class="pw-offres" role="radiogroup" aria-label="Choisis ton offre">${carteAn}${carteSe}</div>${essaiAn&&obEssaiConnu(\'an\')?obPaywallFriseHTML(o,essaiAn):\'\'}'));
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=92">'));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=93">'));
 });

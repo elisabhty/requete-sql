@@ -39,8 +39,14 @@
      qu’avec ?web=1. Sur le web, pas de service worker : la page est toujours la dernière version (un ancien worker est retiré). -->
 <script>(function(){try{var q=location.search,h=location.hostname;
   if(window.Capacitor)return;
-  if(navigator.webdriver||!/^https?:$/.test(location.protocol)||h==='localhost'||h==='127.0.0.1'){if(/[?&]web=1(?!\w)/.test(q))window.__rqWeb=1;return;}
-  window.__rqWeb=1;
+  /* 13 décembre, 14 h 11 (Elisa, captures de Preply et d’Uxcel : « elles s’adaptent bien au format écran d’ordi par rapport à mon
+     site / appli […] vérifie qu’on est bien fluide quand on passe de page en page ») : html.rq-web, pour la mise en page du
+     navigateur (responsive.css, 10) ; l’écran de chargement ne montre son logo qu’après 700 ms (#loader.rq-lent) : venu du site,
+     on passe du violet du site au violet de l’appli, sans logo qui clignote le temps d’un éclair. */
+  var web=function(){window.__rqWeb=1;try{document.documentElement.classList.add('rq-web');
+    setTimeout(function(){var l=document.getElementById('loader');if(l)l.classList.add('rq-lent');},700);}catch(e){}};
+  if(navigator.webdriver||!/^https?:$/.test(location.protocol)||h==='localhost'||h==='127.0.0.1'){if(/[?&]web=1(?!\w)/.test(q))web();return;}
+  web();
   try{if(navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;rs.forEach(function(r){r.unregister();});
     if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});});}catch(e){}
   if(/[?&](?:depuis|app)=/.test(q))return;
@@ -71,7 +77,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=fbf0bdf1" data-defis></script>
+<script src="langues.js?v=4f6d7cb3" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6882,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=92">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=93">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -7543,7 +7549,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=1">
+<link rel="stylesheet" href="responsive.css?v=2">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -7937,6 +7943,8 @@ html.lq #scr-compte .plus-row-icon.is-icone,#scr-compte .plus-row-icon.is-icone{
   </script>
 
   <div id="onboarding" role="dialog" aria-modal="true" aria-labelledby="ob-title" aria-live="polite" class="ob-vitrine">
+    <!-- 13 décembre, 14 h 11 : le panneau de gauche, dans un navigateur d’ordinateur (obCote, responsive.css 10) -->
+    <aside class="ob-cote" id="ob-cote" aria-hidden="true"></aside>
     <div class="ob-progress" id="ob-progress"></div>
     <div class="ob-slides">
       <div class="ob-slide on" id="ob-body"></div>
@@ -21070,7 +21078,8 @@ function hideLoader(){
   if(loader&&loader.classList.contains('is-intro')&&typeof window.__introJouer==='function'){window.__introJouer();return;}
   if(window.nativeAppReady)window.nativeAppReady();
   if(!loader||loader.classList.contains('fade-out'))return;
-  const t=typeof performance!=='undefined'&&performance.now?performance.now():LOADER_MIN_MS;
+  /* Sur le web (13 décembre, 14 h 11), pas d’attente : venu du site, l’onboarding arrive dès que l’appli est prête. */
+  const t=typeof window!=='undefined'&&window.__rqWeb?LOADER_MIN_MS:typeof performance!=='undefined'&&performance.now?performance.now():LOADER_MIN_MS;
   setTimeout(()=>{
     loader.classList.add('fade-out');
     setTimeout(()=>{loader.style.display='none';}, 380);
@@ -47422,8 +47431,21 @@ function obApercuFermer(){
   obDemoTimers.forEach(clearTimeout);obDemoTimers=[];
   closeOnboardingAuth();
 }
+/* 13 décembre, 14 h 11 (« vérifie qu’on est bien fluide quand on passe de page en page, pas de petit grand flash ») : dans un
+   navigateur, l’onboarding ne disparaît plus d’un coup sur l’appli claire. Un voile à ses couleurs reste par-dessus l’appli et
+   s’efface en 0,45 s. Sur l’iPhone et Android, rien ne change. */
+function obVoileWeb(){
+  try{
+    if(!(typeof appWeb==='function'&&appWeb())||prefersReduceMotion())return;
+    const root=document.getElementById('onboarding'),app=document.getElementById('app');
+    if(!root||!app||!root.classList.contains('on'))return;
+    const v=document.createElement('div');v.className='rq-voile-ob';v.setAttribute('aria-hidden','true');
+    app.appendChild(v);setTimeout(()=>v.remove(),520);
+  }catch(e){}
+}
 function closeOnboardingAuth(){
   if(typeof ileObFin==='function')ileObFin(false);
+  obVoileWeb();
   const root=document.getElementById('onboarding');
   root.classList.remove('on','ob-account-step','ob-welcome-step','ob-profile-step','ob-legal-step');
   root.setAttribute('aria-hidden','true');obBarreEtat(false);
@@ -50184,6 +50206,7 @@ function obPseudoTape(el){
 }
 function obInput(champ,val){
   if(champ==='name'){draft.name=String(val||'').slice(0,32);obNamePreview();obNameCta();}
+  if(champ==='name'&&typeof obCote==='function')obCote('name');   // le prénom s’écrit aussi dans le panneau de gauche (13 décembre)
   /* La mini-page du pseudo : vérifié en direct. */
   if(champ==='pseudo'){draft.pseudo=psForme(val);const next=document.getElementById('ob-next');if(next&&OB_SLIDES[obStep]==='pseudo')next.disabled=!draft.pseudo;psVerif('ob',draft.pseudo);}
   if(champ==='referral')draft.referral=String(val||'').slice(0,80);
@@ -52518,6 +52541,123 @@ function obInviteHTML(){
   const stk=typeof lqStkSvg==='function'?`<span class="ob-invite-stk" aria-hidden="true">${lqStkSvg('target')}</span>`:'';
   return `<div class="ob-invite" role="note">${stk}<span class="ob-invite-t"><b>${inv.de?`${esc(inv.de)} t’invite`:`Tu es ${typeof accord==='function'?accord('invitée','invité','invité·e'):'invité·e'}`} à un défi SQL</b><small>Inscris-toi pour rejoindre ${inv.de?'sa':'la'} salle&nbsp;: tu y entres juste après.</small></span></div>`;
 }
+/* ---------- Le panneau de gauche, dans un navigateur d’ordinateur (Elisa, 13 décembre, 14 h 11) ----------
+   Ses captures de Preply (l’inscription en deux moitiés : à gauche un panneau de couleur qui reprend ses réponses, à droite la
+   question) et d’Uxcel : « elles s’adaptent bien au format écran d’ordi par rapport à mon site / appli […] vérifie toutes les
+   pages pour faire des ajustements niveau UI UX, ajoute ou modifie des trucs (appli web) ». Dans un navigateur d’ordinateur (html.rq-web,
+   1 024 px de large et 560 de haut au moins : responsive.css, 10), l’onboarding garde sa colonne et ses pages, à droite ; à
+   gauche, un panneau lavande (#ob-cote) :
+   - avant les questions (bonjour, statistiques, accueil, annonce des questions) : ce qui t’attend, les premiers modules du
+     parcours, le nombre de leçons vidéo et de défis ;
+   - à partir du prénom : ton parcours sur mesure, une ligne par réponse (prénom, pays, âge, activité, objectif, niveau, séance,
+     jours), qui se remplit à chaque choix ; la question en cours est surlignée, la date de fin estimée arrive avec les jours.
+   Le panneau est décoratif (aria-hidden) : tout ce qu’il dit est déjà dans les pages. Son squelette est posé une fois, puis seuls
+   les textes et les classes changent : rien ne clignote d’une page à l’autre. Sur l’iPhone et Android, il reste vide et caché. */
+const OB_COTE_LIGNES=[['name','Prénom','name'],['pays','Pays','pays'],['age','Âge','age'],['job','Activité','job'],
+  ['goal','Objectif','goal'],['niveau','Niveau','level'],['rythme','Séance','rhythm'],['freq','Rythme','jours']];
+const OB_COTE_ICO={
+  name:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.9 4.3-5.9 7.5-5.9s6.1 2 7.5 5.9"/>',
+  pays:'<path d="M12 21s-6.8-6-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 15 12 21 12 21Z"/><circle cx="12" cy="9.6" r="2.4"/>',
+  age:'<rect x="4" y="10" width="16" height="10" rx="2.4"/><path d="M4 14.6c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0M8 10V7.5M12 10V6.5M16 10V7.5"/>',
+  job:'<rect x="3.5" y="7" width="17" height="13" rx="2.6"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7M3.5 12.6h17"/>',
+  goal:'<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+  niveau:'<path d="M5.5 19.5v-4M10 19.5v-8M14.5 19.5V8M19 19.5V4.5"/>',
+  rythme:'<circle cx="12" cy="12.5" r="8"/><path d="M12 8.2v4.5l3 1.9M9.5 3h5"/>',
+  freq:'<rect x="3.5" y="5" width="17" height="15" rx="2.4"/><path d="M3.5 9.6h17M8 3.4v3.2M16 3.4v3.2M8 13.6h.01M12 13.6h.01M16 13.6h.01M8 16.8h.01M12 16.8h.01"/>'
+};
+function obCoteSvg(d,sw){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;}
+function obCoteHTML(){
+  const nMod=MODULES.length,nDefis=(typeof CHALLENGES!=='undefined'&&CHALLENGES.length)||0,montres=MODULES.slice(0,5);
+  const mods=montres.map((m,i)=>`<li style="--i:${i}"><span class="obc-n">${i+1}</span><span class="obc-m"><b>${esc(m.titre)}</b><small>${esc(m.sous||'')}</small></span></li>`).join('');
+  const lignes=OB_COTE_LIGNES.map(([k,lib],i)=>`<li data-obc="${k}" style="--i:${i}"><span class="obc-ico">${obCoteSvg(OB_COTE_ICO[k])}</span><span class="obc-l"><span class="obc-lib">${lib}</span><b class="obc-val"></b></span><span class="obc-ok">${obCoteSvg('<path d="m6.5 12.5 3.7 3.7 7.3-8"/>',3)}</span></li>`).join('');
+  const avis=typeof OB_TEMOINS!=='undefined'?OB_TEMOINS.map(t=>`<img src="${escAttr(t.mini)}" width="40" height="40" alt="" draggable="false">`).join(''):'';
+  const preuve=typeof OB_COMMUNAUTE==='number'&&OB_COMMUNAUTE>0
+    ?`<div class="obc-pied"><span class="obc-avis">${avis}</span><span class="obc-pied-t"><span class="obc-etoiles">★★★★★</span><span><b>+${OB_COMMUNAUTE.toLocaleString('fr-FR')} apprenant·es</b> font déjà confiance à Requête</span></span></div>`:'';
+  return `<div class="obc-marque"><code>&gt;_</code><span>Requête</span></div>
+    <div class="obc-centre">
+      <div class="obc-carte obc-a">
+        <img class="obc-chat" src="assets/chat-ordi-fixe.webp" width="314" height="358" alt="" draggable="false">
+        <p class="obc-k">Ce qui t’attend</p>
+        <h2 class="obc-t">${nMod} modules, du premier SELECT à l’entretien</h2>
+        <ol class="obc-mods">${mods}</ol>
+        ${nMod>montres.length?`<p class="obc-plus">+ ${nMod-montres.length} autres modules</p>`:''}
+        <div class="obc-chiffres"><span><b>${TOTAL}</b> leçons vidéo</span>${nDefis?`<span><b>${nDefis}</b> défis</span>`:''}<span>Console SQL</span></div>
+      </div>
+      <div class="obc-carte obc-b">
+        <img class="obc-chat obc-chat-loupe" src="assets/chat-loupe-fixe.webp" width="307" height="356" alt="" draggable="false">
+        <img class="obc-chat obc-chat-diplome" src="assets/chat-diplome-fixe.webp" width="304" height="367" alt="" draggable="false">
+        <p class="obc-k">Ton parcours sur mesure</p>
+        <h2 class="obc-t obc-titre"></h2>
+        <div class="obc-barre"><i></i></div>
+        <ul class="obc-lignes">${lignes}</ul>
+        <p class="obc-fin" hidden>${obCoteSvg('<path d="M5.5 21V4M5.5 4.6h11.2l-2.1 4 2.1 4H5.5"/>')}<span></span></p>
+      </div>
+    </div>
+    ${preuve}`;
+}
+function obCoteValeur(k){
+  const d=typeof draft!=='undefined'&&draft||{};
+  if(k==='name')return String(d.name||'').trim();
+  if(k==='pays')return d.pays?String(paysNom(d.pays)||''):'';
+  if(k==='age'){const a=OB_AGES.find(x=>x[0]===d.ageRange);return a?a[2]:'';}
+  if(k==='job')return d.job?obJobNom(d.job):'';
+  if(k==='goal'){const g=OB_GOALS.find(x=>x[0]===d.goal);return g?g[1]:'';}
+  if(k==='niveau')return {debutant:'Je débute en SQL',bases:'Je connais les bases',inter:'Je pratique déjà'}[d.niveau]||'';
+  if(k==='rythme'){const r=RYTHMES.find(x=>x.k===d.rythme);return r?obRythmeMinutes(r)+' min par séance':'';}
+  if(k==='freq'){const f=+d.freq;return OB_JOURS.includes(f)?(f===7?'Tous les jours':f+' jours par semaine'):'';}
+  return '';
+}
+let obCoteFin={cle:'',texte:''};
+/* La taille où le panneau s’affiche : la même que dans responsive.css (10) */
+const OB_COTE_MQ='(min-width:1024px) and (min-height:560px)';
+function obCote(slide){
+  const root=typeof document!=='undefined'&&document.getElementById('onboarding'),cote=root&&document.getElementById('ob-cote');
+  if(!root||!cote)return;
+  const on=typeof appWeb==='function'&&appWeb()&&typeof matchMedia==='function'&&matchMedia(OB_COTE_MQ).matches;
+  root.classList.toggle('ob-cote-on',on);
+  if(!on)return;
+  try{
+    if(!cote.firstElementChild)cote.innerHTML=obCoteHTML();
+    const d=typeof draft!=='undefined'&&draft||{},i=OB_SLIDES.indexOf(slide),iNom=OB_SLIDES.indexOf('name'),iPret=OB_SLIDES.indexOf('ready');
+    /* La garde de l’abonnement (le paywall devant l’appli) et un retour sans réponse : ce qui t’attend */
+    /* La page du pseudo ouverte après le paywall, ou plus tard depuis l’appli (obEntry « pseudo ») : le parcours reste « prêt » */
+    const seul=typeof obEntry!=='undefined'&&obEntry==='pseudo'&&slide==='pseudo';
+    const decouverte=(i>=0&&i<iNom)||((typeof obGarde!=='undefined'&&obGarde||obLegalMode||seul)&&!d.name);
+    cote.dataset.phase=decouverte?'decouverte':'parcours';
+    if(decouverte)return;
+    let faits=0;
+    OB_COTE_LIGNES.forEach(([k,,s])=>{
+      const li=cote.querySelector(`[data-obc="${k}"]`),val=li&&li.querySelector('.obc-val');if(!val)return;
+      const iS=OB_SLIDES.indexOf(s),apres=i>iS||seul,v=i>=iS||seul?obCoteValeur(k):'',passe=apres&&!v,texte=v||(passe?'Non précisé':'');
+      if(val.dataset.v!==texte){
+        val.dataset.v=texte;val.textContent=texte;
+        if(k==='pays'){const f=v&&paysDrapeau(d.pays);if(f)val.insertAdjacentHTML('afterbegin',`<span class="obc-drapeau">${f}</span> `);}
+        if(v){li.classList.remove('is-neuf');void li.offsetWidth;li.classList.add('is-neuf');}
+      }
+      li.classList.toggle('is-fait',!!v);li.classList.toggle('is-passe',passe);li.classList.toggle('is-cours',i===iS&&!seul&&!obLegalMode);
+      if(v||passe)faits++;
+    });
+    cote.querySelector('.obc-barre').style.setProperty('--obc-p',String(faits/OB_COTE_LIGNES.length));
+    const pret=i>=iPret||seul||(typeof obGarde!=='undefined'&&obGarde),nom=String(d.name||'').trim();
+    cote.dataset.pret=pret?'1':'';
+    const titre=cote.querySelector('.obc-titre'),t=pret?(nom?`Ton parcours est prêt, <b>${esc(nom)}</b>.`:'Ton parcours est prêt'):(nom?`${esc(nom)}, ton parcours prend forme`:'Ton parcours prend forme');
+    if(titre.dataset.v!==t){titre.dataset.v=t;titre.innerHTML=t;}
+    /* La date de fin, une fois les jours choisis (le même calcul que la page des jours et le paywall) */
+    const fin=cote.querySelector('.obc-fin'),voir=(i>=OB_SLIDES.indexOf('jours')||seul)&&OB_JOURS.includes(+d.freq);
+    if(voir){
+      const cle=[d.niveau,d.rythme,d.freq,typeof dstr==='function'?dstr(auj()):''].join('|');
+      if(obCoteFin.cle!==cle){let e='';try{e=obPlanInfo().endLabel||'';}catch(err){}obCoteFin={cle,texte:e?`Fin estimée le ${e}`:''};}
+      const sp=fin.querySelector('span');if(sp.dataset.v!==obCoteFin.texte){sp.dataset.v=obCoteFin.texte;sp.textContent=obCoteFin.texte;}
+    }
+    fin.hidden=!(voir&&obCoteFin.texte);
+  }catch(e){}
+}
+/* La fenêtre redimensionnée (passée sous 1 024 px, ou agrandie) : le panneau suit, puis la page se remesure */
+if(typeof window!=='undefined'&&typeof appWeb==='function'&&appWeb())window.addEventListener('resize',()=>{
+  const r=document.getElementById('onboarding');if(!r||!r.classList.contains('on'))return;
+  const avant=r.classList.contains('ob-cote-on');obCote(OB_SLIDES[obStep]);
+  if(avant!==r.classList.contains('ob-cote-on')&&typeof obFit==='function')obFit();
+});
 function paintOb(){
   const root=document.getElementById('onboarding');
   const slide=OB_SLIDES[obStep]||'ready';
@@ -53032,6 +53172,7 @@ function paintOb(){
      « Toujours les traces violettes d’autre page » ; 19 h 36 : « des flashs, des bugs ». Sur l’iPhone, WebKit repeint mal une page
      mise à l’échelle par la propriété zoom quand son contenu change et s’anime. Le rattrapage du matin (tout repeindre après
      chaque page) n’y suffisait pas et faisait un éclair : l’échelle est maintenant un transform (voir obFit), sans rattrapage. */
+  obCote(slide);   // le panneau de gauche, dans un navigateur d’ordinateur (13 décembre, 14 h 11) : avant la mesure de la page
   if(body.parentElement)body.parentElement.scrollTop=0;
   obFitSoon();
   /* Salve de confettis à l'arrivée sur l'écran final : le parcours vient
@@ -53110,6 +53251,7 @@ function obTerminer(action){
      fermeture (fini:false). Avant, elle restait 5 minutes sur l’écran verrouillé, le chat les étoiles plein les yeux ; le plugin des
      iPhone déjà installés garde ces 5 minutes pour fini:true, d’où fini:false ici. */
   if(typeof ileObFin==='function')ileObFin(false);
+  if(typeof obVoileWeb==='function')obVoileWeb();
   const root=document.getElementById('onboarding');
   root.classList.remove('on','ob-account-step','ob-welcome-step','ob-profile-step','ob-legal-step');
   root.setAttribute('aria-hidden','true');obBarreEtat(false);
