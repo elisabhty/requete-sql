@@ -7549,7 +7549,7 @@ html[data-motion="reduce"] .lv,html[data-motion="reduce"] .lv-end,html[data-moti
 </style>
 <link rel="stylesheet" href="safari-surface.css?v=14">
 <!-- Toutes les tailles d’écran (3 novembre) : chargé en dernier, il décide de la mise en page du téléphone au grand écran. -->
-<link rel="stylesheet" href="responsive.css?v=3">
+<link rel="stylesheet" href="responsive.css?v=4">
 <!-- 15 novembre, 20 h 49 (Elisa : changer la langue dans Mon compte, avec le drapeau, et sous le pays dans l’onboarding) -->
 <style id="langue-css">
 #plus-langue .lg-feuille{padding:6px 18px 18px}
@@ -52624,7 +52624,7 @@ function obCote(slide){
     const seul=typeof obEntry!=='undefined'&&obEntry==='pseudo'&&slide==='pseudo';
     const decouverte=(i>=0&&i<iNom)||((typeof obGarde!=='undefined'&&obGarde||obLegalMode||seul)&&!d.name);
     cote.dataset.phase=decouverte?'decouverte':'parcours';
-    if(decouverte)return;
+    if(decouverte){obCoteAjuster(cote);return;}
     let faits=0;
     OB_COTE_LIGNES.forEach(([k,,s])=>{
       const li=cote.querySelector(`[data-obc="${k}"]`),val=li&&li.querySelector('.obc-val');if(!val)return;
@@ -52650,6 +52650,19 @@ function obCote(slide){
       const sp=fin.querySelector('span');if(sp.dataset.v!==obCoteFin.texte){sp.dataset.v=obCoteFin.texte;sp.textContent=obCoteFin.texte;}
     }
     fin.hidden=!(voir&&obCoteFin.texte);
+    obCoteAjuster(cote);
+  }catch(e){}
+}
+/* 13 décembre, 15 h 03 (Elisa : « en bas trop collé quand on met pas en plein écran ») : dans une fenêtre moins haute, la carte (et
+   la mascotte posée dessus) rapetisse d’un bloc pour tenir entre le nom de l’appli et la preuve du bas, au lieu de déborder dessus. */
+function obCoteAjuster(cote){
+  try{
+    const centre=cote.querySelector('.obc-centre'),cartes=[...cote.querySelectorAll('.obc-carte')];if(!centre||!cartes.length)return;
+    cartes.forEach(c=>{c.style.zoom='';});
+    const dispo=centre.clientHeight;let besoin=0;
+    cartes.forEach(c=>{const cs=getComputedStyle(c);besoin=Math.max(besoin,c.offsetHeight+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0));});
+    const z=dispo>0&&besoin>dispo-6?Math.max(.6,(dispo-6)/besoin):1;
+    if(z<1)cartes.forEach(c=>{c.style.zoom=String(Math.floor(z*1000)/1000);});
   }catch(e){}
 }
 /* La fenêtre redimensionnée (passée sous 1 024 px, ou agrandie) : le panneau suit, puis la page se remesure */

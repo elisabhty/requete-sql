@@ -151,3 +151,15 @@ site / appli […] vérifie qu’on est bien fluide quand on passe de page en pa
   jamais) : du site, on passe du violet au violet, puis à l’onboarding en fondu.
 - **L’onboarding refermé** (abonnement, pseudo) s’efface en 0,45 s sur l’appli (`obVoileWeb`), au lieu d’un passage sec du violet
   au clair.
+
+## 13 décembre, 15 h 03 : l’attente dans la discussion, qui écrit, la connexion sur ordinateur
+
+- **Après une question tapée**, « Requête est en train d’écrire… » reste 1 min 30 (`ATTENTE_MS`) : la réponse envoyée depuis Telegram
+  arrive à sa place. Sans réponse au bout de 1 min 30, le message de réception et la carte de l’e-mail. Pendant l’attente, la
+  discussion regarde les nouveaux messages toutes les 3 s.
+- **Qui écrit** : chaque série de messages commence par « Requête » (à gauche) ou « Moi » (à droite), dès le message d’accueil.
+- **L’icône** recadrée : les deux oreilles dans le rond (`discussion-chat.webp?v=2`).
+- **Le panneau de gauche** rapetisse d’un bloc dans une fenêtre moins haute (`obCoteAjuster`) : il ne touche plus la preuve du bas.
+- **La connexion sur ordinateur** : une carte au milieu de la colonne, arrondie partout, à la taille des autres pages ; le haut
+  assombri (« Ton parcours est prêt ») laisse sa place, le panneau de gauche le dit déjà. La colonne de droite garde 492 px à l’écran
+  sur toutes les pages : « Retour » ne se décale plus d’une page à l’autre.

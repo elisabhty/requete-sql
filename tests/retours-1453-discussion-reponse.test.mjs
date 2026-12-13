@@ -21,7 +21,7 @@ test('une réponse qui arrive : le fil s’arrête sur elle, pas tout en bas', (
   assert.match(fonction('demander'), /S\.versReponse = true;\n      dessiner\(\);\n    \}, delai\(FAQ\[i\]\.a\)\);/, 'la réponse de la FAQ');
   assert.ok(!fonction('demander').includes('dessiner();\n      fil.scrollTop = fil.scrollHeight;\n    }, delai'), 'plus de saut en bas après la réponse');
   assert.match(fonction('lire'), /if \(S\.ouvert && neuves\.some\(function \(m\) \{ return m\.de === 'elisa'; \}\) && !premier\) S\.versReponse = true;/, 'la réponse de Requête');
-  assert.match(js, /setTimeout\(function \(\) \{ S\.ecrit = false; S\.versReponse = true; dessiner\(\); \}, 1500\);/, 'le message de réception');
+  assert.match(fonction('finAttente'), /S\.versReponse = true;/, 'le message de réception (15 h 03 : après 1 min 30, retours-1503)');
 });
 
 test('montrer : la question et sa réponse en haut du fil si elles tiennent, sinon le début de la réponse', () => {

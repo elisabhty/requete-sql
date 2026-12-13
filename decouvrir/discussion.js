@@ -39,6 +39,10 @@
   var CLE_API = 'sb_publishable_xhqZIRNKel3gXW_rH_GajQ_8Jb7iNhv';
   var GARDE = 'rq-discussion', VU = 'rq-discussion-coucou', PLUS_TARD = 'rq-discussion-plus-tard', FAQ_VUES = 'rq-discussion-faq';
   var EN = /^en\b/i.test(document.documentElement.lang || '');
+  /* 13 décembre, 15 h 03 (Elisa : « garder les … est en train d'écrire pendant une minute 30 s, si je réponds pas, mettre ça » :
+     le message de réception et la carte de l'e-mail) : après une question tapée, Requête « écrit » 1 min 30 ; la réponse d'Elisa
+     (Telegram) arrive pendant ce temps, ou, sinon, le message de réception et l'e-mail. */
+  var ATTENTE_MS = 90000;
 
   var T = EN ? {
     bouton: 'Got a question? Chat with us', coucou: 'Need help?',
@@ -46,7 +50,7 @@
     fermer: 'Close the chat', accueil: 'Hi! 👋 A question about Requête, the lessons or the subscription? Pick a common question or write your own: Requête replies to you.',
     ecrit: 'Requête is typing…', autres: 'Other questions',
     recu: 'Got it! 📬 Requête will reply right here as soon as possible.',
-    placeholder: 'Write your message…', libelle: 'Your message', envoyer: 'Send', elisa: 'Requête',
+    placeholder: 'Write your message…', libelle: 'Your message', envoyer: 'Send', elisa: 'Requête', moi: 'Me',
     envoi: 'Sending…', rate: 'Not sent.', reessayer: 'Try again',
     occupe: 'Lots of messages right now: try again in a moment.', vite: 'Easy 🙂 Wait a little before sending another message.',
     long: 'This message is too long (2,000 characters max).', reseau: 'No connection: check your network and try again.',
@@ -60,7 +64,7 @@
     fermer: 'Fermer la discussion', accueil: 'Coucou ! 👋 Une question sur Requête, les cours ou l’abonnement ? Choisis une question fréquente ou écris la tienne : Requête te répond.',
     ecrit: 'Requête est en train d’écrire…', autres: 'D’autres questions',
     recu: 'Message bien reçu ! 📬 Requête te répond ici dès que possible.',
-    placeholder: 'Écris ton message…', libelle: 'Ton message', envoyer: 'Envoyer', elisa: 'Requête',
+    placeholder: 'Écris ton message…', libelle: 'Ton message', envoyer: 'Envoyer', elisa: 'Requête', moi: 'Moi',
     envoi: 'Envoi…', rate: 'Pas envoyé.', reessayer: 'Réessayer',
     occupe: 'Beaucoup de messages en ce moment : réessaie dans un instant.', vite: 'Doucement 🙂 Attends un peu avant d’envoyer un autre message.',
     long: 'Ce message est trop long (2 000 signes au plus).', reseau: 'Pas de connexion : vérifie ton réseau et réessaie.',
@@ -149,7 +153,7 @@
     cle: cleValide(lireGarde(GARDE)) ? lireGarde(GARDE) : null,
     ouvert: false, charge: false, messages: [], dernier: 0, email: null, nonlus: 0,
     envois: [], erreur: '', changerMail: false, plusTard: lireGarde(PLUS_TARD, true) === '1', minuteur: 0, enCours: false,
-    faq: faqLocale, ecrit: false
+    faq: faqLocale, ecrit: false, attente: 0, minuteurAttente: 0
   };
 
   /* ---------- La mascotte, sa bulle, la fenêtre ---------- */
@@ -186,10 +190,15 @@
   pied.appendChild(lienC);
 
   /* ---------- Dessiner le fil ---------- */
+  /* 13 décembre, 15 h 03 (Elisa : « dans la conv, au début, mettre Requête, ensuite moi, ensuite Requête, etc., car on ne voit pas
+     qui écrit ») : chaque série de messages commence par le nom de qui écrit, « Requête » à gauche, « Moi » à droite. */
   function bulleChat(txt, cls) {
     var l = el('div', 'rqd-l rqd-l-chat' + (cls ? ' ' + cls : ''));
     l.appendChild(el('span', 'rqd-av rqd-av-chat'));
-    l.appendChild(texte(el('p', 'rqd-b'), txt));
+    var col = el('div', 'rqd-col');
+    col.appendChild(el('span', 'rqd-nom', T.elisa));
+    col.appendChild(texte(el('p', 'rqd-b'), txt));
+    l.appendChild(col);
     return l;
   }
   function enTrainDEcrire() {
@@ -235,18 +244,18 @@
     var bas = fil.scrollHeight - fil.scrollTop - fil.clientHeight < 60;
     fil.textContent = '';
     fil.appendChild(bulleChat(T.accueil));
-    var items = fils(), avant = null, reponse = null;
+    var items = fils(), avant = {de: 'requete'}, reponse = null;
     var posees = S.faq.map(function (x) { return x.i; });
     var restantes = FAQ.map(function (_, i) { return i; }).filter(function (i) { return posees.indexOf(i) < 0; });
     var tapees = S.messages.some(function (m) { return m.de === 'visiteur'; }) || S.envois.length > 0;
     if (!items.length && !tapees && !S.ecrit) fil.appendChild(idees(restantes.slice(0, 4)));
     items.forEach(function (m, n) {
-      if (m.de === 'recu') { reponse = fil.appendChild(bulleChat(T.recu, 'rqd-l-recu')); avant = null; return; }
+      if (m.de === 'recu') { reponse = fil.appendChild(bulleChat(T.recu, 'rqd-l-recu')); avant = {de: 'requete'}; return; }
       var moi = m.de === 'moi', suite = avant && avant.de === m.de;
       var l = el('div', 'rqd-l ' + (moi ? 'rqd-l-moi' : 'rqd-l-elisa'));
       if (!moi) l.appendChild(el('span', 'rqd-av rqd-av-chat' + (suite ? ' rqd-av-vide' : '')));
       var col = el('div', 'rqd-col');
-      if (!moi && !suite) col.appendChild(el('span', 'rqd-nom', T.elisa));
+      if (!suite) col.appendChild(el('span', 'rqd-nom' + (moi ? ' rqd-nom-moi' : ''), moi ? T.moi : T.elisa));
       col.appendChild(texte(el('p', 'rqd-b'), m.texte));
       var prochain = items[n + 1];
       if (!prochain || prochain.de !== m.de) col.appendChild(el('span', 'rqd-h', heure(m.cree)));
@@ -259,6 +268,8 @@
     S.envois.forEach(function (e) {
       var l = el('div', 'rqd-l rqd-l-moi' + (e.etat === 'rate' ? ' rqd-rate' : ' rqd-envoi'));
       var col = el('div', 'rqd-col');
+      if (!avant || avant.de !== 'moi') col.appendChild(el('span', 'rqd-nom rqd-nom-moi', T.moi));
+      avant = {de: 'moi'};
       col.appendChild(texte(el('p', 'rqd-b'), e.texte));
       var h = el('span', 'rqd-h');
       if (e.etat === 'rate') {
@@ -389,6 +400,9 @@
       S.nonlus = +r.nonlus || 0;
       S.charge = true;
       if (S.ouvert && neuves.some(function (m) { return m.de === 'elisa'; }) && !premier) S.versReponse = true;
+      /* Une réponse d'Elisa pendant qu'elle « écrit » : les points s'en vont, la réponse prend leur place */
+      var der = S.messages[S.messages.length - 1];
+      if (S.attente && der && der.de === 'elisa') finAttente(false);
       if (S.ouvert && (neuves.length || premier)) dessiner();
       majPastille();
       var deElisa = neuves.filter(function (m) { return m.de === 'elisa'; });
@@ -398,7 +412,21 @@
   function planifier() {
     clearTimeout(S.minuteur);
     if (document.hidden || !S.cle) return;
-    S.minuteur = setTimeout(function () { lire().then(planifier); }, S.ouvert ? 4000 : 60000);
+    S.minuteur = setTimeout(function () { lire().then(planifier); }, S.attente ? 3000 : S.ouvert ? 4000 : 60000);
+  }
+  function attendre() {
+    S.attente = Date.now() + ATTENTE_MS;
+    S.ecrit = true;
+    clearTimeout(S.minuteurAttente);
+    S.minuteurAttente = setTimeout(function () { finAttente(true); }, ATTENTE_MS);
+  }
+  function finAttente(sansReponse) {
+    clearTimeout(S.minuteurAttente);
+    if (!S.attente) return;
+    S.attente = 0;
+    S.ecrit = false;
+    S.versReponse = true;
+    if (S.ouvert && sansReponse) dessiner();
   }
   function poster(e) {
     S.erreur = '';
@@ -407,9 +435,8 @@
         S.envois = S.envois.filter(function (x) { return x !== e; });
         if (!S.messages.some(function (x) { return x.id === r.id; })) S.messages.push({id: r.id, de: 'visiteur', texte: e.texte, cree: r.cree});
         S.messages.sort(function (a, b) { return a.id - b.id; });
-        /* « Requête est en train d'écrire… », puis le message de réception */
-        S.ecrit = true;
-        setTimeout(function () { S.ecrit = false; S.versReponse = true; dessiner(); }, 1500);
+        /* « Requête est en train d'écrire… » pendant 1 min 30 au plus, puis le message de réception (attendre, finAttente) */
+        attendre();
       } else { e.etat = 'rate'; e.raison = r && r.raison in T ? r.raison : ''; }
       dessiner();
       planifier();
@@ -457,8 +484,9 @@
     bouton.setAttribute('aria-expanded', 'true');
     S.nonlus = 0;
     majPastille();
+    var versReponse = S.versReponse;
     dessiner();
-    fil.scrollTop = fil.scrollHeight;
+    if (!versReponse) fil.scrollTop = fil.scrollHeight;
     if (!tactile) setTimeout(function () { zone.focus(); }, 60);
     lire().then(planifier);
   }

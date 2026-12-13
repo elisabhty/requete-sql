@@ -83,7 +83,7 @@ test('les liens d’Elisa sont cliquables, le reste n’est que du texte', () =>
 
 test('la bulle : la mascotte, plein écran sur téléphone, accessible', () => {
   assert.ok(existsSync(new URL('../decouvrir/discussion-chat.webp', import.meta.url)));
-  assert.ok(css.includes('background:url(discussion-chat.webp) 50% 28%/112% no-repeat'), 'adresse relative au fichier : la même pour le site anglais');
+  assert.ok(css.includes('background:url(discussion-chat.webp?v=2) 50% 50%/100% no-repeat'), 'adresse relative au fichier : la même pour le site anglais (15 h 03 : recadrée, les deux oreilles)');
   assert.ok(css.includes('@media (max-width:560px)') && css.includes('.rqd-panneau{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border-radius:0;'));
   assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'));
   assert.ok(js.includes('role="dialog" aria-labelledby="rqd-titre"') && js.includes('role="log" aria-live="polite"') && js.includes("ev.key === 'Escape'"));

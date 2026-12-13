@@ -63,8 +63,8 @@ test('« Requête est en train d’écrire… » : avant une réponse de la FAQ,
   assert.equal(ctx.delai('x'.repeat(100)), 1500);
   assert.equal(ctx.delai('x'.repeat(2000)), 2200);
   assert.ok(js.includes('}, delai(FAQ[i].a));'));
-  /* Question tapée : les points 1,5 s, puis le message de réception (la vraie réponse vient d’Elisa, plus tard) */
-  assert.ok(js.includes("S.ecrit = true;\n        setTimeout(function () { S.ecrit = false; S.versReponse = true; dessiner(); }, 1500);"));   // 14 h 53 : le fil s’arrête sur la réponse
+  /* Question tapée : les points, puis le message de réception (la vraie réponse vient d’Elisa, plus tard) */
+  assert.ok(js.includes('        attendre();'));   // 15 h 03 : les points jusqu’à 1 min 30 (retours-1503-attente-noms-connexion)
   assert.ok(js.includes("if (!repondu && !S.ecrit) items.push({de: 'recu', t: tder + 1});"));
   assert.ok(css.includes('@keyframes rqd-point{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}'));
 });

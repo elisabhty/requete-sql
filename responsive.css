@@ -215,6 +215,21 @@ html.lq.rq-web #loader:not(.fatal):not(.rq-lent)>*{opacity:0!important}
   /* Le bouton jaune ne monte ni ne descend d’une page à l’autre : le pied garde la place d’un lien sous le bouton (« Passer »,
      « J’ai déjà un compte »), qu’il y en ait un ou non. */
   html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-foot:not(.is-sans-bouton){min-height:calc(clamp(34px,6.6vh,58px) + 160px);padding-top:12px!important;justify-content:flex-start}
+  /* La colonne de droite garde la même largeur à l’écran d’une page à l’autre (15 h 03 : « Retour au mauvais endroit ») : chaque page
+     se met à l’échelle de la hauteur (obFit), et la colonne, 440 px dans la page, changeait de largeur avec elle ; « Retour » et les
+     bords des cartes se décalaient d’une page à l’autre. 492 px à l’écran (440 px à l’échelle 1,12), 560 px dans la page au plus. */
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-screen{max-width:min(560px,calc(492px / var(--obz,1)))}
+  /* La connexion (13 décembre, 15 h 03, Elisa : « retour au mauvais endroit, le cadre connexion trop petit, il y a de l’espace
+     autour qui permet au cadre de prendre plus de place »). Sur le téléphone, une feuille qui monte du bas sous « Ton parcours est
+     prêt » ; ici, le panneau de gauche le dit déjà : une carte au milieu de la colonne, arrondie partout, à la taille des autres
+     pages (la page n’a plus à rapetisser pour loger le haut assombri), et « Retour » à la même place que sur les autres pages. */
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on.ob-compte-feuille .ob-slides{background-color:transparent;box-shadow:none}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on.ob-compte-feuille #ob-body{--ob-px:24px;--ob-pb:22px;padding:calc(var(--ob-pt) / var(--obz)) calc(var(--ob-px) / var(--obz)) calc(var(--ob-pb) / var(--obz))!important}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-flow-top{margin:0 0 86px!important}   /* la place du chat à la porte, posé sur la carte */
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-acc-fond{display:none}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille>.ob-acc-feuille{margin:auto 0!important;padding-top:24px;padding-bottom:20px;border-radius:30px;
+    box-shadow:0 5px 0 rgba(27,22,64,.28),0 30px 60px -24px rgba(14,6,50,.5)}
+  html.lq.rq-web #onboarding.ob-vitrine.ob-cote-on .ob-account.is-feuille .ob-acc-poignee{display:none}
 }
 html.lq.rq-web #onboarding.ob-vitrine>.ob-cote{position:absolute;left:0;top:0;bottom:0;z-index:3;width:var(--ob-cote);box-sizing:border-box;
   flex-direction:column;gap:clamp(14px,2.4vh,24px);padding:clamp(20px,3.6vh,36px) clamp(28px,3.2vw,52px) clamp(18px,3.2vh,32px);overflow:hidden;
@@ -226,13 +241,16 @@ html.lq.rq-web #onboarding.ob-vitrine>.ob-cote::before{content:'';position:absol
 html.lq.rq-web .ob-cote>*{position:relative}
 html.lq.rq-web .ob-cote .obc-marque{display:flex;align-items:center;gap:12px;font:800 22px/1 var(--v-display);letter-spacing:-.01em;color:var(--v-ink)}
 html.lq.rq-web .ob-cote .obc-marque code{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--v-accent);box-shadow:0 3px 0 var(--v-accent-lip);color:#fff;font:800 14px/1 var(--v-mono)}
-html.lq.rq-web .ob-cote .obc-centre{flex:1;min-height:0;display:grid;align-items:center;justify-items:center}
-html.lq.rq-web .ob-cote .obc-carte{grid-area:1/1;position:relative;box-sizing:border-box;width:100%;max-width:450px;padding:clamp(16px,2.6vh,24px) 24px clamp(14px,2.2vh,22px);
+html.lq.rq-web .ob-cote .obc-centre{flex:1;min-height:0;display:grid;align-items:center;justify-items:center;overflow:hidden}
+/* 15 h 03 (Elisa : « en bas trop collé quand on met pas en plein écran ») : la carte, mascotte comprise (sa marge du haut), se met à
+   l’échelle de la place qui reste entre le nom et la preuve (index.html, obCoteAjuster : zoom) ; elle ne touche plus la preuve. */
+html.lq.rq-web .ob-cote{--chat-w:clamp(72px,9.4vh,96px)}
+html.lq.rq-web .ob-cote .obc-carte{grid-area:1/1;position:relative;box-sizing:border-box;width:100%;max-width:450px;margin-top:calc(var(--chat-w) * 1.16 - 22px);padding:clamp(16px,2.6vh,24px) 24px clamp(14px,2.2vh,22px);
   border:2px solid #E4DEFA;border-radius:26px;background:#fff;box-shadow:0 5px 0 #DCD5F2,0 26px 50px -30px rgba(27,22,64,.4);
   transition:opacity .38s ease,transform .38s var(--v-press),visibility 0s}
 html.lq.rq-web .ob-cote[data-phase="decouverte"] .obc-b,html.lq.rq-web .ob-cote[data-phase="parcours"] .obc-a{opacity:0;transform:translateY(12px) scale(.985);visibility:hidden;
   transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
-html.lq.rq-web .ob-cote .obc-chat{--chat-w:clamp(72px,9.4vh,96px);position:absolute;right:20px;top:calc(var(--chat-w) * -1.16 + 16px);width:var(--chat-w);height:auto;pointer-events:none;
+html.lq.rq-web .ob-cote .obc-chat{position:absolute;right:20px;top:calc(var(--chat-w) * -1.16 + 16px);width:var(--chat-w);height:auto;pointer-events:none;
   filter:drop-shadow(0 6px 10px rgba(27,22,64,.18));transition:opacity .35s ease,transform .45s var(--v-pop)}
 html.lq.rq-web .ob-cote .obc-chat-diplome,html.lq.rq-web .ob-cote[data-pret="1"] .obc-chat-loupe{opacity:0;transform:translateY(8px) scale(.9)}
 html.lq.rq-web .ob-cote[data-pret="1"] .obc-chat-diplome{opacity:1;transform:none}
@@ -287,7 +305,7 @@ html.lq.rq-web .ob-cote .obc-etoiles{color:#F5A800;font-size:14px;letter-spacing
 @keyframes obcVal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes obcLueur{from{background-position:100% 0}to{background-position:-100% 0}}
 /* Fenêtre basse : le panneau se resserre (la mascotte, puis la preuve, s’en vont) */
-@media (max-height:700px){html.lq.rq-web .ob-cote .obc-chat{display:none}html.lq.rq-web .ob-cote .obc-t{margin-right:0}}
+@media (max-height:700px){html.lq.rq-web .ob-cote .obc-chat{display:none}html.lq.rq-web .ob-cote .obc-t{margin-right:0}html.lq.rq-web .ob-cote .obc-carte{margin-top:0}}
 @media (max-height:640px){html.lq.rq-web .ob-cote .obc-pied{display:none}html.lq.rq-web .ob-cote .obc-mods small{display:none}}
 @media (prefers-reduced-motion:reduce){
   html.lq.rq-web .ob-cote *,html.lq.rq-web .ob-cote .obc-carte{animation:none!important;transition:none!important}
