@@ -256,5 +256,5 @@ test('Android : l’engagement pris, le halo vert du bouton est un anneau rond �
   // L’iPhone garde l’ombre étalée (le halo collé au rond, 25 novembre)
   assert.ok(vitrine.includes('html #onboarding.ob-vitrine .ob-pact .ob-hold.is-done,html #onboarding.ob-vitrine .ob-hold.is-done{box-shadow:0 0 0 9px rgba(159,240,198,.55),0 6px 0 #5FCB97,0 16px 30px -12px rgba(27,22,64,.6)}'));
   assert.ok(vitrine.indexOf('html.is-android #onboarding.ob-vitrine .ob-hold-zone .ob-hold.is-done{') > vitrine.indexOf('html #onboarding.ob-vitrine .ob-pact .ob-hold.is-done,'), 'après la règle de l’iPhone');
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=90">'));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=91">'));
 });

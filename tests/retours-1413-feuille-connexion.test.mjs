@@ -38,6 +38,6 @@ test('plus d’élastique sous le doigt, sauf si la page ne tient vraiment pas',
 });
 
 test('la nouvelle feuille de style arrive sur les iPhone', () => {
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=90">'));
-  assert.ok(sw.includes("'./onboarding-vitrine.css?v=90',") && sw.includes("const CACHE = 'requete-2026-11-29-module-v3175';"));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=91">'));
+  assert.ok(sw.includes("'./onboarding-vitrine.css?v=91',") && sw.includes("const CACHE = 'requete-2026-11-29-module-v3176';"));
 });

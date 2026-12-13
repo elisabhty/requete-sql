@@ -24,5 +24,5 @@ test('écran large : deux colonnes (ce qu’on obtient, ce qu’on choisit), le 
     assert.ok(bloc.includes(r), r);
   /* La page elle-même ne change pas : ses blocs, dans le même ordre (le téléphone les empile toujours) */
   assert.ok(app.includes('<ul class="pw-plus">') && app.includes('<div class="pw-offres" role="radiogroup" aria-label="Choisis ton offre">${carteAn}${carteSe}</div>${essaiAn&&obEssaiConnu(\'an\')?obPaywallFriseHTML(o,essaiAn):\'\'}'));
-  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=90">'));
+  assert.ok(app.includes('<link rel="stylesheet" href="onboarding-vitrine.css?v=91">'));
 });

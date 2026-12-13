@@ -7860,6 +7860,9 @@ window.REQUETE_LANGUE && window.REQUETE_LANGUE.charger('en', {
     "Résiliable": "Cancel anytime",
     /* 13 décembre, 11 h 40 : le compte dans le navigateur */
     "<1>Déjà inscrit·e sur l’application ?</1> Choisis le même compte : ton parcours et ton abonnement te suivent.": "<1>Already signed up in the app?</1> Pick the same account: your path and your subscription come with you.",
-    "Déjà inscrit·e sur l’application ?": "Already signed up in the app?"
+    "Déjà inscrit·e sur l’application ?": "Already signed up in the app?",
+    /* 13 décembre, 12 h 17 : la frise de l’essai dans la carte de l’annuelle (téléphone) */
+    "On te prévient": "We remind you",
+    "{prix} / an": "{prix} / year"
   }
 });

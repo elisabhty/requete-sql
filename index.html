@@ -71,7 +71,7 @@
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=ff00c0ca" data-defis></script>
+<script src="langues.js?v=9d71aecb" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -6876,7 +6876,7 @@ html[data-motion="reduce"] #lesson-body .ls-nav .ls-next[data-jc-gate],html[data
 <link rel="preload" href="assets/fonts/bricolage-grotesque-regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ludique.css?v=397">
 <link rel="stylesheet" href="memo-collection.css?v=5">
-<link rel="stylesheet" href="onboarding-vitrine.css?v=90">
+<link rel="stylesheet" href="onboarding-vitrine.css?v=91">
 <style id="lesson-video-css">
 /* ---------- Cours en vidéo : plein écran (mode immersion) ---------- */
 .lv{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#F4F2FC;
@@ -47944,6 +47944,26 @@ const PW_FRISE_ICO={
   carte:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
   renouv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 9A8 8 0 0 0 5.2 7.4M4.5 15a8 8 0 0 0 14.3 1.6"/><path d="M19.8 4v5h-5M4.2 20v-5h5"/></svg>'
 };
+/* 13 décembre, 12 h 17 (Elisa, sa capture du paywall : « est-tu sure que c’est lisible sur telephone ») : non. La frise ajoutée
+   sous les offres rendait la page plus haute, et sur un téléphone la page entière rapetissait pour tenir (échelle 0,87 au lieu de
+   0,97 sur un iPhone 15, 0,80 sur un iPhone SE) : les petits textes tombaient à 10 px, et à 8,4 px dans la frise du SE, sous les
+   11 points qu’Apple tient pour le minimum lisible. Sur un téléphone (moins de 900 px de large), la frise de l’essai passe donc dans
+   la carte de l’annuelle, à la place de ses trois repères (« Économise », « Accès illimité », « 0 € aujourd’hui ») : la frise dit
+   déjà « 0 € » aujourd’hui, l’économie reste dite par la pastille « −86 % ». La frise sous les offres reste sur les grands écrans
+   (deux colonnes, onboarding-vitrine.css), avec les repères. La page retrouve sa hauteur, donc son échelle. */
+function obCarteFriseHTML(essaiAn){
+  /* Dans la carte, des étapes d’une ligne (la date, puis l’essentiel) : « Aujourd’hui · 0 € », « 18 déc. · On te prévient »,
+     « 20 déc. · 44,99 € / an ». La frise des grands écrans garde ses phrases. */
+  const j=obEssaiJours(essaiAn);if(!j)return '';
+  const rappel=j>=3&&obEssaiRappelPrevu();
+  const jour=n=>{const d=new Date();d.setDate(d.getDate()+n);return obDateCourte(d);};
+  const {zero}=obOffreInfo(),I=PW_FRISE_ICO;
+  const etape=(ico,quand,quoi,cls)=>`<span class="pw-of-e${cls?' '+cls:''}"><span class="pw-of-h"><i class="pw-of-p" aria-hidden="true">${ico}</i><span class="pw-of-q"${obNt()}>${quand}</span></span><b${obNt()}>${quoi}</b></span>`;
+  return `<span class="pw-o-frise"><span class="pw-of-t">Profite de ton essai <em>sans pression</em></span><span class="pw-of-l">${[
+    etape(I.cle,obPh('Aujourd’hui'),zero,'is-fait'),
+    rappel?etape(I.cloche,jour(j-2),obPh('On te prévient')):etape(I.libre,obPh('Pendant l’essai'),obPh('Résiliable')),
+    etape(I.carte,jour(j),obPh('{prix} / an',{prix:obPrixTexte('an')}))].join('')}</span></span>`;
+}
 function obPaywallFriseHTML(o,essaiAn){
   const j=obEssaiJours(essaiAn);if(!j)return '';
   const rappel=j>=3&&obEssaiRappelPrevu();
@@ -47982,7 +48002,7 @@ function obPaywallHTML(){
   const carteAn=carte('an',`<span class="pw-reco">${PW_ICO.couronne}Meilleur choix</span><span class="pw-badge">${obMoins(eco)}</span>
       <span class="pw-o-radio" aria-hidden="true"></span><span class="pw-o-t">${an.titre}</span>${prixHtml('an')}
       <span class="pw-o-l${essaiAn&&parSemaineTexte.replace(/&nbsp;/g,' ').length>7?' is-long':''}">${essaiAn?`<span class="pw-o-e"><i class="pw-essai">${obEssaiTexte(essaiAn)} d’essai</i></span>`:''}<span class="pw-o-s"${obNt()}><span class="pw-soit">${obPh('Soit')} </span><b>${parSemaineTexte}</b> ${obPh('par semaine')}</span></span>
-      <span class="pw-o-plus">${reperes.map(([i,t,m,c])=>`<span${c?` class="${c}"`:''}>${PW_ICO[i]}<span${m?obNt():''}>${t}</span></span>`).join('')}</span>`,
+      <span class="pw-o-plus">${reperes.map(([i,t,m,c])=>`<span${c?` class="${c}"`:''}>${PW_ICO[i]}<span${m?obNt():''}>${t}</span></span>`).join('')}</span>${essaiAn&&etatPrix==='oui'&&obEssaiConnu('an')?obCarteFriseHTML(essaiAn):''}`,
     obPh('{titre}, {prix} {par}{essai}, soit {semaine} par semaine',{titre:obPh(an.titre),prix:obPrixTexte('an'),par:obPh(an.par),essai:essaiAn?`, ${obPh(`${obEssaiTexte(essaiAn)} d’essai`)}`:'',semaine:parSemaineTexte}));
   /* 11 novembre, 19 h 20 (Elisa : « remplacer “– Sans essai” par un avantage plus valorisant » ; « Accès immédiat » au lieu d’« Accès
      complet », « Résiliable à tout moment » au lieu de « Sans essai ») : trois avantages, plus de tiret « ce qu’elle n’a pas ». */
@@ -55535,7 +55555,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3175';
+  const SW_CACHE='requete-2026-11-29-module-v3176';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{

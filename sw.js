@@ -16,7 +16,7 @@
   CACHE change à chaque déploiement des ressources. APP_VERSION concerne
   les données utilisateur : ne pas le modifier pour un rafraîchissement. */
 
-const CACHE = 'requete-2026-11-29-module-v3175';
+const CACHE = 'requete-2026-11-29-module-v3176';
 
 /* 25 novembre, 23 h : dans l’appli Android (https://localhost, sans port), pas de service worker. Il gardait les anciens
    fichiers (maj.js) et cassait la mise à jour à distance (voir le haut de index.html). Un worker installé là ne range rien,
@@ -30,8 +30,8 @@ const PRECACHE = [
   './responsive.css?v=1',
   './onboarding-focus.js',
   './maj.js?v=3',
-  './langues.js?v=ff00c0ca',
-  './langue-en.js?v=6ffa9d9a',
+  './langues.js?v=9d71aecb',
+  './langue-en.js?v=71f9cb7e',
   './langue-en-defis.js?v=45bd0376',
   './langue-en-entretien.js?v=91e56a7f',
   './multiplayer-security.js?v=12',
@@ -40,7 +40,7 @@ const PRECACHE = [
   './connexion.js?v=8',
   './achat-web.js?v=2',
   './memo-collection.css?v=5',
-  './onboarding-vitrine.css?v=90',
+  './onboarding-vitrine.css?v=91',
   './',
   './index.html',
   './home-journey.css',
