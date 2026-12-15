@@ -155,7 +155,7 @@ test('confidentialité : l’appli sur iPhone et Android (3 décembre), le compt
   const p = site['confidentialite.html'], t = corps('confidentialite.html');
   /* 14 novembre : le compte est facultatif (11 h 32) */
   assert.ok(p.includes('<p class="lead">Requête est une appli pour iPhone et Android&nbsp;: tu peux t’y connecter avec Apple ou Google (c’est facultatif), et ton compte sauvegarde alors ta progression. Ce site, lui, la présente. Voici précisément ce qui circule, et pourquoi.</p>'));
-  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));   // 13 décembre : le paiement par carte (retours-1105-essai-semaine)
+  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 15 décembre 2026</p>'));   // 13 décembre : le paiement par carte (retours-1105-essai-semaine)
   assert.ok(p.includes('sont enregistrés dans l’appli, sur ton téléphone. Si tu te connectes, ils sont aussi sauvegardés avec ton compte (voir «&nbsp;Ton compte&nbsp;»)&nbsp;; ce qui sort de ton téléphone est détaillé plus bas.</p>'));
   assert.ok(p.includes('sont lus et transformés en tables directement sur ton téléphone&nbsp;: le fichier lui-même ne quitte pas ton appareil.'));
   assert.ok(p.includes('<li><a href="#compte">Ton compte</a></li>') && p.includes('<li><a href="#abonnement">Abonnement Requête Premium</a></li>'), 'le sommaire suit les titres');

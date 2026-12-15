@@ -41474,6 +41474,9 @@ function openCard(id){
   const e=memoCarte(id);
   if(!e||!isUnlocked(e.lid))return;
   id=e.cid;openCardId=id;
+  /* 15 décembre, 21 h 56 (Elisa : « Oui compter les ouvertures de carte mémo ») : une carte ouverte dans l’album, en statistique
+     anonyme (« carte » : son numéro, et d’où) ; au bilan, voir memoFlip. Seulement après « oui » aux statistiques (stat). */
+  if(typeof stat==='function')stat('carte',undefined,{c:String(id).slice(0,20),ou:'album'});
   const c=e.c,mi=moduleOf(e.lid);
   document.getElementById('card-back').classList.add('on');
   document.getElementById('card-sheet').classList.add('on');
@@ -41524,7 +41527,7 @@ function bravoUnlockCarte(l,e,k,nb){
   /* 12 novembre, 14 h 59 : deux cartes gagnées d’un coup affichaient toutes les deux « 2 sur 72 ». Chacune porte son rang dans la
      collection : « 1 sur 72 » puis « 2 sur 72 » (la dernière porte le total). */
   const rang=Math.max(1,owned-(nb-1-k));
-  return `<div class="mc-flip" data-k="${k}">
+  return `<div class="mc-flip" data-k="${k}" data-c="${escAttr(String(e.cid))}">
       <button type="button" class="mc mc--big mc-side is-recto" onclick="memoFlip(this,true)" aria-label="${escAttr((typeof jeuTrEn==='function'&&jeuTrEn())?`Card ${n}, ${jeuTr(c.k)}: ${jeuTr(c.t)}. Flip the card`:`Carte ${n}, ${c.k}\u00a0: ${c.t}. Retourner la carte`)}">${memoFace(e.cid,{shine:true})}</button>
       <div class="mc-side is-verso" aria-hidden="true" inert><div class="mc-verso is-card">${memoVerso(e.cid,{head:true})}<button type="button" class="mc-recto-btn" onclick="memoFlip(this,false)">${MEMO_TURN_SVG}Recto</button></div></div>
       <span class="mc-seal" aria-hidden="true"><b>${rang}</b><small>sur ${TOTAL_CARTES}</small></span>
@@ -41545,6 +41548,7 @@ function memoFlip(el,toVerso){
   const box=el&&el.closest('.mc-flip'),root=box&&box.closest('.mc-reveal'); if(!root)return;
   const r=box.querySelector('.is-recto'),v=box.querySelector('.is-verso');
   /* La carte tirée porte is-flipped, et le bloc aussi (la main et les autres cartes s’effacent, la phrase du dessous change) */
+  if(toVerso&&box.dataset&&box.dataset.c&&typeof stat==='function')stat('carte',undefined,{c:String(box.dataset.c).slice(0,20),ou:'bilan'});   // 15 décembre, 21 h 56 : voir openCard
   box.classList.toggle('is-flipped',toVerso);
   root.classList.toggle('is-flipped',toVerso);
   root.querySelectorAll('.mc-flip').forEach(b=>{if(b!==box)b.toggleAttribute('inert',toVerso);});
@@ -55872,7 +55876,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3176';
+  const SW_CACHE='requete-2026-11-29-module-v3177';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{

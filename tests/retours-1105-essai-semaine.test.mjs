@@ -165,7 +165,8 @@ test('le paiement par carte branché : la clé de RevenueCat Web Billing, la con
 
 test('les pages légales : la carte (Stripe, RevenueCat), la résiliation, le droit de rétractation sur le web', () => {
   const c = lire('decouvrir/conditions.html'), p = lire('decouvrir/confidentialite.html');
-  for (const x of [c, p]) assert.ok(x.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));
+  assert.ok(c.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));
+  assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 15 décembre 2026</p>'));   // 15 décembre : les cartes mémo ouvertes (retours-2156-stat-carte)
   assert.ok(c.includes('Dans le navigateur, le paiement par carte est traité par Stripe, par l’intermédiaire de RevenueCat&nbsp;: Requête ne voit ni ne conserve ton numéro de carte.'));
   assert.ok(c.includes('Un abonnement pris dans le navigateur se résilie depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;».'));
   assert.ok(c.includes('tu disposes du droit de rétractation de 14&nbsp;jours prévu par le Code de la consommation'));
