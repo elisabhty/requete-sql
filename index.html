@@ -87,7 +87,7 @@ if(window.__rqWeb&&/[?&]depuis=site(?:&|$)/.test(location.search)){
 <!-- Elisa, 13 novembre, 12 h 30 : « un truc en place pour faciliter la traduction dans plusieurs langues, en premier anglais ».
      langues.js : les textes restent écrits en français ici ; dans une autre langue, il les remplace à l’affichage par ceux du
      fichier de la langue (langue-en.js), chargé avant le reste de la page. En français, il ne fait rien. Voir LANGUES.md. -->
-<script src="langues.js?v=4c34a6ed" data-defis></script>
+<script src="langues.js?v=c200d59f" data-defis></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <!-- 22 h 44 (« ça le fait pendant 1 s ») : Safari 26 reconnu dès la première image, avant le gros du chargement, comme dans
      safari-surface.js ; les repères de couleur des barres (en tête de <body>) s’appliquent ainsi tout de suite. -->
@@ -8380,7 +8380,7 @@ function androidRetour(){
     try{cible.dispatchEvent(ev);}catch(e){}
     if(ev.defaultPrevented)return;
     if(typeof activeTab!=='undefined'&&activeTab!=='learn'&&typeof switchTab==='function'){switchTab('learn');return;}
-  }else if(typeof obStep!=='undefined'&&obStep>0&&typeof obBack==='function'&&typeof OB_SLIDES!=='undefined'&&!['pseudo','paywall'].includes(OB_SLIDES[obStep])){obBack();return;}
+  }else if(typeof obStep!=='undefined'&&obStep>0&&typeof obBack==='function'&&typeof OB_SLIDES!=='undefined'&&OB_SLIDES[obStep]!=='pseudo'&&(OB_SLIDES[obStep]!=='paywall'||(typeof obGarde!=='undefined'&&obGarde))){obBack();return;}
   try{if(A&&typeof A.minimizeApp==='function')A.minimizeApp();}catch(e){}
 }
 (function(){
@@ -21017,7 +21017,7 @@ function restoreNav(){
        JavaScript tient pour faux — elle retombait sur l'accueil. */
     if(nav.view==='tab'&&nav.tab==='entretien'){
       switchTab('entretien');entSesRestore();
-    }else if(nav.view==='lesson'&&nav.lessonId!=null&&allLessons.some(l=>l.id===nav.lessonId)&&leconOuverte(nav.lessonId)){   // une leçon verrouillée depuis (13 novembre) : l’onglet d’où l’on venait
+    }else if(nav.view==='lesson'&&nav.lessonId!=null&&allLessons.some(l=>l.id===nav.lessonId)&&leconOuverte(nav.lessonId)&&!(typeof obLeconPayante==='function'&&obLeconPayante(nav.lessonId))){   // une leçon verrouillée depuis (13 novembre), ou payante (17 décembre) : l’onglet d’où l’on venait
       openLesson(nav.lessonId,nav.lessonStep);
     }else if(nav.view==='defi'&&nav.defiId!=null&&CHALLENGES.some(c=>c.id===nav.defiId)){
       openChallenge(nav.defiId);
@@ -21176,7 +21176,7 @@ async function boot(){
     resetLeconFromUrl();
     apercuFromUrl();
     try{obCompteGardeDemarrer();}catch(e){}   // le compte (13 novembre, 3 h 22) : sans compte connecté, la page de connexion, avant le paywall
-    try{obGardeDemarrer(true);}catch(e){}   // l’abonnement (12 novembre, 21 h 06) : sans lui, le paywall, avant que l’écran de lancement parte
+    try{obGardeDemarrer(true);}catch(e){}   // l’abonnement (12 novembre, 21 h 06), suivi dès le démarrage ; sans lui, l’appli et la première leçon (17 décembre)
     try{jeuSoloAuDemarrage();}catch(e){}   // une partie seul que l’appli fermée avait laissée (14 novembre, 16 h)
     try{jeuSalleAuDemarrage();}catch(e){}   // une partie entre amis en cours, de même (16 h 40)
     setTimeout(()=>{try{homeStatsCompter();}catch(e){}},document.documentElement.classList.contains('is-native')?3300:700);   // après l’ouverture
@@ -31076,6 +31076,8 @@ function openLesson(id, restoreStep){
      recherche, le planning, une carte mémo, un lien) : on dit laquelle faire d’abord. Reprise au lancement : on reste sur l’onglet. */
   lqPathCurrent=undefined;
   if(!leconOuverte(id)){if(!restoringNav)leconVerrouDire(id);return;}
+  /* 17 décembre : la première leçon est offerte ; les suivantes, sans abonnement, ouvrent le paywall (obLeconPaywall) */
+  if(typeof obLeconPayante==='function'&&obLeconPayante(id)){if(!restoringNav)obLeconPaywall(id);return;}
   if(restoreStep==null&&typeof stat==='function')stat('lecon_debut',null,{l:String(id).slice(0,40)});
   stkLeaveLesson();
   closeLessonVideo(true);
@@ -47153,12 +47155,12 @@ function obChatsPrecharger(){
     setTimeout(()=>{try{im.src=`assets/chat-${n}${fixe?'-fixe':''}.webp`;if(im.decode)im.decode().catch(()=>{});}catch(e){}},i*90);
   });
 }
-function startOnboarding(initial='welcome'){
+function startOnboarding(initial='welcome',lecon=null){
   obChatsPrecharger();
   obEntry=OB_SLIDES.includes(initial)&&initial!=='bonjour'?initial:'welcome';
   obStep=OB_SLIDES.indexOf(obEntry==='welcome'?'bonjour':obEntry);   // l’onboarding complet commence par « bonjour » (12 novembre)
   obLock=false;obLegalMode=null;obAuthMessage='';obAuthBusy=false;
-  obGarde=obEntry==='paywall'&&!!state.onboarded;   /* ouvert droit sur le paywall, onboarding déjà fait : la garde de l’abonnement (obGardeVoir) */
+  obGarde=obEntry==='paywall'&&!!state.onboarded;obLeconVoulue=obGarde?lecon:null;   /* le paywall ouvert depuis l’appli (obLeconPaywall, « Débloquer toutes les leçons ») */
   const plan=state.plan||{},profile=state.profile||{};
   draft={
     niveau:plan.niveau||'debutant',
@@ -47478,9 +47480,9 @@ function closeOnboardingAuth(){
   root.classList.remove('on','ob-account-step','ob-welcome-step','ob-profile-step','ob-legal-step');
   root.setAttribute('aria-hidden','true');obBarreEtat(false);
   renderCompte();
-  /* La garde de l’abonnement (12 novembre, 21 h 06) : refermée par un autre chemin que l’abonnement, elle revient aussitôt.
-     13 novembre, 3 h 22 : celle du compte aussi, et d’abord (obGardeVoir commence par elle). */
-  obGarde=false;
+  /* 17 décembre : le paywall se referme par « Retour », et l’appli est derrière. La garde du compte (le web), elle, revient aussitôt
+     (13 novembre, 3 h 22 : obGardeVoir commence par elle). */
+  obGarde=false;obLeconVoulue=null;
   if(typeof obGardeVoir==='function')obGardeVoir();
 }
 const OB_SORTIE_MS=110;
@@ -47616,7 +47618,7 @@ function obFinFlux(){
 }
 /* La fin, après « Ton parcours est prêt » (Elisa, 10 novembre, 17 h 11) : la connexion (dans l’app iPhone, seulement une fois branchée,
    obConnexionMasquee), puis le paywall, puis ce que le bouton de la dernière page promettait (la première leçon, le parcours ou la
-   salle d’un ami : draft.finVoulue). Un abonnement déjà actif (REQUETE_ACHAT.actif, quand l’achat sera branché) saute le paywall. */
+   salle d’un ami : draft.finVoulue). 17 décembre : plus de paywall ici, il vient devant la deuxième leçon (obApresCompte). */
 function obCompteVisible(){return !(typeof obConnexionMasquee==='function'&&obConnexionMasquee());}
 function obAchatPret(){return !!(window.REQUETE_ACHAT&&typeof window.REQUETE_ACHAT.acheter==='function');}
 /* 14 novembre, 12 h 03 (Elisa : « Comment sécuriser cette partie au maximum ») : le paywall ne s’ouvre plus jamais tout seul dans
@@ -47645,21 +47647,25 @@ function obCompteConnu(r){
   if(d)return !!(d.progres||d.notes||(d.plan&&typeof psMien==='function'&&psMien()));
   return !!(state.plan&&Array.isArray(state.plan.sessions)&&state.plan.sessions.length);
 }
-function obApresCompte(){if(obAbonne())finishOnboard(draft.finVoulue||draft.finConnexion||'home');else obGoto('paywall');}
-/* ---------- La garde de l’abonnement (Elisa, 12 novembre, 21 h 04 : « j’ai changé de compte et j’ai pas eu le paywall » ; 21 h 06 :
-   « ok pour le 1 ») ----------
-   Le paywall n’était contrôlé qu’à la fin de l’onboarding : une fois l’onboarding fait sur l’iPhone, plus rien ne regardait
-   l’abonnement (se reconnecter avec un autre compte ramenait droit dans l’appli ; un essai annulé gardait l’appli). L’abonnement
-   reste celui du compte Apple de l’iPhone (achat.js), et l’appli le vérifie à chaque ouverture, à chaque retour au premier plan et
-   après chaque connexion : sans abonnement actif, le paywall s’ouvre par-dessus l’appli, sans « Retour ». Il se referme de lui-même
-   dès que l’abonnement est là (achat, « Restaurer », ou une réponse de RevenueCat).
-   - seulement dans l’app iPhone avec l’achat branché (obAchatPret) : le site ne change pas ;
-   - seulement sur un « non » sûr (REQUETE_ACHAT.etat) : sans réponse (hors ligne, première ouverture), on entre ;
-   - en pleine partie entre amis, il attend la fin de la partie. */
-let obGarde=false,obGardePrete=false,obGardeSuivie=false,obGardeT=0,obPrixSuivis=false;
+/* 17 décembre, 12 h 19 (Elisa : « est-ce qu’on peut ouvrir l’application à tout le monde et mettre le paywall après avoir fini la
+   première leçon ? ») : plus de paywall au bout de l’onboarding, « Commencer » mène dans l’appli, abonnement ou pas. Le paywall
+   attend devant la deuxième leçon (obLeconPayante, plus bas). */
+function obApresCompte(){finishOnboard(draft.finVoulue||draft.finConnexion||'home');}
+/* ---------- L’abonnement : la première leçon offerte, le paywall devant la deuxième ----------
+   Elisa, 17 décembre, 12 h 19 et 12 h 20 : « ouvrir l’application à tout le monde et mettre le paywall après avoir fini la première
+   leçon » ; « on finit la première leçon, on a bravo, félicitations […] les stickers […] et quand on veut cliquer sur la deuxième
+   leçon, on tombe sur le paywall ». Depuis la sortie, 122 personnes sur 145 étaient arrivées au paywall de l’onboarding, et 10
+   seulement avaient fini une leçon.
+   - L’appli est ouverte à tout le monde une fois l’onboarding fait : l’accueil, le planning, les défis, les cartes mémo, la console,
+     Mon compte, et la première leçon en entier (vidéo, bravo, stickers).
+   - Toute autre leçon, sans abonnement, ouvre le paywall par-dessus l’appli (openLesson, obLeconPayante). « Retour » le referme et
+     on retrouve l’écran d’où l’on vient. Abonnement pris (ou retrouvé par « Restaurer »), il se referme et la leçon touchée s’ouvre.
+   - Abonné : rien ne change. Un abonnement fini ramène à la même règle, sans paywall devant l’appli.
+   Avant (12 novembre, 21 h 04), le paywall se tenait devant toute l’appli, sans « Retour », tant que l’abonnement manquait. */
+let obGarde=false,obGardePrete=false,obGardeSuivie=false,obPrixSuivis=false,obLeconVoulue=null;
 function obGardeEtat(){
-  /* 13 décembre : dans le navigateur, l’appli s’ouvre seulement avec un abonnement confirmé par RevenueCat (ou gardé de la dernière
-     réponse pour ce compte, achat-web.js). Sans réponse, ou sans paiement branché sur le web, c’est « non » : le paywall. */
+  /* 13 décembre : dans le navigateur, seul compte un abonnement confirmé par RevenueCat (ou gardé de la dernière réponse pour ce
+     compte, achat-web.js). Sans réponse, ou sans paiement branché sur le web, c’est « non ». */
   if(typeof appWeb==='function'&&appWeb()){
     if(!obAchatPret())return 'non';
     try{const e=window.REQUETE_ACHAT.etat();return e==='oui'?'oui':'non';}catch(e){return 'non';}
@@ -47667,27 +47673,53 @@ function obGardeEtat(){
   if(!obAchatPret())return 'oui';
   try{const a=window.REQUETE_ACHAT;return typeof a.etat==='function'?a.etat():(a.actif()?'oui':'inconnu');}catch(e){return 'inconnu';}
 }
-/* Vrai tant que le paywall doit rester devant l’appli (une invitation à une salle attend derrière lui, comme pendant l’onboarding) */
-function obGardeBloque(){return !!state.onboarded&&!obApercu&&obGardeEtat()==='non';}
+/* La leçon offerte : la première du parcours, la même pour tout le monde. */
+function obLeconLibre(id){return !!allLessons[0]&&allLessons[0].id===id;}
+/* Le droit aux autres leçons : seulement un abonnement connu (« oui »). Sans réponse de RevenueCat (« inconnu » : une première
+   ouverture hors ligne), le paywall ; un abonné garde son « oui » hors ligne (achat.js). Dans l’app iPhone ou Android, module d’achat
+   en panne : le dernier « oui » gardé, jamais d’entrée gratuite (14 novembre, 12 h 03). Ailleurs (mise au point, tests), tout est ouvert. */
+function obDroit(){
+  const web=typeof appWeb==='function'&&appWeb();
+  if(!web&&!obAchatPret()&&obAppIphone()&&!obEssaiAndroid()){try{return localStorage.getItem('requete-premium')==='1'?'oui':'non';}catch(e){return 'non';}}
+  return obGardeEtat();
+}
+function obLeconPayante(id){return !!state.onboarded&&!obApercu&&!obLeconLibre(id)&&obDroit()!=='oui';}
+/* La première leçon finie : avant, un non-abonné reçoit les rappels de séance ; après, les relances (rappelAbonne, relanceQui). */
+function obLeconLibreFaite(){const l=allLessons[0],s=l&&state.lessons&&state.lessons[l.id];return !!(s&&s.done);}
+/* Une leçon payante touchée : le paywall, par-dessus l’écran où l’on est. La leçon est gardée (obLeconVoulue) pour s’ouvrir après. */
+function obLeconPaywall(id){
+  const root=document.getElementById('onboarding');
+  if(root&&root.classList.contains('on'))return;
+  if(typeof buzz==='function')buzz('light');
+  startOnboarding('paywall',id);
+  try{const a=window.REQUETE_ACHAT;if(a&&typeof a.verifier==='function')Promise.resolve(a.verifier()).then(()=>{try{obGardeVoir();}catch(e){}},()=>{});}catch(e){}   // un abonnement que l’appli ne connaît pas encore : le paywall se referme de lui-même
+}
+/* Vrai quand le paywall est ouvert par-dessus l’appli (une invitation à une salle, un fichier reçu attendent derrière lui) */
+function obGardeBloque(){
+  if(!obGarde||!state.onboarded||obApercu)return false;
+  const root=document.getElementById('onboarding');
+  return !!(root&&root.classList.contains('on'));
+}
+/* L’abonnement a pu changer (démarrage, retour au premier plan, achat, connexion) : les notifications suivent, et le paywall ouvert se
+   referme dès que l’abonnement est là. Il ne s’ouvre plus jamais de lui-même. Vrai : il est ouvert et il reste. */
 function obGardeVoir(){
-  clearTimeout(obGardeT);
   try{if(typeof rappelAuto==='function')rappelAuto(0);}catch(e){}   // les rappels suivent l’abonnement (20 novembre, 21 h 08)
   if(!state.onboarded||obApercu)return false;
   if(typeof obCompteGardeVoir==='function'&&obCompteGardeVoir())return false;   /* 13 novembre, 3 h 22 : sans compte connecté, la page de connexion d’abord */
-  const e=obGardeEtat(),root=document.getElementById('onboarding'),ouvert=!!(root&&root.classList.contains('on'));
-  if(e==='oui'){if(obGarde&&ouvert)obGardeFermer();return false;}
-  if(e!=='non')return false;
-  if(obGarde&&ouvert)return true;
-  if(ouvert)return false;   /* une autre page de l’onboarding est ouverte (connexion, widget) : à sa fermeture (closeOnboardingAuth) */
-  if(typeof JEU!=='undefined'&&JEU){obGardeT=setTimeout(obGardeVoir,20000);return false;}
-  startOnboarding('paywall');
+  if(!obGardeBloque())return false;
+  if(obGardeEtat()==='oui'){obGardeFermer();return false;}
   return true;
 }
 function obGardeFermer(){
   if(!obGarde)return;
+  const lecon=obLeconVoulue;
   obGarde=false;obPwSortie=false;obPwBusy=false;
   closeOnboardingAuth();
-  if(typeof jeuFromUrl==='function')setTimeout(jeuFromUrl,350);   /* l’invitation qui attendait derrière le paywall */
+  setTimeout(()=>{
+    /* L’invitation qui attendait derrière le paywall passe d’abord ; sinon, la leçon qu’on voulait ouvrir */
+    if(typeof jeuInvitation==='function'&&jeuInvitation()){if(typeof jeuFromUrl==='function')jeuFromUrl();return;}
+    if(lecon!=null&&!obLeconPayante(lecon))openLesson(lecon);
+  },350);
 }
 /* Au démarrage de l’appli (lancee), et quand achat.js a fini de se charger : celui des deux qui arrive en dernier lance la garde. */
 function obGardeDemarrer(lancee){
@@ -47721,6 +47753,9 @@ function obGardeDemarrer(lancee){
    C’est aussi le seul moyen d’annuler un abonnement de test pris dans TestFlight (il reste actif jusqu’à la fin de sa période).
    Si la feuille ne s’ouvre pas : la page des abonnements de l’App Store. Au retour, l’abonnement est relu (la garde suit). */
 function abonnementIci(){return obAchatPret()&&(appAndroid()||(typeof appWeb==='function'&&appWeb())||(typeof ilePont==='function'&&!!ilePont()));}
+/* 17 décembre : l’appli s’ouvre sans abonnement ; dans Mon compte, les offres (et « Restaurer ») à la place de « Gérer mon abonnement » */
+function abonnementAProposer(){return abonnementIci()&&obGardeEtat()!=='oui';}
+function abonnementProposer(){const root=document.getElementById('onboarding');if(root&&root.classList.contains('on'))return;startOnboarding('paywall');}
 async function abonnementGerer(){
   /* 13 décembre, le navigateur : la page de gestion de RevenueCat (changer de carte, annuler), dans un nouvel onglet. Un abonnement pris
      sur l’iPhone ou sur Android y renvoie aussi (l’App Store, Google Play). Au retour sur l’onglet, achat-web.js relit l’abonnement. */
@@ -47760,22 +47795,6 @@ function abonnementResume(){
   if(!date)return offre;
   if(a.essai)return a.renouvele?obPh('{offre} · essai gratuit jusqu’au {date}',{offre,date}):obPh('Essai gratuit · prend fin le {date}',{date});
   return a.renouvele?obPh('{offre} · renouvellement le {date}',{offre,date}):obPh('{offre} · prend fin le {date}',{offre,date});
-}
-/* « Mon compte », en haut à gauche du paywall de la garde (Elisa, 12 novembre, 21 h 31 : « oui ») : sans abonnement, plus moyen
-   d’atteindre Mon compte dans l’appli ; or se déconnecter et supprimer son compte doivent rester possibles (règle 5.1.1(v) d’Apple :
-   la suppression du compte se fait dans l’appli). Une petite fenêtre, les mêmes actions que dans l’appli, avec leurs confirmations
-   (seDeconnecter, compteSupprimer). Sans compte connecté : « Me connecter », pour retrouver son compte (et pouvoir le supprimer).
-   Après une déconnexion ou une connexion, le paywall revient tant que l’abonnement manque (closeOnboardingAuth, obStartAuth). */
-async function obGardeCompte(){
-  if(obPwBusy||typeof lqAsk!=='function')return;
-  const connecte=state.accountMode==='connected';
-  const lab=String(state.accountLabel||'').trim(),four={apple:'Apple',google:'Google'}[String(state.accountProvider||'').toLowerCase()]||'';
-  const texte=connecte?(lab.includes('@')?`Compte connecté avec ${lab}.`:four?`Compte connecté avec ${four}.`:'Ton compte est connecté.'):'Aucun compte n’est connecté sur cet appareil.';
-  const r=await lqAsk({chat:typeof chatBonusHtml==='function'?chatBonusHtml('salut'):'',titre:'Mon compte',texte,oui:connecte?'Me déconnecter':'Me connecter',trois:connecte?'Supprimer mon compte':'Supprimer mes données',troisDanger:true,non:'Fermer'});
-  if(r==='trois'){if(typeof compteSupprimer==='function')compteSupprimer();return;}
-  if(!r)return;
-  if(connecte){if(typeof seDeconnecter==='function')seDeconnecter();}
-  else startOnboarding('account');
 }
 /* ---------- La garde du compte (Elisa, 13 novembre, 3 h 22, réf. 2 : « il y a un vrai souci, je suis déconnectée mais j’ai quand
    même accès à Mon compte, et quand je fais retour alors que je suis déconnectée j’y suis aussi ») ----------
@@ -48078,8 +48097,7 @@ function obPaywallHTML(){
   const sortie=obSortieVue()?obSortieInfo():null;
   const rappel=sortie?`<button type="button" class="pw-lien pw-rappel" onclick="obPaywallVue(true)">Offre −${sortie.pct}&nbsp;%</button>`:'';
   const droite=obAchatPret()?`<span class="pw-top-d">${rappel}<button type="button" class="pw-lien" onclick="obPaywallRestaurer()">Restaurer</button></span>`:obPaywallOuvert()?'<button type="button" class="pw-lien pw-passer" onclick="obPaywallPasser()">Continuer</button>':'';
-  /* La garde de l’abonnement (obGardeVoir) : le paywall devant l’appli n’a pas de « Retour » ; son parcours existe déjà, il l’attend.
-     À la place du « Retour », « Mon compte » (obGardeCompte) : se déconnecter et supprimer son compte restent possibles. */
+  /* Le paywall ouvert depuis l’appli (17 décembre) : son parcours existe déjà, il l’attend ; « Retour » ramène à l’appli. */
   const garde=typeof obGarde!=='undefined'&&obGarde;
   /* 3 décembre, 23 h 52 (Elisa, après les chiffres du paywall : 61 personnes sur 117 repartent sans rien toucher ; « est-ce possible
      de mettre en évidence qu’il y a 3 jours d’essai sur Apple et sur Android ? ») : l’essai n’était dit qu’en bas (la pastille de
@@ -48087,7 +48105,7 @@ function obPaywallHTML(){
      du haut, la première chose qu’on lit, l’annonce à la place de « Ton parcours est prêt ». Sans essai confirmé (déjà eu, pas
      d’offre, prix pas encore arrivés), la pastille d’avant : rien n’est promis. */
   const essaiTag=etatPrix==='oui'&&essaiAn?`<span class="pw-tag is-essai">Commence par ${obEssaiTexte(essaiAn)} d’essai&nbsp;🎁</span>`:'';
-  return `<div class="ob-screen ob-paywall"><div class="ob-flow-top ob-flow-solo pw-top">${garde?'<button type="button" class="pw-lien pw-compte" onclick="obGardeCompte()">Mon compte</button>':obBackButton()}${droite}</div>
+  return `<div class="ob-screen ob-paywall"><div class="ob-flow-top ob-flow-solo pw-top">${obBackButton()}${droite}</div>
     <div class="pw-hero"><img class="pw-chat" src="assets/chat-diplome${fixe?'-fixe':''}.webp" width="304" height="367" alt="" draggable="false">
       ${essaiTag||`<span class="pw-tag">${garde?'Ton parcours t’attend':'Ton parcours est prêt'}&nbsp;🚀</span>`}
       <h1 class="ob-title" id="ob-title">${nom?`${esc(nom)}, tu`:'Tu'} es ${typeof accord==='function'?accord('prête','prêt','prêt·e'):'prêt·e'} à atteindre <em>ton objectif</em>&nbsp;!</h1>
@@ -50121,7 +50139,7 @@ function raccourciOuvrir(type){
   const requete=!vers&&type.endsWith('.requete'),adieu=!vers&&type.endsWith('.adieu'),avis=!vers&&type.endsWith('.avis'),seance=!vers&&type.endsWith('.seance'),cartes=!vers&&type.endsWith('.cartes'),planning=!vers&&type.endsWith('.planning');
   if(!requete&&!adieu&&!avis&&!seance&&!cartes&&!planning&&!onglet)return;
   if(!state.onboarded){obBandeau(onglet?'Termine ton parcours de bienvenue : tout le reste t’attend juste après !':requete?'Termine ton parcours de bienvenue : les défis t’attendent juste après !':avis?'Termine ton parcours de bienvenue : tu pourras nous écrire juste après, dans Mon compte.':seance?'Termine ton parcours de bienvenue : ta flamme t’attend juste après !':cartes?'Termine ton parcours de bienvenue : tes cartes mémo t’attendent juste après !':planning?'Termine ton parcours de bienvenue : ton planning t’attend juste après !':'Ouf, pas de DELETE ! Termine ton parcours de bienvenue.');return;}
-  /* 14 novembre, 12 h 27 (l’audit avant la mise en production) : sans abonnement, le paywall garde l’appli ; un raccourci (widget,
+  /* 14 novembre, 12 h 27 (l’audit avant la mise en production) : le paywall ouvert par-dessus l’appli, un raccourci (widget,
      île, icône) n’ouvre plus de leçon ni d’onglet dessous. */
   if(typeof obGardeBloque==='function'&&obGardeBloque())return;
   if(document.querySelector('#scr-lesson.active,#lesson-video')){   // déjà en séance (leçon, vidéo) : on y reste
@@ -50202,8 +50220,9 @@ function obNext(){
 function obBack(){
   if(obLegalMode){obLegalMode=null;paintOb();return;}
   if(obStep===0||OB_SLIDES[obStep]==='pseudo')return;
-  /* La garde de l’abonnement : ni « Retour », ni glissé, ni Échap ne sortent du paywall (de l’offre de bienvenue, ils ramènent aux offres) */
-  if(typeof obGarde!=='undefined'&&obGarde&&OB_SLIDES[obStep]==='paywall'){if(obPwSortie)obSortieRefuser();return;}
+  /* Le paywall ouvert depuis l’appli (17 décembre) : « Retour », le glissé et Échap le referment ; de l’offre de bienvenue, ils ramènent
+     aux offres. Rien pendant un paiement. */
+  if(typeof obGarde!=='undefined'&&obGarde&&OB_SLIDES[obStep]==='paywall'){if(obPwBusy)return;if(obPwSortie){obSortieRefuser();return;}closeOnboardingAuth();return;}
   /* La garde du compte (13 novembre, 3 h 22) : pareil pour la page de connexion, tant que personne n’est connecté */
   if(OB_SLIDES[obStep]==='account'&&typeof obCompteBloque==='function'&&obCompteBloque())return;
   if(OB_SLIDES[obStep]==='account'&&typeof obCompteRaison!=='undefined'&&obCompteRaison){obCompteRetourOffres();return;}   // ouverte pour payer : retour aux offres
@@ -50968,7 +50987,7 @@ function obModifiable(){
    Plus de bouton pour rester sans compte ni de carte du mode local sur la page de connexion. Tant que la connexion n’est pas
    branchée, « Continuer » passe la page, pour aller au bout de l’onboarding ; une fois branchée, le compte est le seul chemin
    (ni bouton, ni glissé, ni « Suivant » ne la passent). */
-/* « Continuer sans compte » (14 novembre, 11 h 32) : pendant l’onboarding, le paywall (obligatoire), puis l’appli ; ouverte depuis
+/* « Continuer sans compte » (14 novembre, 11 h 32) : pendant l’onboarding, l’appli (17 décembre, plus de paywall avant) ; ouverte depuis
    Mon compte (« Plus tard »), la page se referme. */
 function obSansCompte(){
   if(typeof obAuthBusy!=='undefined'&&obAuthBusy)return;
@@ -50976,7 +50995,7 @@ function obSansCompte(){
   if(state.onboarded&&obEntry==='account'){closeOnboardingAuth();return;}
   /* 14 novembre, 11 h 56 (Elisa : « Sans compte -> onboarding quand même n’est ce pas ? ») : ouverte au tout début par « J’ai déjà un
      compte » (avant les questions, draft.finVoulue vide), la page menait droit au paywall, sans questions ni pseudo. Sans compte, on
-     fait l’onboarding comme avec « Commencer » ; la page du compte revient après « Ton parcours est prêt », puis le paywall. */
+     fait l’onboarding comme avec « Commencer » ; la page du compte revient après « Ton parcours est prêt ». */
   if(!state.onboarded&&!draft.finVoulue){obGoto('welcome');return;}
   draft.accountMode='guest';
   obApresCompte();
@@ -52011,18 +52030,19 @@ async function obConnexionPassage(prenom){
   /* déjà ouvert (« J’ai déjà un compte » : la progression est arrivée pendant ce temps), il continue, sans repartir de zéro */
   if(obPassage){if(prenom&&!obPassage.prenom){obPassage.prenom=String(prenom).trim().slice(0,32);paintOb();}obPassageTexte('On récupère ton abonnement…');}
   else{obPassageOuvrir(prenom,'On récupère ton abonnement…');}
-  const debut=obPassage.debut||debut0;
+  const debut=obPassage.debut||debut0,offres=!!obAchatApresCompte||(typeof obGarde!=='undefined'&&!!obGarde);   // ouvert depuis le paywall : il revient
   let e='inconnu';
   try{e=await Promise.race([Promise.resolve(a&&typeof a.verifier==='function'?a.verifier():'inconnu'),attendre(6000).then(()=>'inconnu')]);}catch(err){}
   if(e==='oui')obPassageTexte('Ton abonnement est là, on y va !');
+  else if(!offres)obPassageTexte('On prépare ton parcours…');   // 17 décembre : sans abonnement, l’appli, plus le paywall
   else{
     obPassageTexte(obAchatApresCompte?'On reprend là où tu en étais…':'On prépare tes offres…');
     try{await Promise.race([Promise.resolve(a&&typeof a.rechargerPrix==='function'?a.rechargerPrix():null),attendre(4000)]);}catch(err){}
   }
   const reste=1600-(Date.now()-debut);if(reste>0)await attendre(reste);
-  await attendre(e==='oui'?650:300);
-  /* Vers le paywall, la carte s’efface avant que les offres n’entrent (l’abonnée, elle, a le voile violet de obVoileWeb). */
-  if(e!=='oui'){
+  await attendre(e==='oui'||!offres?650:300);
+  /* Vers le paywall, la carte s’efface avant que les offres n’entrent (vers l’appli, c’est le voile violet de obVoileWeb). */
+  if(e!=='oui'&&offres){
     const f=typeof document!=='undefined'&&document.querySelector('#ob-body .ob-acc-feuille');
     if(f&&f.animate&&!prefersReduceMotion()){try{await f.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:280,easing:'ease-in',fill:'forwards'}).finished;}catch(err){}}
   }
@@ -52089,8 +52109,8 @@ async function obStartAuth(provider,btn){
         return;
       }
     }
-    /* 21 h 06 (« j’ai changé de compte et j’ai pas eu le paywall ») : connecté depuis l’appli, ou reconnecté après une déconnexion,
-       sans abonnement actif sur cet iPhone : le paywall, sans refermer la page entre les deux.
+    /* 17 décembre : connecté depuis le paywall (le web, « Commencer » demande un compte), sans abonnement sur ce compte : le paywall
+       revient, sans refermer la page entre les deux. Sinon, l’appli, abonnement ou pas.
        13 novembre, 2 h 41 (Elisa : « quand on se connecte sur l’appli on va toujours pas sur l’accueil » ; déjà le 30 octobre,
        22 h 50 : « revenir à chaque connexion à l’accueil de l’appli ») : toute connexion mène à l’accueil (obVersAccueil), plus à
        Mon compte ni à l’écran où l’on s’était déconnecté ; derrière le paywall aussi, pour le jour où il se referme. */
@@ -53002,7 +53022,7 @@ function paintOb(){
     else obSetFooter(authReady?'':'Continuer',authReady?null:obPasserConnexion,'','',{html:legal});
   }else if(slide==='paywall'){
     /* 13 novembre, 19 h 52, statistiques (Elisa : « tout ce que tu peux trouver, mets-le ») : d’où vient le paywall, l’inscription ou le retour dans l’app sans abonnement */
-    if(obJustEntered&&typeof statUneFois==='function'){const depuis=state.onboarded?'retour':'onboarding';statUneFois('paywall_vu','paywall:'+depuis+':'+statJour(),undefined,{depuis});}
+    if(obJustEntered&&typeof statUneFois==='function'){const depuis=!state.onboarded?'onboarding':obLeconVoulue!=null?'lecon':'retour';statUneFois('paywall_vu','paywall:'+depuis+':'+statJour(),undefined,{depuis});}
     /* L’offre de bienvenue (obPwSortie) est une vue de cette page ; si la boutique ne la donne plus, on retombe sur les offres
        (obPwSortie est remis à faux en tête de paintOb). */
     if(obPwSortie){html=obSortieHTML();obSortiePied();}
@@ -53945,7 +53965,14 @@ function rappelPlusTardAnnuler(){
    dans le paywall, que ce soit par l’essai de 3 jours ou celui qui a payé, à l’année ou à la semaine ») : un abonnement fini (essai
    annulé, abonnement arrêté), l’app le sait (« non » sûr de RevenueCat, la garde du paywall) : plus de rappels. Sans réponse (hors
    ligne), on les garde. L’abonnement revenu, ils sont reprogrammés (rappelSig vidé). */
-function rappelAbonne(){try{return !(typeof obGardeEtat==='function'&&obGardeEtat()==='non');}catch(e){return true;}}
+/* 17 décembre : l’appli est ouverte sans abonnement jusqu’à la première leçon. Tant qu’elle n’est pas finie, un nouvel inscrit reçoit les
+   rappels de séance, comme un abonné ; une fois finie, les relances prennent la suite (relanceQui). L’ancien abonné garde ses messages. */
+function rappelAbonne(){
+  try{
+    if(!(typeof obGardeEtat==='function'&&obGardeEtat()==='non'))return true;
+    return typeof obLeconLibreFaite==='function'&&!obLeconLibreFaite()&&!(typeof aboAncien==='function'&&aboAncien());
+  }catch(e){return true;}
+}
 /* 21 novembre, 8 h 01 (Elisa) : « Notification par jour pour ceux qui ont accepté les notifs mais ne sont pas rentrés dans le paywall
    […] Pour quelqu’un qui n’a pas ouvert l’appli depuis 3 jours mais qui a un abonnement […] Traduction en anglais également, et une
    notif ne doit pas revenir la même semaine. » Ses textes, mot pour mot (titre, puis texte).
@@ -53998,7 +54025,8 @@ function relanceQui(){
   const onb=!!(typeof state!=='undefined'&&state&&state.onboarded),on=typeof rappelOn==='function'&&rappelOn();
   /* 29 novembre : l’ancien abonné a ses propres messages (ancien) ; résilié, ils partent après la fin (depuis) */
   const anc=etat==='non'?aboAncien():null,fin=etat==='oui'?aboFinPrevue():null;
-  return {relance:on&&pwVu&&!anc&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui',ancien:on&&(anc?!anc.paiement:!!fin),fin,depuis:anc?anc.fin:fin};
+  const offerte=onb&&!anc&&typeof obLeconLibreFaite==='function'&&!obLeconLibreFaite();   // 17 décembre : la première leçon d’abord (rappelAbonne)
+  return {relance:on&&pwVu&&!anc&&!offerte&&(onb?etat==='non':etat!=='oui'),absence:on&&onb&&etat==='oui',ancien:on&&(anc?!anc.paiement:!!fin),fin,depuis:anc?anc.fin:fin};
 }
 function relanceJours(deb,n,h,m){
   const out=[];
@@ -54702,7 +54730,8 @@ function renderCompte(){
             <button class="account-setting-row" type="button" onclick="acctConfidParties()"><span class="plus-row-icon privacy is-stk">${lqStkSvg('user')}</span><span><b>Confidentialité des parties</b><small>Ce que les autres joueurs voient de toi</small></span><span class="account-setting-end">${CHEV}</span></button>
           </div>
           <div class="account-settings-list acct-compte-actions">
-            ${typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class="account-setting-row" type="button" onclick="abonnementGerer()"><span class="plus-row-icon is-stk">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span></button>`;})():''}
+            ${typeof abonnementAProposer==='function'&&abonnementAProposer()?`<button class="account-setting-row" type="button" onclick="abonnementProposer()"><span class="plus-row-icon is-stk">${lqStkSvg('etoile')}</span><span><b>Débloquer toutes les leçons</b><small>Voir les offres, ou restaurer un achat</small></span></button>`
+              :typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class="account-setting-row" type="button" onclick="abonnementGerer()"><span class="plus-row-icon is-stk">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span></button>`;})():''}
             ${/* 14 novembre, 13 h 48 (Elisa, sa capture de Mon compte sans compte : « on a ces mêmes informations… Est-ce qu’il faut cacher
                  des boutons ? » ; « Allez, let’s go ») : connecté, « Se déconnecter » et « Supprimer mon compte » ; sans compte, « Se
                  connecter » (plus de « Se déconnecter » qui ne déconnecte rien) et « Supprimer mes données » (le pseudo, les scores et la
@@ -55876,7 +55905,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3177';
+  const SW_CACHE='requete-2026-11-29-module-v3178';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{

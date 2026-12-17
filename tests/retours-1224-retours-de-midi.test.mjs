@@ -105,7 +105,7 @@ test('les chats de l’onboarding chargés et décodés d’avance, gardés jusq
   ctx.obChatsPrecharger(); assert.equal(ims.length, 10, 'une seule fois');
   for (const n of ['coucou', 'parti', 'question', 'oui', 'cle', 'pseudo', 'ordi', 'presente', 'reveil', 'bravo'])
     assert.ok(fs.existsSync(new URL(`../assets/chat-${n}.webp`, import.meta.url)) && fs.existsSync(new URL(`../assets/chat-${n}-fixe.webp`, import.meta.url)), n);
-  assert.ok(app.includes("function startOnboarding(initial='welcome'){\n  obChatsPrecharger();"));
+  assert.ok(app.includes("function startOnboarding(initial='welcome',lecon=null){\n  obChatsPrecharger();"));
   assert.ok(app.includes('function obTerminer(action){\n  OB_CHATS.length=0;'));
 });
 

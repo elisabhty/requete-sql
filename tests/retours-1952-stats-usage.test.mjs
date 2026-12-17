@@ -28,7 +28,7 @@ test('chaque moment envoie son type, sans contenu', () => {
   ];
   for (const [f, s] of lieux) assert.ok(fn(f).includes(s), f);
   assert.ok(app.includes("if(typeof stat==='function')stat('revision',exoFails?0:1,{l:current.id});"));
-  assert.ok(app.includes("{const depuis=state.onboarded?'retour':'onboarding';statUneFois('paywall_vu','paywall:'+depuis+':'+statJour(),undefined,{depuis});}"));
+  assert.ok(app.includes("{const depuis=!state.onboarded?'onboarding':obLeconVoulue!=null?'lecon':'retour';statUneFois('paywall_vu','paywall:'+depuis+':'+statJour(),undefined,{depuis});}"));
   assert.ok(app.includes("if(document.hidden){const s=Math.round((Date.now()-statVisibleDepuis)/1000);if(s>=5&&s<=14400)stat('duree',s);}"));
   for (const t of ['rappel_ouvert', 'revision', 'qcm', 'entretien', 'indice', 'salle_quittee', 'raccourci', 'duree', 'console', 'import', 'sticker', 'partage'])
     assert.match(t, /^[a-z_]{3,24}$/, t);

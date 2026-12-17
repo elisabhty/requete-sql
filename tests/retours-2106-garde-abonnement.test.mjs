@@ -4,6 +4,7 @@
 // avec un autre compte ramenait droit dans l’appli ; un essai annulé gardait l’appli). Son choix : l’abonnement reste celui du
 // compte Apple de l’iPhone, vérifié à chaque ouverture, à chaque retour au premier plan et après chaque connexion ; sans abonnement
 // actif, le paywall. Une abonnée hors ligne n’est jamais bloquée.
+// 17 décembre, 12 h 19 (retours-1219) : l’appli s’ouvre à tout le monde ; sans abonnement, le paywall s’ouvre devant la deuxième leçon.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -113,39 +114,28 @@ function appli({etat = 'non', onboarded = true, apercu = false, branche = true, 
   return {ctx, appels, timers, cls, R};
 }
 
-test('sans abonnement actif, le paywall s’ouvre devant l’appli ; seulement sur un « non » sûr, seulement dans l’app iPhone', () => {
-  const m = appli();
-  assert.equal(m.ctx.obGardeVoir(), true); assert.deepEqual(m.appels, ['paywall']); assert.ok(m.ctx.gardeOuverte() && m.cls.has('on'));
-  assert.equal(m.ctx.obGardeVoir(), true); assert.deepEqual(m.appels, ['paywall'], 'déjà ouvert : pas une deuxième fois');
-  assert.equal(m.ctx.obGardeBloque(), true);
-  for (const [nom, o] of [['on ne sait pas (hors ligne)', {etat: 'inconnu'}], ['abonnée', {etat: 'oui'}], ['onboarding pas fini : son paywall vient à la fin', {onboarded: false}],
-    ['aperçu de l’onboarding', {apercu: true}], ['le site, ou l’app sans le plugin d’achat', {branche: false}]]) {
+test('sans abonnement actif, le paywall ne s’ouvre plus devant l’appli (17 décembre)', () => {
+  for (const [nom, o] of [['pas abonnée', {}], ['on ne sait pas (hors ligne)', {etat: 'inconnu'}], ['abonnée', {etat: 'oui'}], ['onboarding pas fini', {onboarded: false}],
+    ['aperçu de l’onboarding', {apercu: true}], ['le site, ou l’app sans le plugin d’achat', {branche: false}], ['une autre page ouverte', {ouvert: true}], ['une partie en cours', {jeu: {code: 'ABC234'}}]]) {
     const x = appli(o);
     assert.equal(x.ctx.obGardeVoir(), false, nom); assert.deepEqual(x.appels, [], nom); assert.equal(x.ctx.obGardeBloque(), false, nom);
   }
   assert.equal(appli({branche: false}).ctx.obGardeEtat(), 'oui', 'sans achat branché, rien à garder');
 });
 
-test('il attend : une autre page de l’onboarding ouverte, une partie entre amis en cours', () => {
-  const page = appli({ouvert: true});
-  assert.equal(page.ctx.obGardeVoir(), false); assert.deepEqual(page.appels, [], 'la page de connexion ouverte : à sa fermeture');
-  page.ctx.closeOnboardingAuth();
-  assert.deepEqual(page.appels, ['ferme', 'paywall'], 'refermée : le paywall prend la suite aussitôt');
-  const partie = appli({jeu: {code: 'ABC234'}});
-  assert.equal(partie.ctx.obGardeVoir(), false); assert.deepEqual(partie.appels, []);
-  assert.deepEqual(partie.timers.map(t => t.d), [20000], 'on regarde de nouveau dans 20 s');
-  partie.ctx.JEU = null; partie.timers[0].f(); assert.deepEqual(partie.appels, ['paywall']);
+test('ouvert depuis l’appli, il bloque ce qui attend derrière lui (invitation, fichier) ; refermé, plus rien ne bloque', () => {
+  const m = appli(); m.ctx.startOnboarding('paywall');
+  assert.equal(m.ctx.obGardeBloque(), true); assert.equal(m.ctx.obGardeVoir(), true, 'pas abonnée : il reste');
+  m.ctx.closeOnboardingAuth();
+  assert.deepEqual(m.appels, ['paywall', 'ferme']); assert.equal(m.ctx.obGardeBloque(), false);
 });
 
-test('l’abonnement arrive (achat, « Restaurer », réponse de RevenueCat) : le paywall se referme, l’invitation qui attendait reprend', () => {
-  const m = appli(); m.ctx.obGardeVoir();
+test('l’abonnement arrive (achat, « Restaurer », réponse de RevenueCat) : le paywall se referme, une seule fois', () => {
+  const m = appli(); m.ctx.startOnboarding('paywall');
   m.R.etat = 'oui';
   assert.equal(m.ctx.obGardeVoir(), false); assert.deepEqual(m.appels, ['paywall', 'ferme']); assert.ok(!m.cls.has('on') && !m.ctx.gardeOuverte());
-  assert.deepEqual(m.timers.map(t => t.d), [350], 'jeuFromUrl, comme à la fin de l’onboarding');
+  assert.deepEqual(m.timers.map(t => t.d), [350], 'puis l’invitation ou la leçon (retours-1219)');
   m.ctx.obGardeFermer(); assert.deepEqual(m.appels, ['paywall', 'ferme'], 'déjà fermé : rien');
-  /* Refermé par un autre chemin, sans abonnement : il revient */
-  const n = appli(); n.ctx.obGardeVoir(); n.ctx.closeOnboardingAuth();
-  assert.deepEqual(n.appels, ['paywall', 'ferme', 'paywall']); assert.ok(n.cls.has('on') && n.ctx.gardeOuverte());
   /* Une invitation à une salle attend derrière lui, comme pendant l’onboarding */
   assert.ok(app.includes("  if(!state.onboarded||(typeof obCompteBloque==='function'&&obCompteBloque())||(typeof obGardeBloque==='function'&&obGardeBloque())){try{sessionStorage.setItem(JEU_INV,inv.code);"), '13 novembre, 3 h 22 : et derrière la page de connexion');
 });
@@ -156,35 +146,30 @@ test('la garde démarre quand l’appli ET achat.js sont là, une seule fois ; e
   m.ctx.obGardeDemarrer(true); assert.deepEqual([m.R.suivis.length, m.R.verifs], [1, 1]);
   m.ctx.obGardeDemarrer(true); m.ctx.obGardeDemarrer(); assert.deepEqual([m.R.suivis.length, m.R.verifs], [1, 1], 'une seule fois');
   assert.deepEqual(m.appels, []);
-  m.R.etat = 'non'; m.R.suivis[0](); assert.deepEqual(m.appels, ['paywall'], 'RevenueCat a répondu « non » : le paywall');
+  m.R.etat = 'non'; m.R.suivis[0](); assert.deepEqual(m.appels, [], 'RevenueCat a répondu « non » : l’appli reste ouverte (17 décembre)');
   const sans = appli({branche: false}); sans.ctx.obGardeDemarrer(true); assert.equal(sans.R.suivis.length, 0, 'le site : rien');
   /* Dans boot, après les autres étapes du démarrage (l’aperçu est alors connu), avant que l’écran de lancement parte */
   assert.ok(app.includes('    resetLeconFromUrl();\n    apercuFromUrl();\n    try{obCompteGardeDemarrer();}catch(e){}') && app.includes('\n    try{obGardeDemarrer(true);}catch(e){}'), '13 novembre, 3 h 22 : la garde du compte juste avant');
   assert.ok(src.includes("try { if (typeof window.obGardeDemarrer === 'function') window.obGardeDemarrer(); } catch (e) {}"));
 });
 
-test('aucune sortie : ni « Retour », ni glissé, ni Échap ; la page n’a pas de « Retour » et dit « Ton parcours t’attend »', () => {
+test('« Retour », le glissé et Échap referment le paywall ouvert depuis l’appli ; rien pendant un paiement (17 décembre)', () => {
   const back = cut('function obBack(){\n  if(obLegalMode)', '\nfunction obPick(');
-  const i = back.indexOf("if(typeof obGarde!=='undefined'&&obGarde&&OB_SLIDES[obStep]==='paywall'){if(obPwSortie)obSortieRefuser();return;}");
-  assert.ok(i > 0 && i < back.indexOf('closeOnboardingAuth();return;}'), 'avant la ligne qui referme une page ouverte depuis l’appli');
-  const essai = (garde, sortie) => {
+  const essai = (garde, sortie, busy = false) => {
     const appels = [];
-    const ctx = vm.createContext({natifTexte: x => x, appAndroid: () => false, obLegalMode: null, obStep: 1, OB_SLIDES: ['bonjour', 'paywall'], obEntry: 'paywall', state: {onboarded: true}, obGarde: garde, obPwSortie: sortie,
+    const ctx = vm.createContext({natifTexte: x => x, appAndroid: () => false, obLegalMode: null, obStep: 1, OB_SLIDES: ['bonjour', 'paywall'], obEntry: 'paywall', state: {onboarded: true}, obGarde: garde, obPwSortie: sortie, obPwBusy: busy,
       obSortieRefuser: () => appels.push('offres'), closeOnboardingAuth: () => appels.push('ferme'), obGoto: k => appels.push(k), obCompteVisible: () => true, draft: {}, OB_FIN_SLIDES: []});
     vm.runInContext(back + ';obBack();', ctx);
     return appels;
   };
-  assert.deepEqual(essai(true, false), [], 'la garde : rien');
+  assert.deepEqual(essai(true, false), ['ferme'], 'l’appli est derrière');
   assert.deepEqual(essai(true, true), ['offres'], 'de l’offre de bienvenue : retour aux offres');
-  assert.deepEqual(essai(false, false), ['ferme'], 'sans la garde, une page ouverte depuis l’appli se referme comme avant');
+  assert.deepEqual(essai(true, false, true), [], 'un paiement en cours : rien');
   const page = cut('function obPaywallHTML(){', '\nfunction obPaywallPied(){');
-  assert.ok(page.includes("const garde=typeof obGarde!=='undefined'&&obGarde;"));
-  assert.ok(page.includes(`\${garde?'<button type="button" class="pw-lien pw-compte" onclick="obGardeCompte()">Mon compte</button>':obBackButton()}\${droite}</div>`), 'à la place du « Retour » : « Mon compte »');
+  assert.ok(page.includes('<div class="ob-flow-top ob-flow-solo pw-top">${obBackButton()}${droite}</div>'), 'le « Retour » des autres pages');
   assert.ok(page.includes("<span class=\"pw-tag\">${garde?'Ton parcours t’attend':'Ton parcours est prêt'}&nbsp;🚀</span>"));
   assert.ok(app.includes("  root.classList.toggle('ob-garde',slide==='paywall'&&typeof obGarde!=='undefined'&&!!obGarde);"));
-  /* Ouvert droit sur le paywall, onboarding déjà fait : c’est la garde ; refermé, elle est levée puis revue */
   assert.ok(app.includes("  obGarde=obEntry==='paywall'&&!!state.onboarded;"));
-  assert.ok(cut('function closeOnboardingAuth(){', '\nconst OB_SORTIE_MS').includes("  obGarde=false;\n  if(typeof obGardeVoir==='function')obGardeVoir();\n}"));
 });
 
 test('payer ou restaurer depuis la garde referme le paywall sans refaire l’onboarding (le planning n’est pas recalculé)', () => {
@@ -206,39 +191,8 @@ test('après une connexion depuis l’appli (ou une reconnexion) : le paywall si
   const i = auth.indexOf("if(obEntry==='account'&&state.onboarded&&typeof obGardeBloque==='function'&&obGardeBloque()){obVersAccueil();obGarde=true;obEntry='paywall';obGoto('paywall');}");
   const j = auth.indexOf("else if(obEntry==='account'&&state.onboarded){closeOnboardingAuth();obVersAccueil();toast('Compte connecté'");
   assert.ok(i > 0 && j > i, 'le paywall d’abord ; sinon « Compte connecté », sur l’accueil');
-  /* Le paywall de la fin de l’onboarding ne change pas */
-  assert.ok(app.includes("function obApresCompte(){if(obAbonne())finishOnboard(draft.finVoulue||draft.finConnexion||'home');else obGoto('paywall');}"));
-});
-
-/* 21 h 31 (« Tu veux que j’ajoute un lien discret “Mon compte” en haut à gauche du paywall ? » : « oui ») : sans abonnement, on
-   n’atteint plus Mon compte dans l’appli ; se déconnecter et supprimer son compte restent possibles depuis le paywall (Apple,
-   règle 5.1.1(v) : la suppression du compte se fait dans l’appli). */
-test('« Mon compte » sur le paywall de la garde : se déconnecter, supprimer son compte, ou se connecter', async () => {
-  const fn = cut('async function obGardeCompte(){', '\n}\n') + '\n}';
-  const essai = async (st, reponse, busy = false) => {
-    const appels = [], demandes = [];
-    const ctx = vm.createContext({natifTexte: x => x, appAndroid: () => false, state: st, obPwBusy: busy, lqAsk: async o => { demandes.push(o); return reponse; }, chatBonusHtml: k => `<img data-k="${k}">`,
-      seDeconnecter: () => appels.push('deconnexion'), compteSupprimer: () => appels.push('suppression'), startOnboarding: k => appels.push(['onboarding', k])});
-    await vm.runInContext(fn + ';obGardeCompte()', ctx);
-    return {appels, o: demandes[0]};
-  };
-  const lea = {accountMode: 'connected', accountProvider: 'apple', accountLabel: 'lea@exemple.fr'};
-  const a = await essai(lea, false);
-  assert.deepEqual({...a.o}, {chat: '<img data-k="salut">', titre: 'Mon compte', texte: 'Compte connecté avec lea@exemple.fr.', oui: 'Me déconnecter', trois: 'Supprimer mon compte', troisDanger: true, non: 'Fermer'});
-  assert.deepEqual(a.appels, [], '« Fermer » : rien');
-  assert.deepEqual((await essai(lea, true)).appels, ['deconnexion'], 'la déconnexion de l’appli, avec sa confirmation et son « À bientôt ! »');
-  assert.deepEqual((await essai(lea, 'trois')).appels, ['suppression'], 'la suppression de l’appli, avec ses deux confirmations');
-  assert.equal((await essai({accountMode: 'connected', accountProvider: 'google', accountLabel: 'google'}, false)).o.texte, 'Compte connecté avec Google.');
-  assert.equal((await essai({accountMode: 'connected'}, false)).o.texte, 'Ton compte est connecté.');
-  /* Sans compte connecté : on peut retrouver son compte (et le supprimer ensuite), ou effacer ce qui est sur l’appareil */
-  const g = await essai({accountMode: 'guest'}, true);
-  assert.equal(g.o.texte, 'Aucun compte n’est connecté sur cet appareil.'); assert.equal(g.o.oui, 'Me connecter'); assert.equal(g.o.trois, 'Supprimer mes données', '14 novembre, 13 h 48 : sans compte, « Supprimer mes données »');
-  assert.deepEqual(g.appels, [['onboarding', 'account']], 'la page de connexion ; refermée ou connectée, le paywall revient (closeOnboardingAuth, obStartAuth)');
-  assert.deepEqual((await essai({accountMode: 'guest'}, 'trois')).appels, ['suppression']);
-  /* Pendant un paiement : rien */
-  const p = await essai(lea, true, true); assert.equal(p.o, undefined); assert.deepEqual(p.appels, []);
-  /* Le lien a le style discret de « Restaurer » */
-  assert.ok(lire('onboarding-vitrine.css').includes('html #onboarding.ob-vitrine .pw-lien{min-height:44px;padding:0 4px;border:0;background:none;color:rgba(255,255,255,.85);font:600 14px/1 var(--v-ui);'));
+  /* 17 décembre : plus de paywall à la fin de l’onboarding */
+  assert.ok(app.includes("function obApresCompte(){finishOnboard(draft.finVoulue||draft.finConnexion||'home');}"));
 });
 
 /* 21 h 42 (« Je peux aussi ajouter “Gérer mon abonnement” dans Mon compte, utile aux vrais abonnés » : « oui ») : la feuille
@@ -254,8 +208,9 @@ test('« Gérer mon abonnement » dans Mon compte : la feuille d’Apple par le 
   assert.equal(m.split('}').length, m.split('{').length, 'la méthode se ferme (13 novembre : « noter » la suit dans la classe, voir retours-0102)');
   /* La ligne de Mon compte, sous « Confidentialité des parties » (la ligne « Compte connecté » est partie le 12 novembre, 23 h 04) */
   /* 29 novembre (retours-1041-abonnement-compte) : dessous, l’offre et sa prochaine date quand RevenueCat les donne ; sinon, comme avant */
-  assert.ok(app.includes("${typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class=\"account-setting-row\" type=\"button\" onclick=\"abonnementGerer()\"><span class=\"plus-row-icon is-stk\">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span>"));
-  const src = cut('function abonnementIci(){', '\n/* « Mon compte », en haut à gauche');
+  /* 17 décembre : sans abonnement, « Débloquer toutes les leçons » à la place (retours-1219) */
+  assert.ok(app.includes(":typeof abonnementIci==='function'&&abonnementIci()?(()=>{const r=abonnementResume();return `<button class=\"account-setting-row\" type=\"button\" onclick=\"abonnementGerer()\"><span class=\"plus-row-icon is-stk\">${lqStkSvg('etoile')}</span><span><b>Gérer mon abonnement</b><small${r?obNt():''}>${r?esc(r):'Changer d’offre ou annuler'}</small></span>"));
+  const src = cut('function abonnementIci(){', '\nfunction abonnementDate(');
   const essai = async ({pret = true, natif = true, feuille = true} = {}) => {
     const appels = [];
     const C = {nativePromise: (p, k, d) => { appels.push([p, k, d && d.url].filter(Boolean).join(' ')); return k === 'abonnementGerer' ? (feuille === 'erreur' ? Promise.reject(new Error('x')) : Promise.resolve({ok: feuille})) : Promise.resolve({}); }};

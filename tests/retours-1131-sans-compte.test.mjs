@@ -57,15 +57,15 @@ test('« Continuer sans compte » : pendant l’onboarding, le paywall ; depuis 
     assert.ok(obv.includes(r), r);
 });
 
-test('le pseudo (obligatoire : de nouveau le 14 novembre, 20 h 09), puis le compte (facultatif), puis le paywall (obligatoire)', () => {
+test('le pseudo (obligatoire : de nouveau le 14 novembre, 20 h 09), puis le compte (facultatif), puis l’appli (17 décembre : plus de paywall avant)', () => {
   const avant = cut('function obPseudoAvant(){', '\n/* Le bouton principal');
   assert.ok(avant.includes('psPage({voulu:psAncien(),garder:true,obligatoire:true,suite:'));
   assert.ok(app.includes("obSetFooter('C’est mon pseudo',obPseudoSuivant,pg.obligatoire?'':'Plus tard',pg.obligatoire?'':obPseudoPlusTard,{html:cgu},!v);"), '« Plus tard » depuis l’app seulement (obligatoire pendant l’onboarding), et les conditions sous le bouton');
   assert.ok(app.includes("function obApresPret(fin){draft.finVoulue=fin||'home';const connecte=(draft.accountMode||state.accountMode)==='connected';if(obCompteVisible()&&!connecte)obGoto('account');else obApresCompte();}"));
-  assert.ok(app.includes("function obApresCompte(){if(obAbonne())finishOnboard(draft.finVoulue||draft.finConnexion||'home');else obGoto('paywall');}"));
-  /* la garde de l’abonnement, inchangée : sans abonnement, le paywall devant l’appli */
-  assert.ok(app.includes("function obGardeBloque(){return !!state.onboarded&&!obApercu&&obGardeEtat()==='non';}"));
-  assert.ok(cut('function obGardeVoir(){', '\nfunction obGardeFermer(){').includes("startOnboarding('paywall');"));
+  assert.ok(app.includes("function obApresCompte(){finishOnboard(draft.finVoulue||draft.finConnexion||'home');}"));
+  /* 17 décembre (retours-1219) : le paywall ne s’ouvre plus de lui-même devant l’appli ; il attend devant la deuxième leçon */
+  assert.ok(!cut('function obGardeVoir(){', '\nfunction obGardeFermer(){').includes('startOnboarding('));
+  assert.ok(cut('function obLeconPaywall(id){', '\n}\n').includes("startOnboarding('paywall',id);"));
 });
 
 test('se déconnecter : on reste dans l’appli, sans compte (plus de page de connexion qui s’ouvre)', async () => {

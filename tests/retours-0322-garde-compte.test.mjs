@@ -67,12 +67,11 @@ test('14 novembre : sans compte connecté, plus de page de connexion devant l’
   assert.equal(tot.ctx.obCompteGardeDemarrer(), false, 'le démarrage ne l’ouvre plus'); assert.deepEqual(tot.appels, []);
 });
 
-test('14 novembre : sans compte ni abonnement, le paywall directement ; refermé par un autre chemin, il revient', () => {
+test('14 novembre, puis 17 décembre : sans compte ni abonnement, l’appli ; le paywall vient à la deuxième leçon, et se referme', () => {
   const sansAbo = appli(); sansAbo.ctx.window.REQUETE_ACHAT = {acheter() {}, actif: () => false, etat: () => 'non'};
-  assert.equal(sansAbo.ctx.obGardeVoir(), true);
-  assert.deepEqual(sansAbo.appels, ['paywall'], 'pas la page de connexion d’abord');
-  sansAbo.ctx.closeOnboardingAuth();
-  assert.deepEqual(sansAbo.appels, ['paywall', 'ferme', 'paywall']);
+  assert.equal(sansAbo.ctx.obGardeVoir(), false); assert.deepEqual(sansAbo.appels, [], 'ni page de connexion, ni paywall');
+  sansAbo.ctx.obLeconPaywall(2); sansAbo.ctx.closeOnboardingAuth();
+  assert.deepEqual(sansAbo.appels, ['paywall', 'ferme'], 'refermé, il ne revient pas de lui-même');
   const abonne = appli(); abonne.ctx.window.REQUETE_ACHAT = {acheter() {}, actif: () => true, etat: () => 'oui'};
   assert.equal(abonne.ctx.obGardeVoir(), false); assert.deepEqual(abonne.appels, [], 'abonnée, sans compte : l’appli');
 });
@@ -179,5 +178,5 @@ test('réf. 5 : pendant le saut de joie, l’animation d’arrivée reste dans l
 
 test('les feuilles de style et le cache changent de version', () => {
   assert.ok(app.includes('ludique.css?v=397') && app.includes('onboarding-vitrine.css?v=93'));
-  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3177';"));
+  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3178';"));
 });

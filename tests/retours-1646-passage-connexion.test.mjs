@@ -13,13 +13,13 @@ const css = readFileSync(new URL('../responsive.css', import.meta.url), 'utf8');
 const fonction = nom => { const i = app.lastIndexOf(`function ${nom}(`); assert.ok(i >= 0, nom); return app.slice(i, app.indexOf('\n}', i) + 2); };
 const auth = app.slice(app.lastIndexOf('async function obStartAuth('), app.indexOf('\n}', app.lastIndexOf('async function obStartAuth(')));
 
-const passage = async ({abo, achat = false}) => {
+const passage = async ({abo, achat = false, garde = false}) => {
   const vu = [];
   const ctx = vm.createContext({
     window: {REQUETE_ACHAT: {verifier: async () => abo, rechargerPrix: async () => { vu.push('prix'); return 'oui'; }}},
     document: {querySelector: () => null}, setTimeout: (f) => f(), Date, Promise, String,
     appWeb: () => true, prefersReduceMotion: () => true, paintOb: () => vu.push('peint'), esc: x => x,
-    obAuthBusy: false, obAuthFait: false, obAuthMessage: '', obPassage: null, obAchatApresCompte: achat,
+    obAuthBusy: false, obAuthFait: false, obAuthMessage: '', obPassage: null, obAchatApresCompte: achat, obGarde: garde,
   });
   vm.runInContext(['obPassageActif', 'obPassageHTML', 'obPassageTexte', 'obPassageOuvrir'].map(fonction).join('\n') + '\nasync ' + fonction('obConnexionPassage'), ctx);
   const textes = [];
@@ -40,8 +40,14 @@ test('la carte du passage : la coche, « C’est bon, Elisa ! », ce qui se pass
   assert.deepEqual([...r.apres], [null, false], 'la suite repart d’un état propre');
 });
 
-test('pas abonnée : les offres se préparent avant le paywall', async () => {
+test('pas abonnée : l’appli, sans passer par les offres (17 décembre, retours-1219)', async () => {
   const r = await passage({abo: 'non'});
+  assert.ok(r.textes.includes('On prépare ton parcours…') && !r.textes.includes('On prépare tes offres…'));
+  assert.ok(!r.vu.includes('prix'));
+});
+
+test('pas abonnée, connectée depuis le paywall : les offres se préparent avant qu’il revienne', async () => {
+  const r = await passage({abo: 'non', garde: true});
   assert.ok(r.textes.includes('On prépare tes offres…'));
   assert.ok(r.vu.includes('prix'), 'les prix rechargés avant d’ouvrir le paywall');
 });

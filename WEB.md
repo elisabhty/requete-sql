@@ -11,6 +11,8 @@ l’onboarding sur le web : « Paiement par carte (Stripe) ».
 - Le 13 décembre, 11 h 05 (Elisa : « là c à toi »), le paiement par carte est branché : la connexion Google (obligatoire sur le web), puis le
   paywall avec les deux offres, l’essai de 7 jours sur l’annuel, et la fenêtre de paiement de RevenueCat (Stripe). Jamais d’entrée
   gratuite sur le web : sans abonnement confirmé, le paywall.
+- Le 17 décembre, 12 h 19 (Elisa : « ouvrir l’application à tout le monde et mettre le paywall après avoir fini la première leçon ») : une fois
+  connecté, l’appli s’ouvre sans abonnement, avec la première leçon ; le paywall vient à la deuxième (`obLeconPayante`, comme sur le téléphone).
 
 ## Les réglages pour le paiement par carte (faits le 13 décembre, sauf Apple et la TVA)
 

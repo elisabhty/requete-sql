@@ -52,7 +52,7 @@ test('les textes passent par natifTexte ; la boutique, l’abonnement et la note
 test('le bouton Retour d’Android : la fenêtre, puis Échap, l’onboarding, l’accueil, l’arrière-plan', () => {
   const r = entre(app, 'function androidRetour(){', '\n}\n');
   assert.ok(r.indexOf(".lq-ask-non,.lq-ask-x") < r.indexOf("key:'Escape'") && r.indexOf("key:'Escape'") < r.indexOf("switchTab('learn')") && r.indexOf("switchTab('learn')") < r.indexOf('A.minimizeApp()'));
-  assert.ok(r.includes("!['pseudo','paywall'].includes(OB_SLIDES[obStep])"), 'jamais en arrière depuis le pseudo ou le paywall');
+  assert.ok(r.includes("OB_SLIDES[obStep]!=='pseudo'&&(OB_SLIDES[obStep]!=='paywall'||(typeof obGarde!=='undefined'&&obGarde))"), 'jamais en arrière depuis le pseudo ; le paywall ouvert depuis l’appli se referme (17 décembre, retours-1219)');
   assert.ok(app.includes("A.addListener('backButton',()=>{try{androidRetour();}catch(e){}});"));
   assert.equal(JSON.parse(lire('package.json')).dependencies['@capacitor/app'], '8.1.2');
 });

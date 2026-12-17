@@ -23,14 +23,13 @@ const monter = ({ achat = null, offre, name = 'Elisa' } = {}) => {
   return { ctx, vers, pied };
 };
 
-test('l’ordre : les questions, « Ton parcours est prêt », la connexion, le paywall, puis l’app', () => {
+test('l’ordre : les questions, « Ton parcours est prêt », la connexion, puis l’app (17 décembre : le paywall à la 2e leçon, retours-1219)', () => {
   assert.ok(app.includes("const OB_SLIDES = ['bonjour','stats','welcome','questions','name','pays','age','job','goal','level','rhythm','jours','build','methode','temoignages','pact','practice','source','rappel','widget','widgetTuto','widgetVerrou','widgetVerrouTuto','pseudo','ready','account','paywall'];"));
   const { ctx, vers } = monter();
   ctx.obApresPret('home'); assert.deepEqual(vers, ['→account'], 'la connexion d’abord');
-  ctx.obApresCompte(); assert.deepEqual(vers, ['→account', '→paywall'], 'puis le paywall');
-  ctx.obPaywallEntrer(); assert.deepEqual(vers.at(-1), 'home', 'puis ce que le bouton de la dernière page promettait');
+  ctx.obApresCompte(); assert.deepEqual(vers, ['→account', 'home'], 'puis ce que le bouton de la dernière page promettait, sans paywall');
   const masquee = monter(); masquee.ctx.obConnexionMasquee = () => true; masquee.ctx.obApresPret('salle');
-  assert.deepEqual(masquee.vers, ['→paywall'], 'dans l’app sans connexion branchée : droit au paywall');
+  assert.deepEqual(masquee.vers, ['salle'], 'dans l’app sans connexion branchée : droit dans l’appli');
   const abonne = monter({ achat: { acheter: async () => true, actif: () => true } }); abonne.ctx.obApresCompte();
   assert.deepEqual(abonne.vers, ['plan-ready'], 'déjà abonné : pas de paywall');
 });

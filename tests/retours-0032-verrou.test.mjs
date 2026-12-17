@@ -74,7 +74,7 @@ test('openLesson garde la règle d’où qu’on vienne ; la reprise au lancemen
   assert.ok(o.includes("  const l=allLessons.find(x=>x.id===id); if(!l)return;\n"));
   assert.ok(o.includes("  lqPathCurrent=undefined;\n  if(!leconOuverte(id)){if(!restoringNav)leconVerrouDire(id);return;}\n"), 'avant tout le reste : ni statistique, ni écran de leçon');
   assert.ok(o.indexOf('leconOuverte(id)') < o.indexOf("stat('lecon_debut'"));
-  assert.ok(html.includes("}else if(nav.view==='lesson'&&nav.lessonId!=null&&allLessons.some(l=>l.id===nav.lessonId)&&leconOuverte(nav.lessonId)){"), 'sinon : l’onglet d’où l’on venait');
+  assert.ok(html.includes("}else if(nav.view==='lesson'&&nav.lessonId!=null&&allLessons.some(l=>l.id===nav.lessonId)&&leconOuverte(nav.lessonId)&&!(typeof obLeconPayante==='function'&&obLeconPayante(nav.lessonId))){"), 'sinon : l’onglet d’où l’on venait');
   /* Toutes les entrées passent par openLesson (les défis ne sont pas verrouillés) */
   assert.ok(html.includes('function openItem(id,step){if(isDefiId(id))openChallenge(id);else openLesson(id,step);}'));
 });

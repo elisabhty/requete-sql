@@ -61,10 +61,9 @@ test('la suppression, connecté : les textes d’avant', async () => {
   assert.equal(x.vus[0].texte, 'Tu es sur le point de supprimer définitivement ton compte Requête et les données associées.');
 });
 
-test('Mon compte devant le paywall, l’aide et la page Confidentialité disent « Supprimer mes données » sans compte', () => {
-  assert.ok(cut('async function obGardeCompte(){', '\n}\n').includes("trois:connecte?'Supprimer mon compte':'Supprimer mes données'"));
+test('l’aide et la page Confidentialité disent « Supprimer mes données » sans compte', () => {
   assert.ok(app.includes('<b>Supprimer mon compte</b> (en bas de Mon compte\\u00a0; sans compte, <b>Supprimer mes données</b>)'));
   assert.ok(conf.includes('Mon compte › «&nbsp;Supprimer mon compte&nbsp;» («&nbsp;Supprimer mes données&nbsp;» si tu ne t’es pas connecté·e) efface'));
   assert.ok(!/sans compte/i.test(conf.replace(/<!--[\s\S]*?-->/g, '').slice(conf.indexOf('<body'))), 'la page Confidentialité ne dit pas « sans compte »');
-  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3177';"), 'le cache de l’appli change');
+  assert.ok(sw.includes("const CACHE = 'requete-2026-11-29-module-v3178';"), 'le cache de l’appli change');
 });

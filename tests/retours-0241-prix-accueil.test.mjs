@@ -223,7 +223,7 @@ test('toute connexion mène à l’accueil : reconnexion, connexion derrière le
   const terminer = cut('function obTerminer(action){', '\nfunction celebrate(){');
   assert.ok(terminer.includes("  }else{\n    /* L’accueil, sans ouvrir de leçon.") && terminer.includes("    obVersAccueil();\n  }\n  setTimeout(jeuFromUrl,450);"));
   assert.ok(!terminer.includes('openLesson'), 'pas de leçon ouverte d’office');
-  assert.ok(app.includes("function obApresCompte(){if(obAbonne())finishOnboard(draft.finVoulue||draft.finConnexion||'home');else obGoto('paywall');}"));
+  assert.ok(app.includes("function obApresCompte(){finishOnboard(draft.finVoulue||draft.finConnexion||'home');}"));
   assert.ok(app.includes("  finishOnboard(draft.finVoulue||draft.finConnexion||'home');}"), 'après le paywall aussi');
   assert.ok(!app.includes("draft.finConnexion='compte'"));
   /* Derrière l’onboarding encore ouvert, rien ne s’affiche par-dessus l’accueil (la note d’iOS, la page du widget) */

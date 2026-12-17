@@ -165,13 +165,13 @@ test('le paiement par carte branché : la clé de RevenueCat Web Billing, la con
 
 test('les pages légales : la carte (Stripe, RevenueCat), la résiliation, le droit de rétractation sur le web', () => {
   const c = lire('decouvrir/conditions.html'), p = lire('decouvrir/confidentialite.html');
-  assert.ok(c.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 13 décembre 2026</p>'));
+  assert.ok(c.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 17 décembre 2026</p>'));
   assert.ok(p.includes('<p class="lg-maj">Dernière mise à jour&nbsp;: 15 décembre 2026</p>'));   // 15 décembre : les cartes mémo ouvertes (retours-2156-stat-carte)
   assert.ok(c.includes('Dans le navigateur, le paiement par carte est traité par Stripe, par l’intermédiaire de RevenueCat&nbsp;: Requête ne voit ni ne conserve ton numéro de carte.'));
   assert.ok(c.includes('Un abonnement pris dans le navigateur se résilie depuis Mon compte › «&nbsp;Gérer mon abonnement&nbsp;».'));
   assert.ok(c.includes('tu disposes du droit de rétractation de 14&nbsp;jours prévu par le Code de la consommation'));
   assert.ok(p.includes('<b>Dans le navigateur.</b> L’abonnement pris sur requeteapp.com se paie par carte.') && p.includes('l’adresse e-mail de ce compte (pour le reçu et la gestion de l’abonnement)'));
   const ce = lire('decouvrir/en/conditions.html'), pe = lire('decouvrir/en/confidentialite.html');
-  assert.ok(ce.includes('you have the 14-day right of withdrawal') && ce.includes('Last updated: December 13, 2026'));
+  assert.ok(ce.includes('you have the 14-day right of withdrawal') && ce.includes('Last updated: December 17, 2026'));
   assert.ok(pe.includes('<b>In the browser.</b> A subscription taken at requeteapp.com is paid by card.'));
 });
