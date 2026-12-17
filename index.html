@@ -47217,7 +47217,8 @@ function obRepriseLire(){
     if(!r||r.v!==1||!OB_SLIDES.includes(r.slide)||!r.draft||typeof r.draft!=='object'||Array.isArray(r.draft))return null;
     if(!(Date.now()-Number(r.at)<14*864e5))return null;
     if(['bonjour','stats','welcome','questions'].includes(r.slide)||OB_WIDGET_SLIDES.includes(r.slide))return null;
-    return {slide:r.slide==='pseudo'?'ready':r.slide,draft:r.draft};
+    /* 17 décembre : arrêté sur l’ancien paywall de la fin, on reprend sur « Ton parcours est prêt » : « Commencer » mène dans l’appli */
+    return {slide:r.slide==='pseudo'||r.slide==='paywall'?'ready':r.slide,draft:r.draft};
   }catch(e){return null;}
 }
 function obRepriseOublier(){ try{localStorage.removeItem(OB_REPRISE);}catch(e){} }
@@ -55905,7 +55906,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3178';
+  const SW_CACHE='requete-2026-11-29-module-v3179';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{

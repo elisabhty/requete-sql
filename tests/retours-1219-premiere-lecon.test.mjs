@@ -37,6 +37,16 @@ test('la fin de l’onboarding mène dans l’appli, sans paywall', () => {
   assert.deepEqual([...ctx.vers], ['home']);
 });
 
+/* 13 h 20 : la version publiée à 12 h 50 reprenait encore sur le paywall pour qui s’y était arrêté avant (à la réouverture de l’appli) */
+test('arrêté sur l’ancien paywall de l’onboarding : on reprend sur « Ton parcours est prêt », pas sur le paywall', () => {
+  const lire = slide => {
+    const ctx = vm.createContext({Date, OB_SLIDES: ['bonjour', 'name', 'pseudo', 'ready', 'account', 'paywall'], OB_WIDGET_SLIDES: [], OB_REPRISE: 'k', localStorage: {getItem: () => JSON.stringify({v: 1, at: Date.now() - 864e5, slide, draft: {name: 'Léa', finVoulue: 'home'}})}});
+    return vm.runInContext(cut('function obRepriseLire(){', '\n}\n') + '\n};obRepriseLire()', ctx);
+  };
+  assert.equal(lire('paywall').slide, 'ready'); assert.equal(lire('paywall').draft.name, 'Léa', 'ses réponses restent');
+  assert.equal(lire('name').slide, 'name'); assert.equal(lire('account').slide, 'account');
+});
+
 test('sans abonnement : la première leçon est ouverte, les autres sont payantes', () => {
   for (const [nom, o, payante] of [['pas abonnée', {}, true], ['sans réponse de RevenueCat (première ouverture hors ligne)', {etat: 'inconnu'}, true], ['abonnée', {etat: 'oui'}, false],
     ['aperçu de l’onboarding', {apercu: true}, false], ['le web, pas abonnée', {web: true, natif: false}, true], ['le web, abonnée', {web: true, natif: false, etat: 'oui'}, false],
