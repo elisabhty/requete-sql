@@ -53904,7 +53904,7 @@ function rappelSeances(depuis,max,heure){
   return out;
 }
 /* Ce qui est programmé, en une ligne : quand elle change (le planning, une séance faite, l’heure, un nouveau jour), on reprogramme. */
-function rappelSignature(){return [natifLangue(),rappelOn()?1:0,rappelHeure(),rappelListeSig(),...rappelJoursPrevus(new Date(),56).map(j=>j+':'+rappelLeconsDuJour(j)),rappelFaitesSemaine(new Date()),typeof aboFinPrevue==='function'?aboFinPrevue()||'':'',typeof flammeDirectPrevus==='function'?flammeDirectPrevus().join(','):''].join('|');}
+function rappelSignature(){return [natifLangue(),rappelOn()?1:0,rappelHeure(),rappelListeSig(),typeof notifJoursPris==='function'?[...notifJoursPris()].sort().join(','):'',...rappelJoursPrevus(new Date(),56).map(j=>j+':'+rappelLeconsDuJour(j)),rappelFaitesSemaine(new Date()),typeof aboFinPrevue==='function'?aboFinPrevue()||'':'',typeof flammeDirectPrevus==='function'?flammeDirectPrevus().join(','):''].join('|');}
 let rappelSig='',rappelFile=null,rappelAutoT=0;
 /* demander : l’autorisation d’iOS est demandée (l’onboarding, « Enregistrer mes préférences ») ; sinon elle est seulement lue, pour
    qu’une reprogrammation automatique ne fasse jamais surgir la demande en pleine leçon. Les reprogrammations passent l’une après
@@ -53921,7 +53921,9 @@ function rappelNativeSync(demander){
     /* 29 novembre, 21 h 09 : un abonnement résilié qui court encore (payé jusqu’à une date) : pas de rappel après sa fin, même si
        l’appli n’est plus rouverte d’ici là */
     const finAbo=typeof aboFinPrevue==='function'?aboFinPrevue():null;
-    const notifications=rappelSeances(new Date(),56).filter(d=>!(typeof flammeDirectCouvre==='function'&&flammeDirectCouvre(d))&&!(finAbo&&+d>=finAbo)).map((d,i)=>{const [title,body]=rappelMessage(d);return Object.assign({id:100+i,title,body,schedule:{at:d,allowWhileIdle:true}},boutons?{actionTypeId:RAPPEL_BOUTONS}:{});});
+    /* 18 décembre : un jour déjà pris par la fin d’essai, l’absence ou une relance n’a pas de rappel de séance (notifJoursPris) */
+    const pris=typeof notifJoursPris==='function'?notifJoursPris():new Set();
+    const notifications=rappelSeances(new Date(),56).filter(d=>!(typeof flammeDirectCouvre==='function'&&flammeDirectCouvre(d))&&!pris.has(rappelIso(d))&&!(finAbo&&+d>=finAbo)).map((d,i)=>{const [title,body]=rappelMessage(d);return Object.assign({id:100+i,title,body,schedule:{at:d,allowWhileIdle:true}},boutons?{actionTypeId:RAPPEL_BOUTONS}:{});});
     try{if(notifications.length)await LN.schedule({notifications:typeof lnSansExact==='function'?lnSansExact(notifications):notifications});}catch(e){}
   };
   rappelFile=(rappelFile||Promise.resolve()).then(go,go);
@@ -54063,7 +54065,8 @@ function relanceAuto(){
      de date de départ pour les relances : elle est posée à sa prochaine ouverture de l’appli (1re relance le lendemain). */
   try{if(rappelOn()&&!(typeof state!=='undefined'&&state&&state.onboarded))relancePwVu();}catch(e){}
   const q=relanceQui(),H=rappelHeure(),L=(window.REQUETE_LANGUE&&window.REQUETE_LANGUE.code)||'fr',auj0=dstr(auj());
-  const sig=[q.relance?'r':'',q.absence?'a':'',q.ancien?'x':'',q.fin||'',q.depuis||'',auj0,H,L].join('|');
+  const ej=typeof essaiJourPris==='function'?essaiJourPris():'';   // 18 décembre : le jour du rappel de fin d’essai
+  const sig=[q.relance?'r':'',q.absence?'a':'',q.ancien?'x':'',q.fin||'',q.depuis||'',auj0,H,L,ej].join('|');
   if(sig===relanceSig)return;
   relanceSig=sig;
   const go=async()=>{
@@ -54076,6 +54079,9 @@ function relanceAuto(){
       ?relanceJours(demain,28,h,m).map((at,i)=>{const k=relanceNumeroDu(at),[t,b]=RELANCE_MSG[k-1];return {id:RELANCE_IDS[i],title:T(t),body:T(b),schedule:{at,allowWhileIdle:true},extra:{rq:'relance',m:k}};})
       :q.absence?relanceJours(new Date(Date.now()+3*864e5),3,h,m).map((at,i)=>({id:ABSENCE_IDS[i],title:T(ABSENCE_MSG[i][0]),body:T(ABSENCE_MSG[i][1]),schedule:{at,allowWhileIdle:true},extra:{rq:'absence',m:i+1}})).filter(x=>!(q.fin&&+x.schedule.at>=q.fin)):[];
     if(q.ancien&&q.depuis)n=n.concat(ancienSeances(q.depuis,new Date(),h,m).map((x,i)=>({id:ANCIEN_IDS[i],title:A(ANCIEN_MSG[x.m-1][0]),body:A(ANCIEN_MSG[x.m-1][1]),schedule:{at:x.at,allowWhileIdle:true},extra:{rq:'ancien',m:x.m}})));
+    /* 18 décembre : une notification par jour, au plus : rien le jour de la fin d’essai, jamais deux le même jour */
+    const vus=new Set(ej?[ej]:[]);
+    n=n.filter(x=>{const j=rappelIso(new Date(x.schedule.at));if(vus.has(j))return false;vus.add(j);return true;});
     try{if(n.length)await LN.schedule({notifications:typeof lnSansExact==='function'?lnSansExact(n):n});}catch(e){}
   };
   relanceFile=(relanceFile||Promise.resolve()).then(go,go);
@@ -54132,6 +54138,34 @@ function essaiRappelAuto(){
   };
   relanceFile=(relanceFile||Promise.resolve()).then(go,go);
 }
+/* ---------- Une seule notification de Requête par jour (18 décembre) ----------
+   Elisa, 18 décembre, 19 h 31 (une capture de son iPhone : « 🫢 On a parlé de toi » et « 🚩 Red flag détecté », tous deux à 19 h) :
+   « Pk j’ai deux notif max 1 par jour stp ». Le rappel de séance, l’absence (abonné·e qui n’a pas ouvert l’appli depuis 3 jours) et le
+   rappel de fin d’essai étaient programmés chacun de leur côté, à l’heure du rappel : deux, voire trois le même soir. Désormais, un seul
+   message par jour, dans cet ordre :
+   1. la fin d’essai (promise sur le paywall : « On te prévient avant la fin ») ;
+   2. l’absence, les relances ou les messages de l’ancien abonné (déjà un par jour entre eux) ;
+   3. le rappel de séance, les autres jours.
+   Seul « Plus tard », touché par la personne elle-même, renvoie le rappel du jour une heure après. */
+function essaiJourPris(){
+  try{
+    const e=essaiRappelEtat();if(!e||e==='non')return '';
+    const [h,m]=rappelHeure().split(':').map(Number),q=essaiRappelQuand(e.fin,Date.now(),h,m);
+    return q?rappelIso(q.at):'';
+  }catch(x){return '';}
+}
+/* Les jours de l’absence, des relances ou de l’ancien abonné : ceux que relanceAuto programme */
+function relanceJoursPris(){
+  try{
+    const q=relanceQui();if(!q.relance&&!q.absence&&!q.ancien)return [];
+    const [h,m]=rappelHeure().split(':').map(Number),demain=new Date();demain.setDate(demain.getDate()+1);
+    let at=q.relance?relanceJours(demain,28,h,m):q.absence?relanceJours(new Date(Date.now()+3*864e5),3,h,m).filter(d=>!(q.fin&&+d>=q.fin)):[];
+    if(q.ancien&&q.depuis)at=at.concat(ancienSeances(q.depuis,new Date(),h,m).map(x=>x.at));
+    return at.map(rappelIso);
+  }catch(x){return [];}
+}
+/* Les jours déjà pris par un message passé avant le rappel de séance (« AAAA-MM-JJ ») */
+function notifJoursPris(){return new Set([essaiJourPris(),...relanceJoursPris()].filter(Boolean));}
 function rappelTousAnnuler(){
   try{
     const C=window.Capacitor,LN=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications;
@@ -55906,7 +55940,7 @@ function lqChampSousBarre(){
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   /* Même identifiant que CACHE dans sw.js : le paramètre force le navigateur
      à retélécharger le worker quand on déploie, sans attendre l’expiration. */
-  const SW_CACHE='requete-2026-11-29-module-v3179';
+  const SW_CACHE='requete-2026-11-29-module-v3180';
   /* Exposée pour l’indicateur « Version » de la page Mon compte. */
   window.APP_VERSION=SW_CACHE;
   window.addEventListener('load',()=>{
